@@ -1,0 +1,203 @@
+reclass <- function(clean, start){
+    lev <- levels(clean$period)
+    ttt <- levels(clean$treatment)
+    step <- as.numeric(as.Date(lev[2]) - as.Date(lev[1]))
+    treated <- ttt[1]
+    X <- clean %>%
+        dplyr::filter(
+                   as.Date(period) <= as.Date(start) &
+                   grepl("control", treatment)) %>%
+        dplyr::select(
+                   treatment, piege_id, period, m) %>%
+        dplyr::mutate(.,
+                      piege_id <- factor(as.character(piege_id)),
+                      treatment = factor(as.character(.$treatment)),
+                      period = factor(as.character(.$period)))
+
+    sup <- tapply(X$m,
+                  list(X$period,
+                       X$piege_id
+                       ),
+                  mean) %>%
+        as.matrix() %>%
+        base::subset(select = apply(.,
+                                    2,
+                                    function(x)
+                                        !any(is.na(x)))) %>%
+        t()
+
+    d <- dplyr::filter(clean,
+                       treatment == treated,
+                       as.Date(period) <= as.Date(start))
+
+    Y <- tapply(d$m,
+                list(
+                    piege_id = factor(as.character(d$piege_id)),
+                    period = factor(as.character(d$period))),
+                mean) %>%
+        as.matrix()
+
+    acp <- ade4::dudi.pca(Y,
+                          center = F,
+                          scale = T,
+                          scannf = F,
+                          nf = ncol(Y))
+    oli <- acp$li
+    sli <- ade4::suprow(acp, sup)$lisup
+    li <- rbind(oli, sli)
+    d <- dist(li)
+    h <- hclust(d, method = 'ward.D2')
+    k2 <- cutree(h, k = 2)
+    L <- list()
+    L$x1 <- dplyr::filter(
+                       clean,
+                       grepl("control", treatment) &
+                       piege_id %in% rownames(li[k2 == 1, ])
+                   ) %>%
+        dplyr::select(piege_id) %>%
+        unlist() %>%
+        as.character() %>%
+        unique()
+
+    L$x2 <- dplyr::filter(clean,
+                          grepl("control", treatment) &
+                          piege_id %in% rownames(li[k2 == 2, ])
+                          )  %>%
+        dplyr::select(piege_id) %>%
+        unlist() %>%
+        as.character() %>%
+        unique()
+
+    A <- cbind(
+        y1 = with(
+            base::subset(
+                      clean,
+                      piege_id %in% L$x1 &
+                      as.Date(period) <= as.Date(start)) %>%
+            dplyr::mutate(
+                       period = factor(as.character(period))),
+            tapply(m, period, mean)
+        ),
+        y2 = with(
+            base::subset(
+                      clean,
+                      piege_id %in% L$x2 &
+                      as.Date(period) <= as.Date(start)) %>%
+            dplyr::mutate(
+                       period = factor(as.character(period))),
+            tapply(m, period, mean)
+        )
+    )
+
+
+    d <- dplyr::filter(clean,
+                       treatment == treated,
+                       as.Date(period) <= as.Date(start)) %>%
+        dplyr::mutate(
+                   period = factor(as.character(period))) %>%
+        aggregate(m ~ period,
+                  FUN = mean) %>%
+        dplyr::mutate(y = m,
+                      period = NULL,
+                      m = NULL) %>%
+        unlist()
+
+    Cx <- A
+    ## Optimisation Equality constraints
+    Aeq <- matrix(rep(0, ncol(Cx)),
+                  ncol = ncol(Cx))
+    beq <- 0
+    lb <- rep(0, ncol(Cx))
+    ub <- rep(1, ncol(Cx))
+    ## And solve:
+    b <- pracma::lsqlincon(
+                     C = Cx,
+                     d = d,
+                     Aeq = Aeq,
+                     beq = beq,
+                     lb = lb,
+                     ub = ub)
+
+    ## Densite attendue
+    data.frame(
+        period = levels(clean$period),
+        y1 = with(subset(clean, piege_id %in% L$x1),
+                  tapply(m, period, mean)),
+        y2 = with(subset(clean, piege_id %in% L$x2),
+                  tapply(m, period, mean))) %>%
+        dplyr::mutate(E = b[1] * y1 + b[2] * y2,
+                      y1 = NULL,
+                      y2 = NULL)
+}
+
+## ---- lab1
+expected_clean <- function(clean, treated, rls1){
+    treated <- if(rls1 %in% c(4, 16)) 'bsit1' else 'bsit2'
+    X <- clean %>%
+        dplyr::filter(
+                   as.numeric(period) <= rls1,
+                   grepl("control", treatment)) %>%
+        dplyr::select(
+                   treatment, piege_id, period, m) %>%
+        dplyr::mutate(
+                   treatment = factor(as.character(treatment)),
+                   period = as.character(period)) %>%
+        base::by(.,
+                 list(treatment = .$treatment),
+                 function(x){
+                     data.frame(
+                         treatment = unique(x$treatment),
+                         period = unique(x$period),
+                         E = tapply(x$m, x$period, mean)
+                     )}) %>%
+        do.call(rbind, .)
+
+    ## prepare for optimisation with pracma::lsqlincon
+    lev <- levels(X$treatment)
+    A <- tapply(X$E,
+                list(X$period,
+                     X$treatment),
+                mean)
+
+    d <- dplyr::filter(clean,
+                       treatment == treated,
+                       as.numeric(period) <= rls1) %>%
+        dplyr::mutate(
+                   period = factor(as.character(period))) %>%
+        aggregate(m ~ period,
+                  FUN = mean) %>%
+        dplyr::mutate(y = m,
+                      period = NULL,
+                      m = NULL) %>%
+        unlist()
+
+    Cx <- A
+    ## Optimisation Equality constraints
+    Aeq <- matrix(rep(0, ncol(Cx)),
+                  ncol = ncol(Cx))
+    beq <- 0
+    lb <- rep(0, ncol(Cx))
+    ub <- rep(1, ncol(Cx))
+    ## And solve:
+    b <- pracma::lsqlincon(
+                     C = Cx,
+                     d = d,
+                     Aeq = Aeq,
+                     beq = beq,
+                     lb = lb,
+                     ub = ub)
+
+    ## Densite attendue
+    data.frame(
+        period = levels(clean$period),
+        y1 = with(subset(clean, treatment == lev[1]),
+                            tapply(m, period, mean)),
+        y2 = with(subset(clean, treatment == lev[2]),
+                  tapply(m, period, mean)),
+        y = with(subset(clean, treatment == treated),
+                 tapply(m, period, mean))) %>%
+        mutate(E = b[1] * y1 + b[2] * y2,
+               y1 = NULL,
+               y2 = NULL)
+}
+
