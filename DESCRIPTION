@@ -1,6 +1,6 @@
 Package: lavsm
 Title: Modèles de suppression pour la lutte anti-vectorielle
-Version: 0.0.0.9000
+Version: 0.0.0.9001
 Authors@R: c(
     person("Renaud", "Lancelot", , "renaud.lancelot@gmail.com", role = c("aut", "cre")),
     person(, "Cirad", role = "cph")
