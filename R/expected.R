@@ -3,17 +3,22 @@
 ##' @param clean objet de classe `cleaned` héritant de la classe
 ##'     `data.frame`, output de la fonction `lavsd::cleansd`-
 ##' @param start date de début des lâchers de mâles stériles sous la
-##'     forme d'une chaîne de caractères "yyyy-mm-dd".
-##' @param type méthode d'estimation `s` simple, `r  reclasse., 'f' RandomForest. Voir les pages d'aide spécifiques
+##'     forme d'une chaîne de caractères au format "yyyy-mm-dd".
+##' @param type méthode d'estimation
+##' * `s`: appelle la fonction `lavsm::expected_simple`,
+##' * `r`: appelle la fonction `lavsm::expected_reclass`,
+##' * 'f': appelle la fonction `lavsm::expected_rf.
+##' Voir les pages d'aide de ces fonctions pour les détails.
 ##' @return objet de classe `expected`, héritant de la classe
 ##'     `data.frame`, avec 2 colonnes:
 ##' * `period`: vecteur de dates de début de période sous la
 ##'   forme d'un facteur "yyyy-mm-dd".
 ##' * `E`: vecteur numérique de densités attendues
+##' @export
 expected <- function(clean, start, type = c('s', 'r', 'f')){
     switch(
         type,
-        's' = expected_sp(clean, start),
+        's' = expected_simple(clean, start),
         'r' = expected_reclass(clean, start),
         'f' = expected_rf(clean, start)
         )
@@ -23,26 +28,29 @@ expected <- function(clean, start, type = c('s', 'r', 'f')){
 ##' @title {Densité attendue moyenne pondérée par site de pièges témoins}
 ##' @description Estime, à l'aide d'un programme d'optimisation
 ##'     quadratique, les coefficients de la combinaison linéaire des
-##'     sites de pièges témoins.
+##'     moyennes des sites de pièges témoins.
 ##' @param clean objet de classe `cleaned` héritant de la classe
 ##'     `data.frame`, output de la fonction `lavsd::cleansd`-
 ##' @param start date de début des lâchers de mâles stériles sous la
-##'     forme d'une chaîne de caractères "yyyy-mm-dd".
+##'     forme d'une chaîne de caractères au format "yyyy-mm-dd".
 ##' @return objet de classe `expected`, héritant de la classe
 ##'     `data.frame`, avec 2 colonnes:
 ##' * `period`: vecteur de dates de début de période sous la
-##'   forme d'un facteur "yyyy-mm-dd".
+##'   forme d'un facteur au format "yyyy-mm-dd".
 ##' * `E`: vecteur numérique de densités attendues
 ##' @keywords exposition
 ##' @importFrom dplyr filter
 ##' @importFrom dplyr select
 ##' @importFrom dplyr mutate
 ##' @importFrom pracma lsqlincon
-expected_spl <- function(clean, start){
-    treated <- if(rls1 %in% c(4, 16)) 'bsit1' else 'bsit2'
+##' @export
+expected_simple <- function(clean, start){
+    lev <- levels(clean$period)
+    ttt <- levels(clean$treatment)
+    treated <- ttt[1]
     X <- clean %>%
         dplyr::filter(
-                   as.numeric(period) <= rls1,
+                   as.Date(period) <= as.Date(start) &
                    grepl("control", treatment)) %>%
         dplyr::select(
                    treatment, piege_id, period, m) %>%
@@ -68,7 +76,7 @@ expected_spl <- function(clean, start){
 
     d <- dplyr::filter(clean,
                        treatment == treated,
-                       as.numeric(period) <= rls1) %>%
+                       as.Date(period) <= as.Date(start)) %>%
         dplyr::mutate(
                    period = factor(as.character(period))) %>%
         aggregate(m ~ period,
@@ -106,33 +114,32 @@ expected_spl <- function(clean, start){
         mutate(E = b[1] * y1 + b[2] * y2,
                y1 = NULL,
                y2 = NULL)
-    clsss(res) <- c("expected", class(res))
+    class(res) <- c("expected", class(res))
     return(res)
 }
 
-##' @title {Densité attendue moyenne pondérée par classe de piège}
+##' @title {Densité attendue moyenne pondérée par classe de pièges}
 ##' @description Estime, à l'aide d'un programme d'optimisation
 ##'     quadratique, les coefficients de la combinaison linéaire des
-##'     pièges reclassés en deux catégories minimisant la variance
+##'     données des pièges reclassés en deux catégories minimisant la variance
 ##'     intra-classe et maximisant la variance inter-classe.
 ##' @param clean objet de classe `cleaned` héritant de la classe
 ##'     `data.frame`, output de la fonction `lavsd::cleansd`-
-##'     échantillonnage des moustiques adultes.
 ##' @param start date de début des lâchers de mâles stériles sous la
-##'     forme d'une chaîne de caractères "YYYY-mm-dd".
+##'     forme d'une chaîne de caractères au format "yyyy-mm-dd".
 ##' @return objet de classe `expected`, héritant de la classe
 ##'     `data.frame`, avec 2 colonnes:
 ##' * `period`: vecteur de dates de début de période sous la
 ##'   forme d'un facteur "YYYY-mm-dd".
-##' * E: vecteur numérique de densités attendue
+##' * E: vecteur numérique de densités attendues par période.
 ##' @details Une typologie des pièges de la zone traitée est effectuée
 ##'     sur le tableau croisant les périodes (en lignes) et les piàges
 ##'     (en colonnes), à l'aide d'une analyse en composantes
 ##'     principales (ACP). Les profils par période des pièges des
-##'     zones témoins snt projetés dans le repère de cette ACP. Deux
-##'     clasess de pièges sont définies en faisant une classification
+##'     zones témoins sont projetés dans le repère orthonormé de cette ACP. Deux
+##'     classes de pièges sont définies en faisant une classification
 ##'     ascendante hiérarchique sur les coordonnéees de l'ensemble des
-##'     pièges.
+##'     pièges (traités et témoins).
 ##' @keywords exposition
 ##' @importFrom dplyr filter
 ##' @importFrom dplyr select
@@ -143,17 +150,17 @@ expected_spl <- function(clean, start){
 ##' @importFrom stats hclust
 ##' @importFrom stats cutree
 ##' @importFrom pracma lsqlincon
+##' @export
 expected_reclass <- function(clean, start){
     lev <- levels(clean$period)
     ttt <- levels(clean$treatment)
-    step <- as.numeric(as.Date(lev[2]) - as.Date(lev[1]))
     treated <- ttt[1]
-    X <- clean %>%
+    X <- clean |>
         dplyr::filter(
                    as.Date(period) <= as.Date(start) &
-                   grepl("control", treatment)) %>%
+                   grepl("control", treatment)) |>
         dplyr::select(
-                   treatment, piege_id, period, m) %>%
+                   treatment, piege_id, period, m) |>
         dplyr::mutate(.,
                       piege_id <- factor(as.character(piege_id)),
                       treatment = factor(as.character(.$treatment)),
@@ -163,14 +170,14 @@ expected_reclass <- function(clean, start){
                   list(X$period,
                        X$piege_id
                        ),
-                  mean) %>%
-        as.matrix() %>%
+                  mean) |>
+        as.matrix() |>
         base::subset(
                   select = apply(
                       .,
                       2,
                       function(x)
-                          !any(is.na(x)))) %>%
+                          !any(is.na(x)))) |>
         t()
 
 
@@ -184,10 +191,10 @@ expected_reclass <- function(clean, start){
         list(
             piege_id = factor(as.character(d$piege_id)),
             period = factor(as.character(d$period))),
-        mean) %>%
+        mean) |>
         as.matrix()
 
-    Ysup <- rbind(Y, sup) %>%
+    Ysup <- rbind(Y, sup) |>
         scale()
 
     acp <- ade4::dudi.pca(
@@ -207,7 +214,7 @@ expected_reclass <- function(clean, start){
                        clean,
                        grepl("control", treatment) &
                        piege_id %in% rownames(li[k2 == 1, ])
-                   ) %>%
+                   ) |>
         dplyr::select(piege_id) %>%
         unlist() %>%
         as.character() %>%
@@ -216,7 +223,7 @@ expected_reclass <- function(clean, start){
     L$x2 <- dplyr::filter(clean,
                           grepl("control", treatment) &
                           piege_id %in% rownames(li[k2 == 2, ])
-                          )  %>%
+                          )  |>
         dplyr::select(piege_id) %>%
         unlist() %>%
         as.character() %>%
@@ -227,7 +234,7 @@ expected_reclass <- function(clean, start){
             base::subset(
                       clean,
                       piege_id %in% L$x1 &
-                      as.Date(period) <= as.Date(start)) %>%
+                      as.Date(period) <= as.Date(start)) |>
             dplyr::mutate(
                        period = factor(as.character(period))),
             tapply(m, period, mean)
@@ -236,7 +243,7 @@ expected_reclass <- function(clean, start){
             base::subset(
                       clean,
                       piege_id %in% L$x2 &
-                      as.Date(period) <= as.Date(start)) %>%
+                      as.Date(period) <= as.Date(start)) |>
             dplyr::mutate(
                        period = factor(as.character(period))),
             tapply(m, period, mean)
@@ -246,11 +253,11 @@ expected_reclass <- function(clean, start){
 
     d <- dplyr::filter(clean,
                        treatment == treated,
-                       as.Date(period) <= as.Date(start)) %>%
+                       as.Date(period) <= as.Date(start)) |>
         dplyr::mutate(
-                   period = factor(as.character(period))) %>%
+                   period = factor(as.character(period))) |>
         stats::aggregate(m ~ period,
-                  FUN = mean) %>%
+                  FUN = mean) |>
         dplyr::mutate(y = m,
                       period = NULL,
                       m = NULL) %>%
@@ -278,38 +285,37 @@ expected_reclass <- function(clean, start){
         y1 = with(subset(clean, piege_id %in% L$x1),
                   tapply(m, period, mean)),
         y2 = with(subset(clean, piege_id %in% L$x2),
-                  tapply(m, period, mean))) %>%
+                  tapply(m, period, mean))) |>
         dplyr::mutate(
                    E = b[1] * y1 + b[2] * y2,
                    y1 = NULL,
                    y2 = NULL
                )
-    clsss(res) <- c("expected", class(res))
+    class(res) <- c("expected", class(res))
     return(res)
 }
 
-##' @title {Densité attendue moyenne prdite par une Forêt Aléatoire}
+##' @title {Densité attendue moyenne estiméee par une Forêt Aléatoire}
 ##' @description Estime la densité attendue à l'aide d'un modèle
-##' RandomForest..
+##' RandomForest.
 ##' @param clean de classe `cleaned` héritant de la classe
 ##'     `data.frame`, output de la fonction `lavsd::cleansd`-
-##'     échantillonnage des moustiques adultes.
-##' @param start date de début des lâchers de mâles stériles sous la
-##'     forme d'une chaîne de caractères "YYYY-mm-dd".
+##' @param start date de début des lâchers de mâles stériles, sous la
+##'     forme d'une chaîne de caractères au format "yyyy-mm-dd".
 ##' @return objet de classe `expected`, héritant de la classe
 ##'     `data.frame`, avec 2 colonnes:
 ##' * `period`: vecteur de dates de début de période sous la
-##'   forme d'un facteur "YYYY-mm-dd".
+##'   forme d'un facteur "yyyy-mm-dd".
 ##' * E: vecteur numérique de densités attendue
-##' @details La densité attendue est prdite par la finction
+##' @details La densité attendue est estimée par la fonction
 ##' `missForest::missForest'.
 ##' @keywords exposition
 ##' @importFrom dplyr filter
 ##' @importFrom dplyr select
 ##' @importFrom dplyr mutate
 ##' @importFrom stats aggregate
-##' @importFrom stats aggregate
 ##' @importFrom missForest missForest
+##' @export
 expected_rf <- function(clean, start){
     lev <- levels(clean$period)
     ttt <- levels(clean$treatment)
@@ -322,7 +328,7 @@ expected_rf <- function(clean, start){
                               clean$piege_id[clean$treatment != treated])),
         tapply(m,
                list(piege_id, period),
-               mean)) %>%
+               mean)) |>
         as.matrix()
 
     y <- with(
@@ -335,14 +341,14 @@ expected_rf <- function(clean, start){
         NA, y)
 
     yX <- cbind(y = y,
-                X) %>%
+                X) |>
         missForest::missForest()
 
     res <- data.frame(
         period = levels(clean$period),
         E = yX$ximp$y
     )
-    clsss(res) <- c("expected", class(res))
+    class(res) <- c("expected", class(res))
     return(res)
 }
 

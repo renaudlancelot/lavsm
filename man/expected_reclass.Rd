@@ -2,17 +2,16 @@
 % Please edit documentation in R/expected.R
 \name{expected_reclass}
 \alias{expected_reclass}
-\title{{Densité attendue moyenne pondérée par classe de piège}}
+\title{{Densité attendue moyenne pondérée par classe de pièges}}
 \usage{
 expected_reclass(clean, start)
 }
 \arguments{
 \item{clean}{objet de classe \code{cleaned} héritant de la classe
-\code{data.frame}, output de la fonction \code{lavsd::cleansd}-
-échantillonnage des moustiques adultes.}
+\code{data.frame}, output de la fonction \code{lavsd::cleansd}-}
 
 \item{start}{date de début des lâchers de mâles stériles sous la
-forme d'une chaîne de caractères "YYYY-mm-dd".}
+forme d'une chaîne de caractères au format "yyyy-mm-dd".}
 }
 \value{
 objet de classe \code{expected}, héritant de la classe
@@ -20,13 +19,13 @@ objet de classe \code{expected}, héritant de la classe
 \itemize{
 \item \code{period}: vecteur de dates de début de période sous la
 forme d'un facteur "YYYY-mm-dd".
-\item E: vecteur numérique de densités attendue
+\item E: vecteur numérique de densités attendues par période.
 }
 }
 \description{
 Estime, à l'aide d'un programme d'optimisation
 quadratique, les coefficients de la combinaison linéaire des
-pièges reclassés en deux catégories minimisant la variance
+données des pièges reclassés en deux catégories minimisant la variance
 intra-classe et maximisant la variance inter-classe.
 }
 \details{
@@ -34,9 +33,9 @@ Une typologie des pièges de la zone traitée est effectuée
 sur le tableau croisant les périodes (en lignes) et les piàges
 (en colonnes), à l'aide d'une analyse en composantes
 principales (ACP). Les profils par période des pièges des
-zones témoins snt projetés dans le repère de cette ACP. Deux
-clasess de pièges sont définies en faisant une classification
+zones témoins sont projetés dans le repère orthonormé de cette ACP. Deux
+classes de pièges sont définies en faisant une classification
 ascendante hiérarchique sur les coordonnéees de l'ensemble des
-pièges.
+pièges (traités et témoins).
 }
 \keyword{exposition}

@@ -2,33 +2,32 @@
 % Please edit documentation in R/expected.R
 \name{expected_rf}
 \alias{expected_rf}
-\title{{Densité attendue moyenne prdite par une Forêt Aléatoire}}
+\title{{Densité attendue moyenne estiméee par une Forêt Aléatoire}}
 \usage{
 expected_rf(clean, start)
 }
 \arguments{
 \item{clean}{de classe \code{cleaned} héritant de la classe
-\code{data.frame}, output de la fonction \code{lavsd::cleansd}-
-échantillonnage des moustiques adultes.}
+\code{data.frame}, output de la fonction \code{lavsd::cleansd}-}
 
-\item{start}{date de début des lâchers de mâles stériles sous la
-forme d'une chaîne de caractères "YYYY-mm-dd".}
+\item{start}{date de début des lâchers de mâles stériles, sous la
+forme d'une chaîne de caractères au format "yyyy-mm-dd".}
 }
 \value{
 objet de classe \code{expected}, héritant de la classe
 \code{data.frame}, avec 2 colonnes:
 \itemize{
 \item \code{period}: vecteur de dates de début de période sous la
-forme d'un facteur "YYYY-mm-dd".
+forme d'un facteur "yyyy-mm-dd".
 \item E: vecteur numérique de densités attendue
 }
 }
 \description{
 Estime la densité attendue à l'aide d'un modèle
-RandomForest..
+RandomForest.
 }
 \details{
-La densité attendue est prdite par la finction
+La densité attendue est estimée par la fonction
 `missForest::missForest'.
 }
 \keyword{exposition}

@@ -11,9 +11,15 @@ expected(clean, start, type = c("s", "r", "f"))
 \code{data.frame}, output de la fonction \code{lavsd::cleansd}-}
 
 \item{start}{date de début des lâchers de mâles stériles sous la
-forme d'une chaîne de caractères "yyyy-mm-dd".}
+forme d'une chaîne de caractères au format "yyyy-mm-dd".}
 
-\item{type}{méthode d'estimation \code{s} simple, `r  reclasse., 'f' RandomForest. Voir les pages d'aide spécifiques}
+\item{type}{méthode d'estimation
+\itemize{
+\item \code{s}: appelle la fonction \code{lavsm::expected_simple},
+\item \code{r}: appelle la fonction \code{lavsm::expected_reclass},
+\item 'f': appelle la fonction `lavsm::expected_rf.
+Voir les pages d'aide de ces fonctions pour les détails.
+}}
 }
 \value{
 objet de classe \code{expected}, héritant de la classe
