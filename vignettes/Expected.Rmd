@@ -121,6 +121,10 @@ d'extraction des données et de préparation des tableaux d'analyse.
 ## Données BGS
 
 ```{r}
+data("traps",
+     package = "lavsd",
+     envir = environment()
+     )
 
 data("bgs",
      package = "lavsd",
@@ -209,20 +213,6 @@ tools::Rd2txt(Rd,
 ```
 
 
-## Méthode `reclass`
-
-
-```{r, echo=FALSE, results='asis'}
-Rd <- tools::Rd_db("lavsm")[["expected_reclass.Rd"]]
-outfile <- tempfile(fileext = ".txt")
-tools::Rd2txt(Rd,
-              outfile,
-              package = "lavsm") |>
-    file.show()
-
-```
-
-
 ## Méthode `RandomForest`
 
 
@@ -244,15 +234,42 @@ xEo1 <- expected(to1,
                  type = "s"
                  )
 
-                 xEo2 <- expected_clean(t2o, rls1 = 44)
-xEf1 <- expected_clean(t1f, rls1 = 4)
-xEf2 <- expected_clean(t2f, rls1 = 11)
+xEo2 <- expected(to2,
+                 start = "2026-03-05",
+                 type = "s"
+                 )
 
-## 2e version: moyenne par profil
-yEo1 <- reclass_clean(t1o, rls1=16)                                   
-yEo2 <- reclass_clean(t2o, rls1=44)
-yEf1 <- reclass_clean(t1f, rls1=4)
-yEf2 <- reclass_clean(t2f, rls1=11)
+xEf1 <- expected(tf1,
+                 start = "2025-08-26",
+                 type = "s"
+                 )
+
+xEf2 <- expected(tf2,
+                 start = "2026-03-05",
+                 type = "s"
+                 )
+
+## 2e version: moyenne par site
+yEo1 <- expected(to1,
+                 start = "2025-08-26",
+                 type = "f"
+                 )
+
+yEo2 <- expected(to2,
+                 start = "2026-03-05",
+                 type = "f"
+                 )
+
+yEf1 <- expected(tf1,
+                 start = "2025-08-26",
+                 type = "f"
+                 )
+
+yEf2 <- expected(tf2,
+                 start = "2026-03-05",
+                 type = "f"
+                 )
+
 
 
 ```

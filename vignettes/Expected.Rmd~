@@ -16,14 +16,17 @@ output:
     code_folding: show
     self_contained: true
     embed_fonts: true
-package:  lavsd
+package:  lavsm
 abstract: >
-  Cette vignette montre comment importer - depuis le système
-  d'information Laveval, les données permettant d'estimer ies densités
-  de moustiques et le taux de suppression, et de les sauvegarder pour
-  une utilisation hors ligne, par exemple pour des formations.
+  Cette vignette montre comment estimer la densité _attendue_,
+  c'est-à-dire la densité apparente moyenne par période, à partir des
+  données extraites du systèm d'information Laveval, et nettoyées par
+  la fonction `lavsd::cleansd`. Trois méthodes d'estimaton de la
+  densité attendue sont comparées sur quatre jeux de données tirés des
+  travaux en cours menés dans le cadre du Projet
+  [OpTIS](https://optis974.re/) à Saint-Joseph, La Réunion.
 vignette: > 
-  %\VignetteIndexEntry{Importation des données}
+  %\VignetteIndexEntry{Densité attendue}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 csl: the-lancet.csl
@@ -35,7 +38,6 @@ bibliography: refs.bib
 
 # Introduction
 
-
 L'estimation de la suppression des populations d'_Aedes albopictus_
 exposées à la TIS renforcée est l'une des activités du Projet
 d'Opérationnalisation de la Technique de l'Insecte Stérile renforcée
@@ -46,11 +48,10 @@ l'efficacité entomologique de ce projet.
 
 # Objectifs de la vignette
 
-Apprendre comment importer et sauvegarder les données du monitoring
-des populations de moustiques exposées à la TIS renforcée, disponibles
-dans la base de données Laveval, et nécessaiires pour estimer les
-différentes densités de population de moustiques, ainsi que le taux de
-suppression de ces populations.
+> **Apprendre comment estimer** la densité attendue et **savoir
+> comment choisir** la méthode d'estimation, en préalable à
+> l'estimation du taux de suppression des populations de moustiques
+> exposées à la TIS renforcée.
 
 
 # Définitions
@@ -90,6 +91,7 @@ knitr::opts_chunk$set(include = T,
  
 
 library(lavsd)
+library(lavsm)
 
 ```
 
@@ -114,150 +116,9 @@ gestion des données géographiques. Plusieurs packages et scripts R ont
 d'extraction des données et de préparation des tableaux d'analyse.
 
 
-# Importation des données
+# Importation et nettoyage des données
 
-## Donnnées géo-référencées
-
-
-### Ligne de côte de La Réunion
-
-```{r "run", echo = T}
-
-utils::data('run',
-            package = "lavsd",
-            envir = environment()
-            )
-
-
-```
-
-### zones Alizé 
-
-```{r}
-
-utils::data('za',
-            package = "lavsd",
-            envir = environment()
-            )
-
-Za <- za |>
-    sf::st_transform(2975) |>
-    base::subset(num_z %in% c(440, 437, 92, 46, 534,
-                              1456, 325, 323, 45, 1455))
-```
-
-#### bsit1
-
-```{r}
-
-R1 <- base::subset(za, num_z %in% c(534, 1456)) |>
-    sf::st_union() |>
-    sf::st_geometry() |>
-    sf::st_transform(2975) |>
-    sf::as_Spatial()
-
-```
-
-
-#### bsit2
-
-```{r}
-
-R2 <- base::subset(za, num_z %in% c(45, 323, 325, 1455)) |>
-    sf::st_union() |>
-    sf::st_geometry() |>
-    sf::st_transform(2975) |>
-    sf::as_Spatial()
-
-```
-
-```{r}
-
-R1R2 <- sf::st_as_sf(R1 + R2)
-
-```
-
-
-### pièges 
-
-```{r}
-## La table des pièges est disponible dans les données du package. 
-utils::data('traps',
-            package = "lavsd",
-            envir = environment()
-            )
-
-## Dans Laveval, les pièges sont enristés coordonnées géographiquss
-## (GPS WGS84): pour les analyses, ces coordonnées sont projetées dans
-## le référentiel UTM de la Réunion: EPSG:2975
-traps <- traps |>
-    sf::st_transform(2975)
-
-```
-
-### Arrière-plan des cartes
-
-```{r, fig.width = 9, dpi = 300}
-
-utils::data("emprise",
-            package = "lavsd",
-            envir = environment()
-            )
-
-bkg <- getBkg(
-    pos = c(.7, .06),
-    scalem = 1000
-)
-
-ZA <- Za |>
-    sf::as_Spatial()
-
-## colonne qui sera affichée sur la carte
-ZA$k <- 1
-
-## définition de la légende
-mykey <- list(
-    space = "top",
-    background = grey(.9),
-    padding = 2,
-    culumns = 2,
-    text = list(
-        c("Zone témoin",
-          "Zone traitée"),
-        cex = .6),
-    rect = list(col = c(2, 3),
-                alpha = .25,
-                height = .6),
-    text = list(
-        c("Piège", ""),
-        cex = .6),
-    points = list(
-        pch = c(19, NA),
-        col = 4,
-        cex = .6)
-)
-
-sp::spplot(ZA, zcol = "k",
-           colorkey = F,
-           col.regions = 2, alpha.regions = .25,
-           key = mykey) +
-    latticeExtra::as.layer(bkg, under = T) +
-    latticeExtra::layer(sp::sp.polygons(R1, col = 3, lwd = 3,
-                                    fill = 3, alpha = .25)) +
-    latticeExtra::layer(sp::sp.polygons(R2, col = 3, lwd = 3,
-                                    fill = 3, alpha = .25)) +
-    latticeExtra::layer(sp::sppanel(sf::as_Spatial(traps),
-                                col = 4, pch = 19, cex = .6))
-                       
-
-
-```
-
-
-
-## Données non géo-référencées
-
-### Données BGS
+## Données BGS
 
 ```{r}
 
@@ -266,7 +127,24 @@ data("bgs",
      envir = environment()
      )
 
-str(bgs)
+## `bsit1`
+
+tf1 <- bgs |>
+    lavsd::cleansd(
+               treated = 'bsit1'
+           )
+
+summary(tf1)
+
+## `bsit2`
+
+
+tf2 <- bgs |>
+    lavsd::cleansd(
+               treated = 'bsit2'
+           )
+
+summary(tf2)
 
 ```
 
@@ -280,219 +158,159 @@ data("ovi",
      envir = environment()
      )
 
-str(ovi)
+## `bsit1`
+
+to1 <- ovi |>
+    lavsd::cleansd(
+               treated = 'bsit1'
+           )
+
+summary(to1)
+
+## `bsit2`
+
+to2 <- ovi |>
+    lavsd::cleansd(
+               treated = 'bsit2'
+           )
+
+summary(to2)
 
 ```
 
 
-# Nettoyage des données
+# Densité attendue
 
-## Oeufs
+Elle est obtenue par la fonction principele `expected`.
 
-### Site traité `bsit1`
 
-```{r}
-
-t1o <- cleansd(ovi,
-               treated = 'bsit1',
-               end = Sys.Date()
-               )
-
-summary(t1o)
+```{r, echo = FALSE, results = 'asis'}
+Rd <- tools::Rd_db("lavsm")[["expected.Rd"]]
+outfile <- tempfile(fileext = ".txt")
+tools::Rd2txt(Rd,
+              outfile,
+              package = "lavsm") |>
+    file.show()
 
 ```
 
-### Site traité `bsit2`
 
-```{r}
+## Méthode `simple`
 
-t2o <- cleansd(
-    ovi,
-    treated = 'bsit2',
-    end = Sys.Date()
-)
 
-summary(t2o)
+```{r, echo=FALSE, results='asis'}
+Rd <- tools::Rd_db("lavsm")[["expected_spl.Rd"]]
+outfile <- tempfile(fileext = ".txt")
+tools::Rd2txt(Rd,
+              outfile,
+              package = "lavsm") |>
+    file.show()
+
+```
+
+
+## Méthode `reclass`
+
+
+```{r, echo=FALSE, results='asis'}
+Rd <- tools::Rd_db("lavsm")[["expected_reclass.Rd"]]
+outfile <- tempfile(fileext = ".txt")
+tools::Rd2txt(Rd,
+              outfile,
+              package = "lavsm") |>
+    file.show()
+
+```
+
+
+## Méthode `RandomForest`
+
+
+```{r, echo=FALSE, results='asis'}
+Rd <- tools::Rd_db("lavsm")[["expected_rf.Rd"]]
+outfile <- tempfile(fileext = ".txt")
+tools::Rd2txt(Rd,
+              outfile,
+              package = "lavsm") |>
+    file.show()
+
+```
+
+```{r 'Expected_fit'}
+
+## 1ere version: moyenne par site
+xEo1 <- expected(to1,
+                 start = "2025-08-26",
+                 type = "s"
+                 )
+
+                 xEo2 <- expected_clean(t2o, rls1 = 44)
+xEf1 <- expected_clean(t1f, rls1 = 4)
+xEf2 <- expected_clean(t2f, rls1 = 11)
+
+## 2e version: moyenne par profil
+yEo1 <- reclass_clean(t1o, rls1=16)                                   
+yEo2 <- reclass_clean(t2o, rls1=44)
+yEf1 <- reclass_clean(t1f, rls1=4)
+yEf2 <- reclass_clean(t2f, rls1=11)
 
 
 ```
 
-## Femelles adultes
+### Oeufs
 
-### Site traité `bsit1`
+```{r "Ecompo", fig.width=12, fig.height=6, fig.cap = cap}
 
+compareTS(xEo1, yEo1, xEo2, yEo2)   
 
-```{r "clean_falbo"}
-
-## bsit1: 1ere et 2e phase
-T1f <- cleansd(bgs,
-               treated = 'bsit1',
-               end = Sys.Date())
-
-## ajout de deux dates "oubliées"
-lev <- levels(T1f$period)
-t1f <- dplyr::left_join(
-                  ## pièges
-                  sf::as_Spatial(traps)@data,
-                  ## plan complet piège * date
-                  expand.grid(
-                      piege_id = factor(levels(T1f$piege_id)),
-                      period = factor(
-                          seq(as.Date(lev[1]),
-                              as.Date(rev(lev)[1]),
-                              by = "4 weeks"))),
-                  by = dplyr::join_by(piege_id)) |>
-    ## on garde bsit1 et les 2 zones témoin 
-    base::subset(
-                 subset = treatment != 'bsit2',
-                 select = c("treatment", "piege_id", "period")) |>
-    ## on ajoute les données disponibles en adant les données
-    ## manquantes
-    dplyr::left_join(
-               T1f,
-               by = dplyr::join_by(treatment, piege_id, period),
-               keep = FALSE
-           ) |>
-    ## on élinmine les données sans intérêt et les valeurs vides des
-    ## facteurs
-    dplyr::filter(!is.na(period)) |>
-    dplyr::mutate(
-        treatment = factor(treatment),
-        piege_id = factor(piege_id)
-    )
-## et voilà
-summary(t1f)
-
-```
-
-### Site traité `bsit2`
-
-```{r}
-
-T2f <- cleansd(bgs,
-               treated = "bsit2",
-               end = Sys.Date()
-               )
-
-## on recommence
-lev <- levels(T2f$period)
-t2f <- dplyr::left_join(
-                    sf::as_Spatial(traps)@data,
-                    expand.grid(
-                        piege_id = factor(levels(T2f$piege_id)),
-                        period = factor(
-                            seq(as.Date(lev[1]),
-                                as.Date(rev(lev)[1]),
-                                by = "4 weeks"))),
-                  by = dplyr::join_by(piege_id)) |>
-    base::subset(
-                 subset = treatment != 'bsit1',
-                 select = c("treatment", "piege_id", "period")) |>
-    dplyr::left_join(
-               T2f,
-               by = dplyr::join_by(treatment, piege_id, period),
-               keep = FALSE
-           ) |>
-    dplyr::filter(!is.na(period)) |>
-    dplyr::mutate(
-        treatment = factor(treatment),
-        piege_id = factor(piege_id)
-    )
-
-## et voilà
-summary(t2f)
-
-```
-
-# Densités apparentes
-
-## Oeufs d'_Aedes_
-
-```{r, fig.width = 9, fig.height = 6, fig.cap = cap}
-## tableau avec toutess les données
-eggs <- rbind(
-    t1o,
-    base::subset(
-              t2o,
-              subset = treatment == "bsit2")
-)
-
-## légende
 cap <- paste0(
-    "Densité apparente des oeufs d'_Aedes_ depuis le début du monitoring ",
-    "dans les quatre sites suivis. Les deux lignes verticales indiquent ",
-    "le début des lâchers de mâles stériles: le 26/08/2025 pour `bsit1`, ",
-    "et le 05/03/2026 pour `bsit2`.")
-
-## graphique
-lattice::xyplot(
-           m ~ as.Date(period),
-             groups = treatment,
-             subscripts = T,
-             auto.key = T,
-             data = eggs,
-             xlab = "",
-             ylab = "Densité apparente (#/piège/session",
-             type = "b",
-             panel = function(...){
-                 lattice::panel.grid()
-                 lattice::lpoints(..., pch = 1, lty = 0, grey(.8, alpha = .5))
-                 lattice::panel.superpose(...,
-                                 pch = NA,
-                                 panel.groups = lattice::panel.average,
-                                 horizontal = F)
-                 lattice::panel.abline(v = as.Date(
-                                  c("2025-08-29", "2026-05-05")),
-                              col = "darkblue", lty = 4)
-             }
-         )
-```
-
-
-## Femelles adultes (_Aedes albopictus_)
-
-```{r, fig.width = 9, fig.height = 6, fig.cap = cap}
-## tableau avec toutess les données
-falbo <- rbind(
-    t1f,
-    base::subset(
-              t2f,
-              subset = treatment == "bsit2")
+    "Comparaison des densités apparente et attendue ",    
+    "des oeufs du moustique tigre _Aedes albopictus_ selon ",
+    "le site traité (`bsit1` vs `bsit2`) et la méthode de ",
+    "construction du témoin synthétique (optimisation des ",
+    "coefficients de la moyenne pondérée par site témoin ",
+    "vs optimisation des coefficients de la ",
+    "moyenne pondérée par classe de pièges): (a) comparaison ",
+    "des quantiles des deux distributions et (b) évolution ",
+    "conjointe des densités apparente et attendue."
 )
 
-## légende
-cap <- paste0(
-    "Densité apparente des femelles adultes (_Aedes albopictus_) depuis le ",
-    "début du monitoring ",
-    "dans les quatre sites suivis. Les deux lignes verticales indiquent ",
-    "le début des lâchers de mâles stériles: le 26/08/2025 pour `bsit1`, ",
-    "et le 05/03/2026 pour `bsit2`.")
-
-## graphique
-lattice::xyplot(
-             m ~ as.Date(period),
-             groups = treatment,
-             subscripts = T,
-             auto.key = T,
-             data = falbo,
-             xlab = "",
-             ylab = "Densité apparente (#/piège/session",
-             type = "b",
-              panel = function(...){
-                  lattice::panel.grid()
-                  lattice::lpoints(..., pch = 1, lty = 0, grey(.8, alpha = .5))
-                  lattice::panel.superpose(
-                               ...,
-                               pch = NA,
-                               panel.groups = lattice::panel.average,
-                               horizontal = F)
-                  lattice::panel.abline(
-                               v = as.Date(                  
-                                   c("2025-08-29", "2026-05-05")),
-                               col = "darkblue", lty = 4)
-              }
-         )
 ```
+
+
+### Femelles adultes
+
+
+
+```{r "Ecompf", fig.width=12, fig.height=6, fig.cap = cap}
+
+compareTS(xEf1, yEf1, xEf2, yEf2)
+
+cap <- paste0(
+    "Comparaison des densités apparente et attendue ",
+    "des femelles adultes du moustique tigre _Aedes albopictus_ selon ",
+    "le site traité (`bsit1` vs `bsit2`) et la méthode de ",
+    "construction du témoin synthétique (optimisation des ",
+    "coefficients de la moyenne pondérée par site témoin ",
+    "vs optimisation des coefficients de la ",
+    "moyenne pondérée par classe de pièges): (a) comparaison ",
+    "des quantiles des deux distributions et (b) évolution ",
+    "conjointe des densités apparente et attendue."
+)
+
+```
+
+* **Conclusion**
+
+Les deux analyses exploratoires - fig. \@ref(fig:Ecompo) pour les
+oeufs et fig. \@ref(fig:Ecompf) pour les femelles adultes, montrent
+que les profils des densités apparentes et attendues coïncident bien
+pour les deux phases de l'étude, excepté une sous-estimation des
+valeurs les plus élevées de la densité attendue pour la seconde
+phase. Pour la suite de l'analyse, nous avons retenu la première
+méthode.
+  
+
 
 # Références
 

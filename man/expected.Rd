@@ -4,7 +4,7 @@
 \alias{expected}
 \title{{Densité attendue}}
 \usage{
-expected(clean, start, type = c("s", "r", "f"))
+expected(clean, start, type = c("s", "f"))
 }
 \arguments{
 \item{clean}{objet de classe \code{cleaned} héritant de la classe
@@ -16,7 +16,6 @@ forme d'une chaîne de caractères au format "yyyy-mm-dd".}
 \item{type}{méthode d'estimation
 \itemize{
 \item \code{s}: appelle la fonction \code{lavsm::expected_simple},
-\item \code{r}: appelle la fonction \code{lavsm::expected_reclass},
 \item 'f': appelle la fonction `lavsm::expected_rf.
 Voir les pages d'aide de ces fonctions pour les détails.
 }}

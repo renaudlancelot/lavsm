@@ -28,6 +28,6 @@ RandomForest.
 }
 \details{
 La densité attendue est estimée par la fonction
-`missForest::missForest'.
+`randomForest::randomForest'.
 }
 \keyword{exposition}
