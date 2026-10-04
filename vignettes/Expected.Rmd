@@ -21,10 +21,11 @@ abstract: >
   Cette vignette montre comment estimer la densité _attendue_,
   c'est-à-dire la densité apparente moyenne par période, à partir des
   données extraites du systèm d'information Laveval, et nettoyées par
-  la fonction `lavsd::cleansd`. Trois méthodes d'estimaton de la
-  densité attendue sont comparées sur quatre jeux de données tirés des
-  travaux en cours menés dans le cadre du Projet
-  [OpTIS](https://optis974.re/) à Saint-Joseph, La Réunion.
+  la fonction `lavsd::cleansd`. Deux méthodes d'estimaton de la
+  densité attendue sont comparées des jeux de données tirés des
+  travaux en cours dans le Projet
+  [OpTIS](https://optis974.re/) à Saint-Joseph, La Réunion. Ces
+  données ne sont pas publiques.
 vignette: > 
   %\VignetteIndexEntry{Densité attendue}
   %\VignetteEngine{knitr::rmarkdown}
@@ -193,7 +194,8 @@ Rd <- tools::Rd_db("lavsm")[["expected.Rd"]]
 outfile <- tempfile(fileext = ".txt")
 tools::Rd2txt(Rd,
               outfile,
-              package = "lavsm") |>
+              package = "lavsm",
+              outputEncoding = "UTF-8") |>
     file.show()
 
 ```
@@ -207,7 +209,8 @@ Rd <- tools::Rd_db("lavsm")[["expected_spl.Rd"]]
 outfile <- tempfile(fileext = ".txt")
 tools::Rd2txt(Rd,
               outfile,
-              package = "lavsm") |>
+              package = "lavsm",
+              outputEncoding = "UTF-8") |>
     file.show()
 
 ```
@@ -221,7 +224,8 @@ Rd <- tools::Rd_db("lavsm")[["expected_rf.Rd"]]
 outfile <- tempfile(fileext = ".txt")
 tools::Rd2txt(Rd,
               outfile,
-              package = "lavsm") |>
+              package = "lavsm",
+              outputEncoding = "UTF-8") |>
     file.show()
 
 ```
