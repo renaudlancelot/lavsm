@@ -19,13 +19,13 @@ output:
 package:  lavsm
 abstract: >
   Cette vignette montre comment estimer la densité _attendue_,
-  c'est-à-dire la densité apparente moyenne par période, à partir des
-  données extraites du systèm d'information Laveval, et nettoyées par
-  la fonction `lavsd::cleansd`. Deux méthodes d'estimaton de la
-  densité attendue sont comparées des jeux de données tirés des
-  travaux en cours dans le Projet
-  [OpTIS](https://optis974.re/) à Saint-Joseph, La Réunion. Ces
-  données ne sont pas publiques.
+  c'est-à-dire la densité apparente moyenne par période dans les sites
+  témoins, avec les données extraites du systèm d'information Laveval, 
+  et nettoyées par la fonction `lavsd::cleansd`.
+  Deux méthodes d'estimaton de la densité attendue sont comparées sur
+  des jeux de données tirés des travaux en cours dans le Projet
+  [OpTIS](https://optis974.re/) à Saint-Joseph, La Réunion.
+  NB: ces données ne sont pas publiques**.
 vignette: > 
   %\VignetteIndexEntry{Densité attendue}
   %\VignetteEngine{knitr::rmarkdown}
