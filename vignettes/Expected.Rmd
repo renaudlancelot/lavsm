@@ -90,31 +90,11 @@ knitr::opts_chunk$set(include = T,
                                       family = "serif"),
                       out.width = "100%")
  
-
 library(lavsd)
 library(lavsm)
 
 ```
 
-# Le système d'information Laveval
-
-
-```{r "mcd", fig.width=9, fig.cap=cap}
-
-cap <- "Modèle conceptuel des données simplifié du système d'information Laveval"
-
-knitr::include_graphics("laveval_schema.png")
-
-```
-
-Le [modèle conceptuel des
-données](https://web.maths.unsw.edu.au/~lafaye/CCM/merise/mcd.htm) du
-système d'information Laveval (fig. \@ref(fig:mcd)) donne une image de
-la complexité des données à traiter et de leurs interactions. Laveval
-est une base de données PostGIS/PostGreSQL, spécialisée dans la
-gestion des données géographiques. Plusieurs packages et scripts R ont
-été développés pour faciliter les tâches répétitives et fastidieuses
-d'extraction des données et de préparation des tableaux d'analyse.
 
 
 # Importation et nettoyage des données
@@ -205,7 +185,7 @@ tools::Rd2txt(Rd,
 
 
 ```{r, echo=FALSE, results='asis'}
-Rd <- tools::Rd_db("lavsm")[["expected_spl.Rd"]]
+Rd <- tools::Rd_db("lavsm")[["expected_simple.Rd"]]
 outfile <- tempfile(fileext = ".txt")
 tools::Rd2txt(Rd,
               outfile,
@@ -231,7 +211,7 @@ tools::Rd2txt(Rd,
 ```
 
 ```{r 'Expected_fit'}
-
+library(lavsm)
 ## 1ere version: moyenne par site
 xEo1 <- expected(to1,
                  start = "2025-08-26",
@@ -282,7 +262,7 @@ yEf2 <- expected(tf2,
 
 ```{r "Ecompo", fig.width=12, fig.height=6, fig.cap = cap}
 
-compareTS(xEo1, yEo1, xEo2, yEo2)   
+plot(xEo1, yEo1, xEo2, yEo2)   
 
 cap <- paste0(
     "Comparaison des densités apparente et attendue ",    
@@ -290,8 +270,7 @@ cap <- paste0(
     "le site traité (`bsit1` vs `bsit2`) et la méthode de ",
     "construction du témoin synthétique (optimisation des ",
     "coefficients de la moyenne pondérée par site témoin ",
-    "vs optimisation des coefficients de la ",
-    "moyenne pondérée par classe de pièges): (a) comparaison ",
+    "vs estimation par une forêt aléatoire: (a) comparaison ",
     "des quantiles des deux distributions et (b) évolution ",
     "conjointe des densités apparente et attendue."
 )
@@ -305,7 +284,7 @@ cap <- paste0(
 
 ```{r "Ecompf", fig.width=12, fig.height=6, fig.cap = cap}
 
-compareTS(xEf1, yEf1, xEf2, yEf2)
+plot(xEf1, yEf1, xEf2, yEf2)
 
 cap <- paste0(
     "Comparaison des densités apparente et attendue ",
@@ -313,8 +292,8 @@ cap <- paste0(
     "le site traité (`bsit1` vs `bsit2`) et la méthode de ",
     "construction du témoin synthétique (optimisation des ",
     "coefficients de la moyenne pondérée par site témoin ",
-    "vs optimisation des coefficients de la ",
-    "moyenne pondérée par classe de pièges): (a) comparaison ",
+    "vs estimation par une forêt aléatoire: (a) comparaison : ",
+    "(a) comparaison ",
     "des quantiles des deux distributions et (b) évolution ",
     "conjointe des densités apparente et attendue."
 )
@@ -327,9 +306,7 @@ Les deux analyses exploratoires - fig. \@ref(fig:Ecompo) pour les
 oeufs et fig. \@ref(fig:Ecompf) pour les femelles adultes, montrent
 que les profils des densités apparentes et attendues coïncident bien
 pour les deux phases de l'étude, excepté une sous-estimation des
-valeurs les plus élevées de la densité attendue pour la seconde
-phase. Pour la suite de l'analyse, nous avons retenu la première
-méthode.
+valeurs les plus élevées de la densité attendue.
   
 
 

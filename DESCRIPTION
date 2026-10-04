@@ -12,5 +12,17 @@ Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
 Language: fr
 Suggests: 
+    knitr,
+    rmarkdown,
     testthat (>= 3.0.0)
 Config/testthat/edition: 3
+Imports: 
+    cowplot,
+    dplyr,
+    grDevices,
+    lattice,
+    latticeExtra,
+    pracma,
+    randomForest,
+    stats
+VignetteBuilder: knitr
