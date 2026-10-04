@@ -20,9 +20,9 @@ package:  lavsm
 abstract: >
   Cette vignette montre comment estimer la densité _attendue_,
   c'est-à-dire la densité apparente moyenne par période dans les sites
-  témoins, avec les données extraites du systèm d'information Laveval, 
+  témoins, avec les données extraites du système d'information LavEval, 
   et nettoyées par la fonction `lavsd::cleansd`.
-  Deux méthodes d'estimaton de la densité attendue sont comparées sur
+  Deux méthodes d’estimation de la densité attendue sont comparées sur
   des jeux de données tirés des travaux en cours dans le Projet
   [OpTIS](https://optis974.re/) à Saint-Joseph, La Réunion.
   NB: ces données ne sont pas publiques**.
@@ -95,13 +95,12 @@ library(lavsm)
 
 ```
 
-
-
 # Importation et nettoyage des données
 
 ## Données BGS
 
 ```{r}
+## pièges
 data("traps",
      package = "lavsd",
      envir = environment()
@@ -113,22 +112,11 @@ data("bgs",
      )
 
 ## `bsit1`
-
-tf1 <- bgs |>
-    lavsd::cleansd(
-               treated = 'bsit1'
-           )
-
+tf1 <- cleansd(bgs,  treated = 'bsit1')
 summary(tf1)
 
 ## `bsit2`
-
-
-tf2 <- bgs |>
-    lavsd::cleansd(
-               treated = 'bsit2'
-           )
-
+tf2 <- cleansd(bgs, treated = 'bsit2')
 summary(tf2)
 
 ```
@@ -144,21 +132,11 @@ data("ovi",
      )
 
 ## `bsit1`
-
-to1 <- ovi |>
-    lavsd::cleansd(
-               treated = 'bsit1'
-           )
-
+to1 <- cleansd(ovi, treated = 'bsit1')
 summary(to1)
 
 ## `bsit2`
-
-to2 <- ovi |>
-    lavsd::cleansd(
-               treated = 'bsit2'
-           )
-
+to2 <- cleansd(ovi, treated = 'bsit2')
 summary(to2)
 
 ```
@@ -166,101 +144,79 @@ summary(to2)
 
 # Densité attendue
 
-Elle est obtenue par la fonction principele `expected`.
+## Estimation 
+
+Elle est obtenue par la fonction principale `expected`.
 
 
-```{r, echo = FALSE, results = 'asis'}
+```{r, include = TRUE, echo=FALSE, results='asis'}
+## 1. Récupération de la base de données d'aide
 Rd <- tools::Rd_db("lavsm")[["expected.Rd"]]
-outfile <- tempfile(fileext = ".txt")
-tools::Rd2txt(Rd,
-              outfile,
-              package = "lavsm",
-              outputEncoding = "UTF-8") |>
-    file.show()
+outfile <- tempfile(fileext = ".html")
+## 2. Conversion en fragment HTML (sans les balises structurelles
+## globales)
+tools::Rd2HTML(Rd,
+               outfile,
+               package = "lavsm",
+               outputEncoding = "UTF-8",
+               fragment = TRUE) # Crucial pour l'intégration dans R
+                                # Markdown
+## 3. Lecture et affichage direct du HTML propre
+cat(readLines(outfile, encoding = "UTF-8"), sep = "\n")
 
 ```
 
+En réalité, cette fonction appelle deux autres fonctions "filles" qui se
+chargent de faire le sale boulot...
 
-## Méthode `simple`
+### Méthode `simple`
 
-
-```{r, echo=FALSE, results='asis'}
+```{r, include = TRUE, echo=FALSE, results='asis'}
 Rd <- tools::Rd_db("lavsm")[["expected_simple.Rd"]]
-outfile <- tempfile(fileext = ".txt")
-tools::Rd2txt(Rd,
-              outfile,
-              package = "lavsm",
-              outputEncoding = "UTF-8") |>
-    file.show()
-
+outfile <- tempfile(fileext = ".html")
+tools::Rd2HTML(Rd,
+               outfile,
+               package = "lavsm",
+               outputEncoding = "UTF-8",
+               fragment = TRUE) 
+cat(readLines(outfile, encoding = "UTF-8"), sep = "\n")
 ```
 
+### Méthode `RandomForest`
 
-## Méthode `RandomForest`
 
-
-```{r, echo=FALSE, results='asis'}
+```{r, include = TRUE, echo=FALSE, results='asis'}
 Rd <- tools::Rd_db("lavsm")[["expected_rf.Rd"]]
-outfile <- tempfile(fileext = ".txt")
-tools::Rd2txt(Rd,
-              outfile,
-              package = "lavsm",
-              outputEncoding = "UTF-8") |>
-    file.show()
-
+outfile <- tempfile(fileext = ".html")
+tools::Rd2HTML(Rd,
+               outfile,
+               package = "lavsm",
+               outputEncoding = "UTF-8",
+               fragment = TRUE) 
+cat(readLines(outfile, encoding = "UTF-8"), sep = "\n")
 ```
 
-```{r 'Expected_fit'}
+```{r }
 library(lavsm)
 ## 1ere version: moyenne par site
-xEo1 <- expected(to1,
-                 start = "2025-08-26",
-                 type = "s"
-                 )
+xEo1 <- expected(to1, start = "2025-08-26", type = "s")
+xEo2 <- expected(to2, start = "2026-03-05", type = "s")
+xEf1 <- expected(tf1, start = "2025-08-26", type = "s")
+xEf2 <- expected(tf2, start = "2026-03-05", type = "s")
 
-xEo2 <- expected(to2,
-                 start = "2026-03-05",
-                 type = "s"
-                 )
-
-xEf1 <- expected(tf1,
-                 start = "2025-08-26",
-                 type = "s"
-                 )
-
-xEf2 <- expected(tf2,
-                 start = "2026-03-05",
-                 type = "s"
-                 )
-
-## 2e version: moyenne par site
-yEo1 <- expected(to1,
-                 start = "2025-08-26",
-                 type = "f"
-                 )
-
-yEo2 <- expected(to2,
-                 start = "2026-03-05",
-                 type = "f"
-                 )
-
-yEf1 <- expected(tf1,
-                 start = "2025-08-26",
-                 type = "f"
-                 )
-
-yEf2 <- expected(tf2,
-                 start = "2026-03-05",
-                 type = "f"
-                 )
-
-
+## 2e version: randomForest
+yEo1 <- expected(to1, start = "2025-08-26", type = "f")
+yEo2 <- expected(to2, start = "2026-03-05", type = "f")
+yEf1 <- expected(tf1, start = "2025-08-26", type = "f")
+yEf2 <- expected(tf2, start = "2026-03-05", type = "f")
 
 ```
 
-### Oeufs
+## Représentation graphique
 
-```{r "Ecompo", fig.width=12, fig.height=6, fig.cap = cap}
+### Oeufs d'_Aedes_
+
+```{r 'fig1', fig.width=12, fig.height=7, fig.cap = cap}
 
 plot(xEo1, yEo1, xEo2, yEo2)   
 
@@ -278,11 +234,11 @@ cap <- paste0(
 ```
 
 
-### Femelles adultes
+### Femelles adultes _Aedes albopictus_
 
 
 
-```{r "Ecompf", fig.width=12, fig.height=6, fig.cap = cap}
+```{r 'fig2', fig.width=12, fig.height=7, fig.cap = cap}
 
 plot(xEf1, yEf1, xEf2, yEf2)
 
@@ -302,12 +258,29 @@ cap <- paste0(
 
 * **Conclusion**
 
-Les deux analyses exploratoires - fig. \@ref(fig:Ecompo) pour les
-oeufs et fig. \@ref(fig:Ecompf) pour les femelles adultes, montrent
+Les deux analyses exploratoires - fig. \@ref(fig:fig1) pour les
+oeufs et fig. \@ref(fig:fig2) pour les femelles adultes, montrent
 que les profils des densités apparentes et attendues coïncident bien
 pour les deux phases de l'étude, excepté une sous-estimation des
 valeurs les plus élevées de la densité attendue.
-  
+
+Les figs 1b et 2b montrent toutefois que la méthode randomForest
+fournit des estimations des densités attendues qui reproduisent bien
+les pics de densité apparente, et produisent donc moins d'artefacts
+que la méthode simple.
+
+De plus les deux méthodes, contrairement à celle proposée par
+Abadie[@Abadie2010], n'utilisent pas les données de la zone traitée
+parmi les prédicteurs. Cela limite le risque de sur-ajustement et
+d'effondrement de la valeur prédictive qui peut survenir le cas
+échéant[@Ying2019]. 
+
+> Ce risque est particulièrement élevé pour `bsit1`, du fait de la
+> faible durée d'observation avant le début des lâchers de mâles
+> stériles. La grande variabilité des résultats obtenus en fonction du
+> choix du témoin est un signal d'alerte, au même titre que l'ajustement
+> parfait obtenu avec la méthode d'Abadie pendant la période
+> d'apprentissage du modèle.
 
 
 # Références
