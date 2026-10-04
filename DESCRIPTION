@@ -14,15 +14,3 @@ Language: fr
 Suggests: 
     testthat (>= 3.0.0)
 Config/testthat/edition: 3
-Imports: 
-    ade4,
-    cowplot,
-    dplyr,
-    grDevices,
-    lattice,
-    latticeExtra,
-    lavsd,
-    missForest,
-    pracma,
-    randomForest,
-    stats
