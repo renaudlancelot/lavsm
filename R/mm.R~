@@ -1,0 +1,31 @@
+mm <- function(x, ...){
+    UseMethod(mm)
+}
+
+mm.expected <- function(x, ...){
+    ## formule du modèle
+    myf <- m ~ 1 + INLA::f(itime, model = "rw2", constr = FALSE)
+    ## modèle
+    mrg <- INLA::inla(
+                     formula = myf,
+                     family = "nbinomial",
+                     E = E,
+                     data = x,
+                     control.family = list(
+                         link = "log"
+                     ),
+                     control.predictor = list(
+                         compute = TRUE,
+                         link = 1)
+                 )
+
+    x$mu <- mrg$summary.fitted.values$mean
+    x$lo <- mrg$summary.fitted.values$"0.025quant"
+    x$hi <- mrg$summary.fitted.values$"0.975quant"
+    L <- list(
+        fitted.values = x,
+        model = mrg
+    )
+    class(L) <- c("fitted", class(L))
+    return(L)
+}

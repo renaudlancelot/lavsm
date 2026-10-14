@@ -20,9 +20,14 @@ Imports:
     cowplot,
     dplyr,
     grDevices,
+    grid,
+    INLA,
+    kableExtra,
     lattice,
     latticeExtra,
+    nlme,
     pracma,
     randomForest,
+    reshape2,
     stats
 VignetteBuilder: knitr

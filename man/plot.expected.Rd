@@ -2,41 +2,24 @@
 % Please edit documentation in R/expected.R
 \name{plot.expected}
 \alias{plot.expected}
-\title{{Comparaison de deux méthodes d'estimation de la densité
-attendue}}
+\title{Méthode \code{plot} pour les objets de classe \code{expected}}
 \usage{
-\method{plot}{expected}(x, y1, x2, y2, start1 = "2025-08-26", start2 = "2026-03-05", ...)
+\method{plot}{expected}(x, startr, ...)
 }
 \arguments{
-\item{x}{objet de classe \verb{expected', héritant de la classe }data.frame`, avec 3 colonnes: (i) période, (ii) densité
-apparente et (iii) densité attendue dans le site 1.}
+\item{x}{objet de classe \code{expected}-}
 
-\item{y1}{objet de classe \verb{expected', héritant de la classe }data.frame`, avec 2 colonnes: (i) période, (ii) densité
-attendue dans le site 1.}
+\item{startr}{chaîne de caractères représentant la date de début
+des lâchers de mâles stériles auj format yyyy-mm-dd}
 
-\item{x2}{objet de classe \verb{expected', héritant de la classe }data.frame`, avec 3 colonnes: (i) période, (ii) densité
-apparente et (iii) densité attendue dans le site 2.}
-
-\item{y2}{objet de classe \verb{expected', héritant de la classe }data.frame`, avec 2 colonnes: (i) période, (ii) densité
-attendue dans le site 2.}
-
-\item{start1}{date de début des lâchers de mâles stériles dans le
-site 1, sous la forme d'une chaîne de caractères au format
-"yyyy-mm-dd".}
-
-\item{start2}{date de début des lâchers de mâles stériles dans le
-site 1, sous la forme d'une chaîne de caractères au format
-"yyyy-mm-dd".}
-
-\item{...}{@return objet graphique (grille de grOb's).}
+\item{...}{arguments supplémentaires}
+}
+\value{
+Un objet graphique de classe \code{grObj}
 }
 \description{
-Les deux méthodes de construction d'un témoin
-synthétique sont comparées avec deux périodes d'observation
-différentes, à l'aide de deux graphiques: (1) graphique
-quantiles - quantiles et (2) distribution en fonction du
-temps. Dans chaque cas, l'élément de comparaison est la
-densité apparente dans le site traité avant le début de la
-lutte.
+Produit deux graphiques: (a) quantiles-quantiles de la
+densité apparente vs densité attendue; (b) graphes superposés de la
+densité apparente et de la densité attendue en fonction du temps.
 }
-\keyword{plot}
+\keyword{graphics}

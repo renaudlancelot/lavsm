@@ -1,0 +1,341 @@
+---
+title: "Taux marginal de suppression"
+subtitle: "Efficacité de la TIS renforcée contre le moustique tigre _Aedes albopictus_"
+date: 'édité le `r format(Sys.Date(), "%d %B %Y")`'
+author:
+- name: Renaud Lancelot
+  affiliation:
+  - UMR Astre, CIRAD, INRAE, Université de Montpellier
+  email: renaud.lancelot@cirad.fr
+output: 
+  bookdown::html_vignette2:
+    number_sections: false
+    toc: true
+    toc_depth: 4
+    highlight: kate
+    code_folding: show
+    self_contained: true
+    embed_fonts: true
+package: lavsm
+abstract: >
+  Cette vignette montre comment estimer le taux de suppression d'une
+  population de moustiques tigres (_Aedes albopictus_) exposée à la
+  TIS renforcée à l'aide d'un modèle marginal de densité relative,
+  c'est-à-dire ne s'intéressant qu'à l'estimation de la densité
+  relative moyenne - et de son intervalle de crédibilité. Dans ce
+  modèle, la variance spatio-temporelle est considérée comme un
+  paramètre de nuisance, considéré globalement à l'échelle de la zone
+  et de la période d'étude.
+vignette: > 
+  %\VignetteIndexEntry{Taux marginal de suppression}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+csl: the-lancet.csl
+bibliography: refs.bib
+---
+`r  options(rmarkdown.html_vignette.check_title = FALSE, width = 100)`
+`r htmltools::img(src = knitr::image_uri("laveval.png"), alt = "Logo", style = "position:absolute;top:10px;right:5px;width:150px;")`   
+<br>
+
+# Introduction
+
+L'estimation de la suppression des populations d'_Aedes albopictus_
+exposées à la TIS renforcée est l'une des activités du Projet
+d'Opérationnalisation de la Technique de l'Insecte Stérile renforcée
+(OpTIS, financé par La Région de La Réunion et par la Commission
+Européenne). Elle s'intègre dans la composante suivi / évaluation de
+l'efficacité entomologique de ce projet.
+
+
+# Objectifs de la vignette
+
+> **Savoir estimer** le taux de suppression, le représenter
+> graphiqument et le tabuler.
+
+
+# Définitions
+
+1. La **suppression** d'une population de moustiques désigne les
+   méthodes - notamment génétiques, visant à réduire, voire à éliminer
+   localement ces moustiques[@Wilke2012]. La définition cet indicateur
+   s'appuie sur celles des densités de population:
+  
+  + La **densité apparente** (_m_) est le nombre moyen d'individus
+    capturés par piege - et type de piège, et pendant une période
+    donnée.
+
+  + La **densité attendue** (_E_) est la densité apparente observée dans
+    un site témoin, avec le même type de piège et pendant la même
+    période.
+
+  + La densité relative ($\theta$) est le ratio de la densité
+    apparente et de la densité attendue: $\theta = m / E$.
+ 
+  + Le **taux de suppression** (_D_) est la densité relative, exprimée en
+    proportion de la densité résiduelle par rapport à la densité
+    initiale, dans une population de moustiques exposée à un programme
+    de lutte pendant une période donnée : $D = 1 - \theta$.
+
+
+```{r "setup", include = T}
+knitr::knit_hooks$set(crop = knitr::hook_pdfcrop)
+knitr::opts_chunk$set(include = T,
+                      echo = T,
+                      crop = T,
+                      dev = 'png',
+                      dev.args = list(pointsize = 14,
+                                      type = "cairo",
+                                      family = "serif"),
+                      out.width = "100%")
+ 
+library(dplyr)
+library(lavsm)
+
+```
+
+# Importation et nettoyage des données
+
+## Données BGS
+
+```{r}
+## pièges
+data("traps", 
+     package = "lavsd",
+     envir = environment()
+     )
+
+data("bgs",
+     package = "lavsd",
+     envir = environment()
+     )
+
+## `bsit1`
+tf1 <- lavsd::cleansd(bgs,  treated = 'bsit1')
+summary(tf1)
+
+## `bsit2`
+tf2 <- lavsd::cleansd(bgs, treated = 'bsit2')
+summary(tf2)
+
+```
+
+
+### Données ovitraps
+
+```{r}
+## Toutes les xonnées
+data("ovi", package = "lavsd", envir = environment())
+
+## `bsit1`
+to1 <- lavsd::cleansd(ovi, treated = 'bsit1')
+summary(to1)
+
+## `bsit2`
+to2 <- lavsd::cleansd(ovi, treated = 'bsit2')
+summary(to2)
+
+```
+
+```{r}
+library(lavsm)
+egg1 <- expected(to1, startr = "2025-08-26")
+summary(egg1)
+
+egg2 <- expected(to2, start = "2026-03-05")
+summary(egg2)
+
+falb1 <- expected(tf1, startr = "2025-08-26")
+summary(falb1)
+
+falb2 <- expected(tf2, start = "2026-03-05")
+summary(falb2)
+
+```  
+  
+## Modèle marginal
+
+### Oeufs
+
+#### Site traité `bsit1`
+
+* Résumé numérique
+  
+
+```{r}
+
+mm1 <- mm(egg1, startr = "2025-08-26")
+summary(mm1)
+```
+
+
+* Densité relative
+
+```{r "dro", fig.width = 9, fig.height = 5, fig.cap = cap}
+
+cap <- paste0(
+    "Évolution de la densité relative des oeufs d'_Aedes albopictus_ ",
+    "dans le site `bsit1` depuis le début des lâchers de mâles stériles. "
+)
+
+plot(mm1, startr = "2025-08-26")
+
+```
+
+
+#### Site traité `bsit2`
+
+
+* Résumé numérique du modèle marginal
+
+
+```{r}
+
+mm2 <- mm(egg2, startr = "2026-03-05")
+summary(mm2)
+
+```
+
+* Densité relative
+  
+```{r, fig.width = 9, fig.height = 5, fig.cap = cap}
+
+cap <- paste0(
+    "Évolution de la densité relative des oeufs d'_Aedes albopictus_ ",
+    "dans le site `bsit2` depuis le début des lâchers de mâles stériles (phase 2)."
+)
+
+plot(mm2, startr = "2026-03-05") 
+
+```
+
+### Femelles
+
+#### Site traité `bsit1`
+
+* Résumé numérique du modèle marginal
+
+
+```{r}
+
+mm3 <- mm(falb1, startr = "2025-08-26")
+
+summary(mm3)
+
+```
+
+* Densité relative
+
+```{r, fig.width=9, fig.height=6, res=300, fig.cap=cap}
+
+cap <- paste0(
+    "Évolution de la densité relative des femelles adultes _Aedes albopictus_ ",
+    "dans le site `bsit1` depuis le début des lâchers de mâles stériles (phase)."
+    )
+
+plot(mm3, startr = "2025-08-26")
+```
+
+
+* Taux de suppression
+
+```{r, include = T,  results = "asis"}
+
+tabul(mm3, startr = "2025-08-26")
+
+
+```
+
+
+#### Site traité `bsit2`
+
+* Résumé numérique du modèle marginal
+
+
+```{r}
+
+mm4 <- mm(falb2, startr = "2026-05-03")
+
+```
+
+* Densité relative
+
+  
+```{r, fig.width=9, fig.height=6, res=300, fig.cap=cap}
+
+cap <- paste0(
+    "Évolution de la densité relative des femelles adultes _Aedes albopictus_ ",
+    "dans le site `bsit2` depuis le début du monitoring entomologique. ",
+    "Le début des lâchers de mâles stériles est marqué par la ligne verticale rouge  ",
+    "(phase 2)."
+)
+plot(mm4, startr = "2026-03-05")
+
+```
+
+* Taux de suppression
+
+
+```{r, include = T, results = "asis"}
+
+tabul(mm4, startr = "2026-03-05")
+
+```
+  
+
+
+
+# Références{-}
+
+<div id="refs"></div>
+
+
+# Contributeurs{-}
+
+Equipe du projet OpTIS, volet entomologie
+
+* Coordinateur du projet OpTIS : Jérémy Bouyer^1^ 
+
+* Responsable Production d'_Aedes albopictus_ mâles stériles: Cécile
+  Brengues^2^
+
+* Insectarium IRD de Sainte-Clotilde: Waka Mamaï, Anthony Herbin^2^,
+  Lise Monti^2^, Mathieu Whiteside^2^, Agnès Violet^1^
+
+* Développement et estimation des indicateurs: Renaud Lancelot^1^, Mario Lopi^1^
+
+* Développement base de données et gitlab LavEval: Vincent Delbar^3^,
+  Renaud Lancelot^1^, Jérémy Bouyer^1^, Ronan Brouazin^1^, Alexandre
+  L'Hostis^1^
+
+* Echantillonnage et stratégie d'analyse : Renaud Lancelot^1^, Jérémy
+  Bouyer^1^, Mario Lopi^1^, Cyril Voss^1^, Cécile Brengues^2^
+
+* Collecte, saisie et gestion des données: Ronan Brouazin^1^,
+  Alexandre L'Hostis^1^, Ophélia Devane^1^, Emmanuelle Hascoat^3^,
+  Anthony Herbin^3^, Lise Monti^3^, Cyril Voss^1^, Agnès Violet^1^,
+  Mathieu Whiteside^3^
+
+* Pilotage du drone de lâcher automatique de mâles stériles: Stéphane
+  Pic^4^
+
+^1^ UMR Astre, Cirad - Inrae - Université de Montpellier, plateau
+    technique du Cyroi, Sainte-Clotilde, La Réunion
+
+^2^ UMR Mivegec, Ird - Cnrs - Université de Montpellier, plateau
+    technique du Cyroi, Sainte-Clotilde, La Réunion
+
+^3^ La TeleScop, Castelnau-le-Lez, France 
+
+^4^Flying  Babouk https://www.flying-babouk.fr/"
+
+# Financement
+
+Ce travail a bénéficié du soutien des projets OpTIS et InterRiskOI,
+cofinancé par le FEDER via l'Union européenne et la Région
+Réunion. L'Europe s'engage pour La Réunion à travers le FEDER.
+
+```{r, echo = F, fig.width = 9}
+
+knitr::include_graphics("logo_feder.jpg")
+
+```

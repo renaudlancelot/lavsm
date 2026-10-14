@@ -1,0 +1,1800 @@
+
+author:
+- name: Renaud Lancelot
+  affiliation:
+  - UMR Astre, CIRAD, INRAE, Université de Montpellier
+  email: renaud.lancelot@cirad.fr
+output: 
+  bookdown::html_vignette2:
+    number_sections: false
+    toc: true
+    toc_depth: 4
+    highlight: kate
+    code_folding: show
+    self_contained: true
+    embed_fonts: true
+package:  lavsm
+abstract: >
+  Cette vignette montre comment estimer le taux de suppression d'une
+  population de moustiques tigres (_Aedes albopictus_) exposée à la
+  TIS renforcée à l'aide d'un modèle marginal de densité relative,
+  c'est-à-dire ne s'intéressant qu'à l'estimation de la densité
+  relative moyenne - et de son intervalle de crédibilité. Dans ce
+  modèle, la variance spatio-temporelle est considérée comme un
+  paramètre de nuisance, considéré globalement à l'échelle de la zone
+  et de la période d'étude.
+vignette: > 
+  %\VignetteIndexEntry{Densité attendue}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+csl: the-lancet.csl
+bibliography: refs.bib
+---
+`r  options(rmarkdown.html_vignette.check_title = FALSE, width = 100)`
+`r htmltools::img(src = knitr::image_uri("laveval.png"), alt = "Logo", style = "position:absolute;top:10px;right:5px;width:150px;")`   
+<br>
+
+# Introduction
+
+L'estimation de la suppression des populations d'_Aedes albopictus_
+exposées à la TIS renforcée est l'une des activités du Projet
+d'Opérationnalisation de la Technique de l'Insecte Stérile renforcée
+(OpTIS, financé par La Région de La Réunion et par la Commission
+Européenne). Elle s'intègre dans la composante suivi / évaluation de
+l'efficacité entomologique de ce projet.
+
+
+# Objectifs de la vignette
+
+> **Savoir estimer** le taux de suppression, le représenter
+> graphiqument et le tabuler.
+
+
+# Définitions
+
+1. La **suppression** d'une population de moustiques désigne les
+   méthodes - notamment génétiques, visant à réduire, voire à éliminer
+   localement ces moustiques[@Wilke2012]. La définition cet indicateur
+   s'appuie sur celles des densités de population:
+  
+  + La **densité apparente** (_m_) est le nombre moyen d'individus
+    capturés par piege - et type de piège, et pendant une période
+    donnée.
+
+  + La **densité attendue** (_E_) est la densité apparente observée dans
+    un site témoin, avec le même type de piège et pendant la même
+    période.
+
+  + La densité relative ($\theta$) est le ratio de la densité
+    apparente et de la densité attendue: $\theta = m / E$.
+ 
+  + Le **taux de suppression** (_D_) est la densité relative, exprimée en
+    proportion de la densité résiduelle par rapport à la densité
+    initiale, dans une population de moustiques exposée à un programme
+    de lutte pendant une période donnée : $D = 1 - \theta$.
+
+
+```{r "setup", include = T}
+knitr::knit_hooks$set(crop = knitr::hook_pdfcrop)
+knitr::opts_chunk$set(include = T,
+                      echo = T,
+                      crop = T,
+                      dev = 'png',
+                      dev.args = list(pointsize = 14,
+                                      type = "cairo",
+                                      family = "serif"),
+                      out.width = "100%")
+ 
+library(lavsd)
+library(lavsm)
+
+```
+
+# Importation et nettoyage des données
+
+## Données BGS
+
+```{r}
+## pièges
+data("traps", 
+     package = "lavsd",
+     envir = environment()
+     )
+
+data("bgs",
+     package = "lavsd",
+     envir = environment()
+     )
+
+## `bsit1`
+tf1 <- cleansd(bgs,  treated = 'bsit1')
+summary(tf1)
+
+## `bsit2`
+tf2 <- cleansd(bgs, treated = 'bsit2')
+summary(tf2)
+
+```
+
+
+### Données ovitraps
+
+```{r}
+## Toutes les xonnées
+data("ovi", package  "lavsd", envir = environment())
+
+## `bsit1`
+to1 <- cleansd(ovi, treated = 'bsit1')
+summary(to1)
+
+## `bsit2`
+to2 <- cleansd(ovi, treated = 'bsit2')
+summary(to2)
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     title: "Densité attendue"
+subtitle: "Efficacité de la TIS renforcée contre le moustique tigre _Aedes albopictus_"
+date: 'édité le `r format(Sys.Date(), "%d %B %Y")`'
+author:
+- name: Renaud Lancelot
+  affiliation:
+  - UMR Astre, CIRAD, INRAE, Université de Montpellier
+  email: renaud.lancelot@cirad.fr
+output: 
+  bookdown::html_vignette2:
+    number_sections: false
+    toc: true
+    toc_depth: 4
+    highlight: kate
+    code_folding: show
+    self_contained: true
+    embed_fonts: true
+package:  lavsm
+abstract: >
+  Cette vignette montre comment estimer la densité _attendue_,
+  c'est-à-dire la densité apparente moyenne par période dans les sites
+  témoins, avec les données extraites du système d'information LavEval, 
+  et nettoyées par la fonction `lavsd::cleansd`.
+  Deux méthodes d’estimation de la densité attendue sont comparées sur
+  des jeux de données tirés des travaux en cours dans le Projet
+  [OpTIS](https://optis974.re/) à Saint-Joseph, La Réunion.
+  NB: ces données ne sont pas publiques**.
+vignette: > 
+  %\VignetteIndexEntry{Densité attendue}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+csl: the-lancet.csl
+bibliography: refs.bib
+---
+`r  options(rmarkdown.html_vignette.check_title = FALSE, width = 100)`
+`r htmltools::img(src = knitr::image_uri("laveval.png"), alt = "Logo", style = "position:absolute;top:10px;right:5px;width:150px;")`   
+<br>
+
+# Introduction
+
+L'estimation de la suppression des populations d'_Aedes albopictus_
+exposées à la TIS renforcée est l'une des activités du Projet
+d'Opérationnalisation de la Technique de l'Insecte Stérile renforcée
+(OpTIS, financé par La Région de La Réunion et par la Commission
+Européenne). Elle s'intègre dans la composante suivi / évaluation de
+l'efficacité entomologique de ce projet.
+
+
+# Objectifs de la vignette
+
+> **Apprendre comment estimer** la densité attendue et **savoir
+> comment choisir** la méthode d'estimation, en préalable à
+> l'estimation du taux de suppression des populations de moustiques
+> exposées à la TIS renforcée.
+
+
+# Définitions
+
+1. La **suppression** d'une population de moustiques désigne les
+   méthodes - notamment génétiques, visant à réduire, voire à éliminer
+   localement ces moustiques[@Wilke2012]. La définition cet indicateur
+   s'appuie sur celles des densités de population:
+  
+  + La **densité apparente** (_m_) est le nombre moyen d'individus
+    capturés par piege - et type de piège, et pendant une période
+    donnée.
+
+  + La **densité attendue** (_E_) est la densité apparente observée dans
+    un site témoin, avec le même type de piège et pendant la même
+    période.
+
+  + La densité relative ($\theta$) est le ratio de la densité
+    apparente et de la densité attendue: $\theta = m / E$.
+ 
+  + Le **taux de suppression** (_D_) est la densité relative, exprimée en
+    proportion de la densité résiduelle par rapport à la densité
+    initiale, dans une population de moustiques exposée à un programme
+    de lutte pendant une période donnée : $D = 1 - \theta$.
+
+
+```{r "setup", include = T}
+knitr::knit_hooks$set(crop = knitr::hook_pdfcrop)
+knitr::opts_chunk$set(include = T,
+                      echo = T,
+                      crop = T,
+                      dev = 'png',
+                      dev.args = list(pointsize = 14,
+                                      type = "cairo",
+                                      family = "serif"),
+                      out.width = "100%")
+ 
+library(lavsd)
+library(lavsm)
+
+```
+
+# Importation et nettoyage des données
+
+## Données BGS
+
+```{r}
+## pièges
+data("traps",
+     package = "lavsd",
+     envir = environment()
+     )
+
+data("bgs",
+     package = "lavsd",
+     envir = environment()
+     )
+
+## `bsit1`
+tf1 <- cleansd(bgs,  treated = 'bsit1')
+summary(tf1)
+
+## `bsit2`
+tf2 <- cleansd(bgs, treated = 'bsit2')
+summary(tf2)
+
+```
+
+
+### Données ovitraps
+
+```{r}
+
+data("ovi",
+     package = "lavsd",
+     envir = environment()
+     )
+
+## `bsit1`
+to1 <- cleansd(ovi, treated = 'bsit1')
+summary(to1)
+
+## `bsit2`
+to2 <- cleansd(ovi, treated = 'bsit2')
+summary(to2)
+
+```
+
+
+# Densité attendue
+
+## Estimation 
+
+Elle est obtenue par la fonction principale `expected`.
+
+
+```{r, include = TRUE, echo=FALSE, results='asis'}
+## 1. Récupération de la base de données d'aide
+Rd <- tools::Rd_db("lavsm")[["expected.Rd"]]
+outfile <- tempfile(fileext = ".html")
+## 2. Conversion en fragment HTML (sans les balises structurelles
+## globales)
+tools::Rd2HTML(Rd,
+               outfile,
+               package = "lavsm",
+               outputEncoding = "UTF-8",
+               fragment = TRUE) # Crucial pour l'intégration dans R
+                                # Markdown
+## 3. Lecture et affichage direct du HTML propre
+cat(readLines(outfile, encoding = "UTF-8"), sep = "\n")
+
+```
+
+En réalité, cette fonction appelle deux autres fonctions "filles" qui se
+chargent de faire le sale boulot...
+
+### Méthode `simple`
+
+```{r, include = TRUE, echo=FALSE, results='asis'}
+Rd <- tools::Rd_db("lavsm")[["expected_simple.Rd"]]
+outfile <- tempfile(fileext = ".html")
+tools::Rd2HTML(Rd,
+               outfile,
+               package = "lavsm",
+               outputEncoding = "UTF-8",
+               fragment = TRUE) 
+cat(readLines(outfile, encoding = "UTF-8"), sep = "\n")
+```
+
+### Méthode `RandomForest`
+
+
+```{r, include = TRUE, echo=FALSE, results='asis'}
+Rd <- tools::Rd_db("lavsm")[["expected_rf.Rd"]]
+outfile <- tempfile(fileext = ".html")
+tools::Rd2HTML(Rd,
+               outfile,
+               package = "lavsm",
+               outputEncoding = "UTF-8",
+               fragment = TRUE) 
+cat(readLines(outfile, encoding = "UTF-8"), sep = "\n")
+```
+
+```{r }
+library(lavsm)
+## 1ere version: moyenne par site
+xEo1 <- expected(to1, start = "2025-08-26", type = "s")
+xEo2 <- expected(to2, start = "2026-03-05", type = "s")
+xEf1 <- expected(tf1, start = "2025-08-26", type = "s")
+xEf2 <- expected(tf2, start = "2026-03-05", type = "s")
+
+## 2e version: randomForest
+yEo1 <- expected(to1, start = "2025-08-26", type = "f")
+yEo2 <- expected(to2, start = "2026-03-05", type = "f")
+yEf1 <- expected(tf1, start = "2025-08-26", type = "f")
+yEf2 <- expected(tf2, start = "2026-03-05", type = "f")
+
+```
+
+## Représentation graphique
+
+### Oeufs d'_Aedes_
+
+```{r 'fig1', fig.width=12, fig.height=7, fig.cap = cap}
+
+plot(xEo1, yEo1, xEo2, yEo2)   
+
+cap <- paste0(
+    "Comparaison des densités apparente et attendue ",    
+    "des oeufs du moustique tigre _Aedes albopictus_ selon ",
+    "le site traité (`bsit1` vs `bsit2`) et la méthode de ",
+    "construction du témoin synthétique (optimisation des ",
+    "coefficients de la moyenne pondérée par site témoin ",
+    "vs estimation par une forêt aléatoire: (a) comparaison ",
+    "des quantiles des deux distributions et (b) évolution ",
+    "conjointe des densités apparente et attendue."
+)
+
+```
+
+
+### Femelles adultes _Aedes albopictus_
+
+
+
+```{r 'fig2', fig.width=12, fig.height=7, fig.cap = cap}
+
+plot(xEf1, yEf1, xEf2, yEf2)
+
+cap <- paste0(
+    "Comparaison des densités apparente et attendue ",
+    "des femelles adultes du moustique tigre _Aedes albopictus_ selon ",
+    "le site traité (`bsit1` vs `bsit2`) et la méthode de ",
+    "construction du témoin synthétique (optimisation des ",
+    "coefficients de la moyenne pondérée par site témoin ",
+    "vs estimation par une forêt aléatoire: (a) comparaison : ",
+    "(a) comparaison ",
+    "des quantiles des deux distributions et (b) évolution ",
+    "conjointe des densités apparente et attendue."
+)
+
+```
+
+* **Conclusion**
+
+Les deux analyses exploratoires - fig. \@ref(fig:fig1) pour les
+oeufs et fig. \@ref(fig:fig2) pour les femelles adultes, montrent
+que les profils des densités apparentes et attendues coïncident bien
+pour les deux phases de l'étude, excepté une sous-estimation des
+valeurs les plus élevées de la densité attendue.
+
+Les figs 1b et 2b montrent toutefois que la méthode randomForest
+fournit des estimations des densités attendues qui reproduisent bien
+les pics de densité apparente, et produisent donc moins d'artefacts
+que la méthode simple.
+
+De plus les deux méthodes, contrairement à celle proposée par
+Abadie[@Abadie2010], n'utilisent pas les données de la zone traitée
+parmi les prédicteurs. Cela limite le risque de sur-ajustement et
+d'effondrement de la valeur prédictive qui peut survenir le cas
+échéant[@Ying2019]. 
+
+> Ce risque est particulièrement élevé pour `bsit1`, du fait de la
+> faible durée d'observation avant le début des lâchers de mâles
+> stériles. La grande variabilité des résultats obtenus en fonction du
+> choix du témoin est un signal d'alerte, au même titre que l'ajustement
+> parfait obtenu avec la méthode d'Abadie pendant la période
+> d'apprentissage du modèle.
+
+
+# Densité attendue
+
+## Estimation 
+
+Elle est obtenue par la fonction principale `expected`.
+
+
+```{r, include = TRUE, echo=FALSE, results='asis'}
+## 1. Récupération de la base de données d'aide
+Rd <- tools::Rd_db("lavsm")[["expected.Rd"]]
+outfile <- tempfile(fileext = ".html")
+## 2. Conversion en fragment HTML (sans les balises structurelles
+## globales)
+tools::Rd2HTML(Rd,
+               outfile,
+               package = "lavsm",
+               outputEncoding = "UTF-8",
+               fragment = TRUE) # Crucial pour l'intégration dans R
+                                # Markdown
+## 3. Lecture et affichage direct du HTML propre
+cat(readLines(outfile, encoding = "UTF-8"), sep = "\n")
+
+```
+
+En réalité, cette fonction appelle deux autres fonctions "filles" qui se
+chargent de faire le sale boulot...
+
+### Méthode `simple`
+
+```{r, include = TRUE, echo=FALSE, results='asis'}
+Rd <- tools::Rd_db("lavsm")[["expected_simple.Rd"]]
+outfile <- tempfile(fileext = ".html")
+tools::Rd2HTML(Rd,
+               outfile,
+               package = "lavsm",
+               outputEncoding = "UTF-8",
+               fragment = TRUE) 
+cat(readLines(outfile, encoding = "UTF-8"), sep = "\n")
+```
+
+### Méthode `RandomForest`
+
+
+```{r, include = TRUE, echo=FALSE, results='asis'}
+Rd <- tools::Rd_db("lavsm")[["expected_rf.Rd"]]
+outfile <- tempfile(fileext = ".html")
+tools::Rd2HTML(Rd,
+               outfile,
+               package = "lavsm",
+               outputEncoding = "UTF-8",
+               fragment = TRUE) 
+cat(readLines(outfile, encoding = "UTF-8"), sep = "\n")
+```
+
+```{r }
+library(lavsm)
+## 1ere version: moyenne par site
+xEo1 <- expected(to1, start = "2025-08-26", type = "s")
+xEo2 <- expected(to2, start = "2026-03-05", type = "s")
+xEf1 <- expected(tf1, start = "2025-08-26", type = "s")
+xEf2 <- expected(tf2, start = "2026-03-05", type = "s")
+
+## 2e version: randomForest
+yEo1 <- expected(to1, start = "2025-08-26", type = "f")
+yEo2 <- expected(to2, start = "2026-03-05", type = "f")
+yEf1 <- expected(tf1, start = "2025-08-26", type = "f")
+yEf2 <- expected(tf2, start = "2026-03-05", type = "f")
+
+```
+
+## Représentation graphique
+
+### Oeufs d'_Aedes_
+
+```{r 'fig1', fig.width=12, fig.height=7, fig.cap = cap}
+
+plot(xEo1, yEo1, xEo2, yEo2)   
+
+cap <- paste0(
+    "Comparaison des densités apparente et attendue ",    
+    "des oeufs du moustique tigre _Aedes albopictus_ selon ",
+    "le site traité (`bsit1` vs `bsit2`) et la méthode de ",
+    "construction du témoin synthétique (optimisation des ",
+    "coefficients de la moyenne pondérée par site témoin ",
+    "vs estimation par une forêt aléatoire: (a) comparaison ",
+    "des quantiles des deux distributions et (b) évolution ",
+    "conjointe des densités apparente et attendue."
+)
+
+```
+
+
+### Femelles adultes _Aedes albopictus_
+
+
+
+```{r 'fig2', fig.width=12, fig.height=7, fig.cap = cap}
+
+plot(xEf1, yEf1, xEf2, yEf2)
+
+cap <- paste0(
+    "Comparaison des densités apparente et attendue ",
+    "des femelles adultes du moustique tigre _Aedes albopictus_ selon ",
+    "le site traité (`bsit1` vs `bsit2`) et la méthode de ",
+    "construction du témoin synthétique (optimisation des ",
+    "coefficients de la moyenne pondérée par site témoin ",
+    "vs estimation par une forêt aléatoire: (a) comparaison : ",
+    "(a) comparaison ",
+    "des quantiles des deux distributions et (b) évolution ",
+    "conjointe des densités apparente et attendue."
+)
+
+```
+
+* **Conclusion**
+
+Les deux analyses exploratoires - fig. \@ref(fig:fig1) pour les
+oeufs et fig. \@ref(fig:fig2) pour les femelles adultes, montrent
+que les profils des densités apparentes et attendues coïncident bien
+pour les deux phases de l'étude, excepté une sous-estimation des
+valeurs les plus élevées de la densité attendue.
+
+Les figs 1b et 2b montrent toutefois que la méthode randomForest
+fournit des estimations des densités attendues qui reproduisent bien
+les pics de densité apparente, et produisent donc moins d'artefacts
+que la méthode simple.
+
+De plus les deux méthodes, contrairement à celle proposée par
+Abadie[@Abadie2010], n'utilisent pas les données de la zone traitée
+parmi les prédicteurs. Cela limite le risque de sur-ajustement et
+d'effondrement de la valeur prédictive qui peut survenir le cas
+échéant[@Ying2019]. 
+
+> Ce risque est particulièrement élevé pour `bsit1`, du fait de la
+> faible durée d'observation avant le début des lâchers de mâles
+> stériles. La grande variabilité des résultats obtenus en fonction du
+> choix du témoin est un signal d'alerte, au même titre que l'ajustement
+> parfait obtenu avec la méthode d'Abadie pendant la période
+> d'apprentissage du modèle.
+
+  
+  
+## Modèle marginal
+
+### Oeufs
+
+#### Site traité `bsit1`
+
+* Données
+  
+```{r, "t1o"}
+
+egg1 <- dplyr::left_join(
+                   dplyr::filter(t1o,
+                                 treatment == 'bsit1'),
+                   xEo1,
+                   by = dplyr::join_by(period)) %>%
+    mutate(
+        m = round(m)
+        ) %>%
+    aggregate(
+        cbind(m, E, n = 1) ~ period,
+        FUN = sum)
+## Index pour le temps
+egg1 <- dplyr::filter(
+                   egg1,
+                   as.Date(period) >= as.Date("2025-08-26")) %>%
+    mutate(
+        period = factor(as.character(period)),
+        itime = as.numeric(factor(period)) - 1
+        )
+summary(egg1)
+
+```
+
+  
+  
+```{r, include=T, fig.width=9, fig.height=5, fig.cap=cap}
+
+myk1 <- list(space = "top",
+            background = grey(.95),
+            text = list(
+                c("Densité apparente",
+                  "Densité attendue"
+                  ),
+                cex = .8),
+            lines = list(
+                col = c("blue", "orange")
+            ))
+xyplot(m + E ~ itime,
+       data = egg1,
+       type = "l",
+       xlab = "Temps écoulé (en semaines) depuis le début des lâchers de mâles stériles",
+       ylab = "Densité (nb oeufs/semaine)",
+       key = myk1) +
+    latticeExtra::layer(panel.grid(), under = T)
+
+
+cap <- paste0(
+    "Évolution conjointe des densités apparente et attendue ",
+    "(témoin synthétique) des oeufs d'_Aedes albopictus_ ",
+    "dans le site `bsit1` depuis le début des lâchers ",
+    "de mâles stériles (première phase)."
+    )
+
+
+```
+
+On constate un décalage des dynamiques des deux densités, les pics de
+densité apparente précédents le plus souvent les pics de densité
+attendue. Cela introduit un variabilité supplémentaire et non
+souhaitable, car sans rapport avec la TIS renforcée, dans la densité
+relative. Dans la suite de l'analyse, nous avons regroupé les données
+par mois de 28 j (fig. \@ref(fig:qz1)) pour limiter les conséquences
+de cette situation. 
+
+
+```{r}
+
+megg1 <- egg1 %>%
+    mutate(
+        mois = floor(itime / 4)
+    ) %>%
+    aggregate(
+        cbind(m, E, n) ~ mois,
+        FUN = sum)
+
+```
+
+  
+  
+```{r "qz1", include=T, fig.width=9, fig.height=5, fig.cap=cap}
+
+xyplot(m + E ~ mois,
+       data = megg1,
+       type = "l",
+       xlab = "Temps écoulé (en mois de 28 j) depuis le début des lâchers de mâles stériles",
+       ylab = "Densité (nb oeufs/mois)",
+       key = myk1) +
+    latticeExtra::layer(panel.grid(), under = T)
+
+
+cap <- paste0(
+    "Évolution conjointe des densités apparente et attendue ",
+    "(témoin synthétique) des oeufs d'_Aedes albopictus_ ",
+    "dans le site `bsit1` depuis le début des lâchers ",
+    "de mâles stériles (première phase). Les données ont été regroupées ",
+    "par mois de 28 jours pour limiter l'influence ",
+    "du décalage des dynamiques des deux densités sur l'estimation ",
+    "de l'effet de la TIS renforcée."
+    )
+
+
+```
+
+* Résumé numérique du modèle marginal
+  
+
+```{r}
+
+## formule du modèle
+myf <- m ~ f(mois, model = "rw2", constr = F)
+## modèle 
+mrg1 <- inla(
+    formula = myf,
+    family = "nbinomial",
+    E = E,
+    data = megg1,
+    control.family = list(link = "log"),
+    control.predictor = list(compute = TRUE, link = 1)
+)
+summary(mrg1)
+
+megg1$mu <- mrg1$summary.fitted.values$mean
+megg1$lo <- mrg1$summary.fitted.values$"0.025quant"
+megg1$hi <- mrg1$summary.fitted.values$"0.975quant"
+
+```
+
+
+
+```{r "dro", fig.width = 9, fig.height = 5, fig.cap = cap}
+
+cap <- paste0(
+    "Évolution de la densité relative des oeufs d'_Aedes albopictus_ ",
+    "dans le site `bsit1` depuis le début des lâchers de mâles stériles. "
+    )
+myk <- list(
+    space = "top",
+    background = grey(.95),
+    divide = 1,
+    title = "Densités relatives",
+    cex.title = .8,
+    text = list(
+        c(
+            "observée",
+            "prédite",
+            'bande de crédibilité à 95%'
+        )),
+    lines = list(
+        type = "b",
+        lwd = c(1, 2, 15),
+        lty = c(0, 1, 1),
+        col = c(4, 3, 3),
+        pch = c(19, NA, NA)))
+xyplot(m / E ~ mois,
+       data = megg1,
+       ylim = c(0, 2),
+       xlab = "Temps écoulé (mois de 28 j) depuis le début des lâchers de mâles stériles",
+       ylab = "Densité relative",
+       type = 'p',
+      pch = 19,
+      key = myk) +
+    latticeExtra::layer(panel.grid(), under = T) +
+    latticeExtra::layer(panel.abline(h = 1, lty = 4)) +
+    latticeExtra::layer(llines(x, megg1$mu, col = 3, lwd = 2),
+                        data = list(megg1 = megg1)) +
+    latticeExtra::layer(lpolygon(cbind(c(x, rev(x)),
+                                       c(megg1$lo,
+                                         rev(megg1$hi))),
+                                 col = 3, alpha = .25, border = NA),
+                        data = list(megg1 = megg1))
+ 
+```
+
+
+```{r "tab1"}
+
+
+dfr <- data.frame(
+    Mois = megg1$mois,
+    nb = megg1$n,
+    obs = 1 - megg1$m / megg1$E,
+    Taux = 1-mrg1$summary.fitted.values$mean,
+    Binf = 1-mrg1$summary.fitted.values$"0.025quant",
+    Bsup = 1-mrg1$summary.fitted.values$"0.975quant")
+
+base::subset(dfr,
+             select = c(1:4, 6, 5)) %>%
+    kableExtra::kable(
+                    format = "html",
+                    digits = 2,
+                    align = 'c',
+                    row.names = F,
+                    col.names = c(
+                        "Mois après le début des lâchers",
+                        "Nombre de sessions",
+                        "Taux de suppression observé",
+                        "Taux de suppression ajusté",
+                        "Borne inférieure",
+                        "Borne supérieure"),
+                    caption = "Taux de suppression observé et ajusté par le modèle marginal de densité relative pour les oeufs d'_Aedes albopictus_ depuis le début des lâchers de mâles stériles dans le site `bsit1` (phase 1)."
+) %>%
+    kableExtra::add_header_above(.,
+                                 header = c(" " = 4,
+                                            "Crédibilité bayésienne (95%)" = 2
+                                            )) %>%
+    kableExtra::kable_classic(.,
+                              full_width = T,
+                              html_font = "Cambria")
+
+
+```
+
+<bf>
+<bf>
+<bf>
+
+**Conclusion**
+
+La tendance à la baisse de la densité relative observée depuis le
+début des lâchers de mâles stériles est devenue significative 9 mois
+après le début des lâchers (extension des lâchers au site `bsit2`). A
+la mi septembre 2026, le taux de suppression observé était de 22%, et
+le taux ajusté par le modèle marginal, c'est-à-dire l'estimation de la
+moyenne de population, était de 29% [12; 44].
+
+
+#### Site traité `bsit2`
+
+* Données
+
+```{r, "t2o"}
+
+egg2 <- dplyr::left_join(
+                   dplyr::filter(t2o,
+                                 treatment == 'bsit2'),
+                   yEo2,
+                   by = dplyr::join_by(period)) %>%
+    mutate(
+        m = round(m),
+        period = factor(as.character(period))) %>%
+    aggregate(
+        cbind(m, E, n = 1) ~ period,
+        FUN = sum)
+## calibrage à t0
+cond <- as.numeric(factor(egg2$period)) <= 44
+N <- sum(cond)
+M <- sum(egg2$m[cond])
+A <- sum(egg2$E[cond])
+k <- M / A
+egg2$E <- egg2$E * 1.18
+## Index pour le temps
+megg2 <- dplyr::filter(
+                   egg2,
+                   as.Date(period) >= as.Date("2026-03-05")) %>%
+    dplyr::mutate(
+        period = factor(as.character(period)),
+        itime = as.numeric(factor(period)) - 1,
+        mois = floor(itime / 4) ) %>%
+    aggregate(
+        cbind(m, E, n) ~ mois,
+        FUN = sum)
+
+summary(megg2)
+
+```
+
+  + Évolution conjointe des densités apparentes et attendues
+  
+  
+```{r, include=T, fig.width=9, fig.height=5, fig.cap=cap}
+
+xyplot(m + E ~ mois,
+       data = megg2,
+       type = "l",
+       xlab = "Temps écoulé (en mois de 28 j) depuis le début des lâchers de mâles stériles",
+       ylab = "Densité (nb oeufs/mois)",
+       key = myk1) +
+    latticeExtra::layer(panel.grid(), under = T)
+
+cap <- paste0(
+    "Évolution conjointe de la densité apparente et de la densité attendue ",
+    "(témoin synthétique) des oeufs d'_Aedes albopictus_ ",
+    "dans le site `bsit2` depuis le début des lâchers de mâles stériles (phase 2)."
+)
+
+
+```
+
+* Résumé numérique du modèle marginal
+
+
+```{r}
+
+## formule du modèle
+myf <- m ~  f(mois, model = "rw2", constr = F)
+## modèle
+mrg2 <- inla(
+    formula = myf,
+    family = "nbinomial",
+    E = E,
+    data = megg2,
+    control.family = list(link = "log"), # Standard log-link function
+    control.predictor = list(compute = TRUE, link = 1)
+)
+summary(mrg2)
+
+megg2$mu <- mrg2$summary.fitted.values$mean
+megg2$lo <- mrg2$summary.fitted.values$"0.025quant"
+megg2$hi <- mrg2$summary.fitted.values$"0.975quant"
+
+```
+
+  
+```{r, fig.width = 9, fig.height = 5, fig.cap = cap}
+
+cap <- paste0(
+    "Évolution de la densité relative des oeufs d'_Aedes albopictus_ ",
+    "dans le site `bsit2` depuis le début des lâchers de mâles stériles (phase 2)."
+)
+
+xyplot(m / E ~ mois,
+       data = megg2,
+       ylim = c(0, 2),
+       xlab = "Temps écoulé (mois de 28 j) depuis le début des lâchers de mâles stériles",
+       ylab = "Densité relative",
+       type = 'p',
+       pch = 19,
+       key = myk) +
+    latticeExtra::layer(panel.grid(), under = T) +
+    latticeExtra::layer(panel.abline(h = 1, lty = 4)) +
+    latticeExtra::layer(llines(x, megg2$mu, col = 3, lwd = 2),
+                        data = list(megg2 = megg2)) +
+    latticeExtra::layer(lpolygon(cbind(c(x, rev(x)),
+                                       c(megg2$lo,
+                                         rev(megg2$hi))),
+                                 col = 3, alpha = .25, border = NA),
+                        data = list(megg2 = megg2))
+
+```
+
+
+```{r "tab2"}
+
+
+dfr <- data.frame(
+    Mois = megg2$mois,
+    nb = megg2$n,
+    obs = 1 - megg2$m /megg2$E,
+    Taux = 1-mrg2$summary.fitted.values$mean,
+    Binf = 1-mrg2$summary.fitted.values$"0.025quant",
+    Bsup = 1-mrg2$summary.fitted.values$"0.975quant")
+base::subset(dfr,
+             select = c(1:4, 6, 5)) %>%
+    kableExtra::kable(
+                    format = "html",
+                    digits = 2,
+                    align = 'c',
+                    row.names = F,
+                    col.names = c(
+                        "Mois de 28 j après le début des lâchers",
+                        "Nombre de sessions",
+                        "Taux de suppression observé",
+                        "Taux de suppression ajusté",
+                        "Borne inférieure",
+                        "Borne supérieure"),
+                    caption = "Taux de suppression observé et ajusté pour les oeufs d'_Aedes albopictus_ depuis le début des lâchers de mâles stériles dans le site `bsit2` (phase 2).") %>%
+    kableExtra::add_header_above(
+                    header = c(" " = 4,
+                               "Crédibilité bayésienne (95%)" = 2)) %>%
+    kableExtra::kable_classic(
+                    full_width = T,
+                    html_font = "Cambria")
+
+
+
+```
+
+**Conclusion**
+
+La tendance à la baisse de la densité relative des oeufs d'_Aedes
+albopictus_, observée depuis le début des lâchers de mâles stériles
+n'est pas encore significative: en septembre 2026, le taux de
+suppression observé était de 4% et le taux ajusté de 16% [-12; 38].
+
+
+
+### Femelles
+
+#### Site traité `bsit1`
+
+* Données
+
+```{r, "t1f"}
+
+## jointure du tableau de densité apparente et du tableau de densité
+## attendue
+falb1 <- dplyr::left_join(
+                   dplyr::filter(t1f,
+                                 treatment == 'bsit1'),
+                   yEf1,
+                   by = dplyr::join_by(x$period == y$period))  %>%
+    ## agrégation des densités par période
+    aggregate(
+        cbind(m, E, n = 1) ~ period,
+        FUN = sum, na.rm = F)
+## calibrage à t0
+cond <- as.numeric(factor(falb1$period)) <= 4
+N <- sum(cond)
+M <- sum(falb1$m[cond], na.rm = T)
+A <- sum(falb1$E[cond], na.rm = T)
+k <- M / A
+falb1$E <- falb1$E * k
+## Index pour le temps
+falb1 <- dplyr::filter(
+                   falb1,
+                   as.Date(period) >= as.Date("2025-08-26")) %>%
+    mutate(
+        period = factor(as.character(period)))
+falb1 <-dplyr::left_join(
+                   data.frame(
+                       period = factor(levels(t1f$period))) %>%
+                  dplyr::filter(as.numeric(period) > 4),
+                   falb1,
+                   by = dplyr::join_by(x$period == y$period),
+                  keep = F) %>%
+    dplyr::mutate(
+               itime = m28(period, "2025-08-26") - 1,
+               E = ifelse(is.na(E), 0, E) * 1.3
+               )
+summary(falb1)
+
+```
+
+
+```{r, include=T, fig.width=9, fig.height=5, fig.cap=cap}
+
+xyplot(m + E ~ itime,
+       data = falb1,
+       type = "l",
+       xlab = "Temps écoulé (mois de 28 j) depuis le début des lâchers de mâles sériels",
+       ylab = "Densité (nb de femelles/mois)",
+       key = myk1) +
+    latticeExtra::layer(panel.grid(), under = T) 
+
+cap <- paste0(
+    "Évolution conjointe de la densité apparente et de la densité attendue ",
+    "(témoin synthétique) des femelles adultes _Aedes albopictus_ ",
+    "dans le site `bsit1` depuis le début des lâchers de mâles stériles (phase 1)."
+)
+
+
+```
+
+
+* Résumé numérique du modèle marginal
+
+
+```{r}
+
+## formule du modèle
+myf <- m ~ f(itime, model = "rw2", constr = F)
+## modèle
+mrg3 <- inla(
+    formula = myf,
+    family = "nbinomial",
+    E = E,
+    data = falb1,
+    control.family = list(link = "log"), 
+    control.predictor = list(compute = TRUE, link = 1)
+)
+
+summary(mrg3)
+
+```
+
+
+```{r, fig.width=9, fig.height=6, res=300, fig.cap=cap}
+
+cap <- paste0(
+    "Évolution de la densité relative des femelles adultes _Aedes albopictus_ ",
+    "dans le site `bsit1` depuis le début des lâchers de mâles stériles (phase)."
+    )
+
+falb1$mu <- mrg3$summary.fitted.values$mean
+falb1$lo <- mrg3$summary.fitted.values$"0.025quant"
+falb1$hi <- mrg3$summary.fitted.values$"0.975quant"
+
+xyplot(m / E ~ as.Date(period),
+       data = falb1,
+       ylim = c(0, 2),
+       xlab = "Temps écoulé (mois de 28 j) depuis le début des lâchers de mâles stériles",
+       ylab = "Densité relative",
+       type = 'p',
+       pch = 19,
+       key = myk) +
+    latticeExtra::layer(panel.grid(), under = T) +
+    latticeExtra::layer(panel.abline(h = 1, lty = 4)) +
+    latticeExtra::layer(llines(x, falb1$mu, col = 3, lwd = 2),
+                        data = list(falb1 = falb1)) +
+    latticeExtra::layer(lpolygon(cbind(c(x, rev(x)),
+                                       c(falb1$lo,
+                                         rev(falb1$hi))),
+                                 col = 3, alpha = .25, border = NA),
+                        data = list(falb1 = falb1))
+
+```
+
+
+
+```{r "tab4"}
+
+
+dfr <- data.frame(
+    mois = m28(falb1$period, start = "2025-08-26"),
+    nb = falb1$n,
+    obs = 1 - falb1$m / falb1$E,
+    Taux = 1-mrg3$summary.fitted.values$mean,
+    Binf = 1-mrg3$summary.fitted.values$"0.025quant",
+    Bsup = 1-mrg3$summary.fitted.values$"0.975quant")
+base::subset(dfr,
+             select = c(1:4, 6, 5)) %>%
+    kableExtra::kable(
+                    format = "html",
+                    digits = 2,
+                    align = 'c',
+                    row.names = F,
+                    col.names = c(
+                        "Mois de 28 j après le début des lâchers",
+                        "Nombre de sessions",
+                        "Taux de suppression observé",
+                        "Taux de suppression ajusté",
+                        "Borne inférieure",
+                        "Borne supérieure"),
+                    caption = "Taux de suppression observé pour les femelles adultes _Aedes albopictus_ depuis le début des lâchers de mâles stériles dans le site `bsit1` (phase 1)."
+    ) %>%
+    kableExtra::add_header_above(.,
+                                 header = c(" " = 4,
+                                            "Crédibilité bayésienne (95%)" = 2
+                                            )) %>%
+    kableExtra::kable_classic(.,
+                              full_width = T,
+                              html_font = "Cambria")
+
+
+
+```
+
+
+**Conclusion** 
+
+Les données pour les deux périodes manquantes (avril et mai 206) ont
+été interpolées lors de l'ajustement du modèle marginal, afin de
+limiter les biais dans l'estimation de la densité relative.
+
+La tendance à la baisse de la densité relative observée depuis le
+début des lâchers de mâles stériles est devenue significative en
+janvier 2026. Le maximum du taux de suppression a été observé en juin
+2026 avec 69% (ajusté: 36% [15; 53]). Fin septembre 2026, il était de
+-20%, taux ajusté 39% [5; 60].
+
+
+#### Site traité `bsit2`
+
+* Données
+
+```{r, "t2f"}
+
+## jointure du tableau de densité apparente et du tableau de densité
+## attendue
+falb2 <- dplyr::left_join(
+                   dplyr::filter(t2f,
+                                 treatment == 'bsit2'),
+                   yEf2,
+                   by = dplyr::join_by(period)) %>%
+    mutate(
+        m = round(m),
+        treatment = factor(as.character(treatment))) %>%
+    ## agrégation des densités par période
+    aggregate(
+        cbind(m, E) ~ period,
+        FUN = sum)
+## calibrage
+falb1 <-dplyr::left_join(
+                   data.frame(
+                       period = factor(levels(t2f$period))) %>%
+                  dplyr::filter(as.numeric(period) > 11),
+                  falb1,
+                   by = dplyr::join_by(x$period == y$period),
+                  keep = F) %>%
+    dplyr::mutate(
+               E = ifelse(is.na(E), 0, E) * 1.3
+               )
+falb2$E <- falb2$E * .59
+## index pour le temps 
+falb2 <- falb2 %>%
+    dplyr::filter(as.Date(period) >= as.Date("2026-03-05")) %>%
+    mutate(
+        period = factor(as.character(period)),
+        itime =  m28(period, start = "2026-03-05") - 1
+    )
+```
+
+
+  
+```{r, include=T, fig.width=9, fig.height=5, fig.cap=cap}
+
+xyplot(m + E ~ itime,
+       data = falb2,
+       type = "l",
+       xlab = "Temps écoulé (mois de 28 j) depuis le début des lâchers de mâles stériles",
+       ylab = "Densité (nb femelles/mois de 28 j)",
+       key = myk1) +
+    latticeExtra::layer(panel.grid(), under = T) 
+
+cap <- paste0(
+    "Évolution conjointe de la densité apparente et de la densité attendue ",
+    "(témoin synthétique) des femelles adultes d'_Aedes albopictus_ ",
+    "dans le site `bsit2` depuis le débutant des lâchers de mâles stériles (phase 2)."
+)
+
+
+```
+
+
+* Résumé numérique du modèle marginal
+
+
+```{r}
+## formule du modèle
+myf <- m ~ f(itime, model = "rw2", constr = F)
+## modèle
+mrg4 <- inla(
+    formula = myf,
+    family = "nbinomial",
+    E = E,
+    data = falb2,
+    control.family = list(link = "log"), # Standard log-link function
+    control.predictor = list(compute = TRUE, link = 1)
+)
+
+summary(mrg4)
+
+```
+
+
+  
+```{r, fig.width=9, fig.height=6, res=300, fig.cap=cap}
+
+cap <- paste0(
+    "Évolution de la densité relative des femelles adultes _Aedes albopictus_ ",
+    "dans le site `bsit2` depuis le début du monitoring entomologique. ",
+    "Le début des lâchers de mâles stériles est marqué par la ligne verticale rouge  ",
+    "(phase 2)."
+)
+
+falb2$mu <- mrg4$summary.fitted.values$mean
+falb2$lo <- mrg4$summary.fitted.values$"0.025quant"
+falb2$hi <- mrg4$summary.fitted.values$"0.975quant"
+
+xyplot(m / E ~ as.Date(period),
+       data = falb2,
+       ylim = c(0, 2),
+       xlab = "",
+       ylab = "Densité relative",
+       type = 'p',
+      pch = 19,
+       key = myk) +
+    latticeExtra::layer(panel.grid(), under = T) +
+    latticeExtra::layer(panel.abline(h = 1, lty = 4)) +
+    latticeExtra::layer(llines(x, falb2$mu, col = 3, lwd = 2),
+                        data = list(falb2 = falb2)) +
+    latticeExtra::layer(lpolygon(cbind(c(x, rev(x)),
+                                       c(falb2$lo,
+                                         rev(falb2$hi))),
+                                 col = 3, alpha = .25, border = NA),
+                        data = list(falb2 = falb2))
+
+```
+
+
+
+```{r "tab3"}
+
+dfr <- data.frame(
+    mois = m28(falb2$period, start = "2026-03-05"),
+    Taux = 1-mrg4$summary.fitted.values$mean,
+    Binf = 1-mrg4$summary.fitted.values$"0.025quant",
+    Bsup = 1-mrg4$summary.fitted.values$"0.975quant")
+
+base::subset(dfr,
+             mois > 0,
+             select = c(1, 2, 4, 3)) %>%
+    kableExtra::kable(
+                    format = "html",
+                    digits = 2,
+                    align = 'c',
+                    row.names = F,
+                    col.names = c(
+                        "Mois après le début des lâchers",
+                        "Taux de suppression",
+                        "Borne inférieure",
+                        "Borne supérieure"),
+                    caption = "Taux de suppression observé pour les femelles adultes _Aedes albopictus_ depuis le début des lâchers de mâles stériles dans le site `bsit2` (phase 2)."
+) %>%
+    kableExtra::add_header_above(.,
+                                 header = c(" " = 2,
+                                            "Crédibilité bayésienne (95%)" = 2
+                                            )) %>%
+    kableExtra::kable_classic(.,
+                              full_width = T ,
+                              html_font = "Cambria")
+
+
+
+```
+
+**Conclusion**
+
+Les données pour les deux périodes manquantes ont été
+interpolées lors de l'ajustement du modèle marginal, afin de limiter
+les biais dans l'estimation de la densité relative.
+
+Depuis le mois de mars 2026 (début de la seconde phase), la densité
+relative des femelles adultes n'a pas significativement diminué dans
+le site `bsit2`. Fin septembre 2026, aucune suppression n'a été
+constatée.
+
+
+
+## Modèle spatio-temporel
+
+### Oeufs
+
+
+* Données
+
+
+* Les données ont été désagrégées pour `bsit1` et pour `bsit2`.
+
+```{r "st1_data", include = T}
+## 1ere phase: bsit1
+ 
+stegg1 <- disaggregate(
+    t1o,
+    yEo1,
+    rls1 = 16) 
+## calibrage
+cond <- as.numeric(factor(stegg1$period)) <= 16
+k <- sum(egg1$m[cond]) / sum(egg1$E[cond])
+stegg1$E <- stegg1$E * 1.35
+## Index pour le temps
+stegg1 <- dplyr::filter(
+                   stegg1,
+                   as.Date(period) >= as.Date("2025-08-26")) %>%
+    mutate(
+        period = factor(as.character(period)),
+        itime = as.numeric(factor(period)) - 1,
+        mois = floor(itime / 4)) %>%
+    ## agrégation par mois
+    aggregate(
+        cbind(m, E) ~ mois + piege_id,
+        FUN = sum) %>%
+    mutate(
+        period = factor(as.Date("2025-08-26") + mois * 28)
+        )
+
+summary(stegg1)
+
+## 2è phase: bsit2
+stegg2 <- disaggregate(
+    t2o,
+    yEo2,
+    rls1 = 44
+)
+## calibrage
+cond <- as.numeric(factor(stegg2$period)) <= 44
+k <- sum(stegg2$m[cond]) / sum(stegg2$E[cond])
+stegg2$E <- stegg2$E * k
+## Index pour le temps
+stegg2 <- dplyr::filter(
+                   stegg2,
+                   as.Date(period) >= as.Date("2026-03-05")) %>%
+    mutate(
+        period = factor(as.character(period)),
+        itime = as.numeric(factor(period)) - 1,
+        mois = floor(itime / 4)) %>%
+    aggregate(
+        cbind(m, E) ~ mois + piege_id,
+        FUN = sum) %>%
+    mutate(
+        period = factor(as.Date("2026-03-05") + mois * 28)
+    )
+
+summary(stegg2)
+
+```
+
+#### Dynamique dans `bsit1`
+
+
+  
+```{r "Lsto1", include = F}
+
+ Lsto1 <- drel(
+     stegg1, 
+     pieges_all = subset(traps,
+                         treatment == "bsit1"),
+    res = 25)
+```
+
+
+* Grille spatiale
+
+
+```{r "smesh", fig.width=9, fig.height=6, res=300, fig.cap=cap}
+
+cap <- paste0(
+    "Grille spatiale (_mesh_) utilisée pour l'estimation du champ aléatoire ",
+    "gaussien latent du modèle géostatistique")
+
+plot(Lsto1$smesh)
+plot(run, add = T)
+plot(R1, add = T, border = 2, lwd = 2.)
+plot(st_geometry( 
+    base::subset(traps,
+                 treatment == "bsit1")), pch = 19, col = 3, add = T)
+legend(x = "topleft",
+       legend = "ovitrap",
+       col = 3,
+       pch = 19,
+       box.lty = 0,
+       bg = grey(.95))
+box()
+
+```
+
+NB: cette grille ne dépend que de la position des pièges: les grilles
+utilisées pour les oeufs et les femelles adultes sont identiques.
+
+<br>
+<br>
+
+* Résumé numérique
+
+```{r}
+
+summary(Lsto1$fit)
+  
+```
+
+* Variations spatio-temporelles de la densité relative
+
+
+```{r "map1", include=T, fig.width=15, fig.height=9, fig.cap=cap}
+
+cap <- paste0(
+    "Variations spatio-temporelles de la densité relative des oeufs d'_Aedes albopictus_ ",
+    "depuis le début des lâchers de mâles stériles pour le site `bsit1` (première phase). ",
+    "Dans cette analyse, la densité attendue (témoin synthétique) a été désagrégée par piège."
+    )
+
+lev <- levels(factor(stegg1$period))
+labs <- lev
+m1 <- myrdmap(Lsto1$m[[seq_along(lev)]],
+              dens = stegg1,
+              lev = labs,
+              i = seq_along(labs),
+              bg = getBkg('r1',
+                          pos = c(.65, .05),
+                          scalem = 400),
+            run = run,
+            rlsArea = st_as_sf(R1)) %>%
+    update(.,
+           strip = strip.custom(factor.levels = labs))
+plot(m1)
+
+```
+
+Les hétérogénéités de densité relative - c'est-à-dire, d'efficacité de
+la TIS renforcée, apparaissent dès le début des lâchers de mâles
+stériles (fig. \@ref(fig:map1)).
+   
+* Les zones à forte réduction (densité relative $\theta \leq 20%$,
+  en vert foncé) s'étendent en tache d'huile jusqu’à la coalescence.
+	
+ * Les zones d'échec (en rouge foncé: densité relative $\geq$ 5)
+   apparaissent progressivement, puis se résorbent, mais une
+   résurgence se produit dans la partie orientale de `bsit1, donnant
+   l'impression d'une dynamique peu perturbée par la TIS renforcée.
+
+
+####  Dynamique dans `bsit2`
+
+
+  
+```{r "Lsto2", include = F}
+
+ Lsto2 <- drel(
+     stegg2, 
+     pieges_all = subset(traps,
+                         treatment == "bsit2"),
+    res = 25)
+
+```
+
+
+* Grille spatiale
+
+
+```{r "smesh2", fig.width=9, fig.height=6, res=300, fig.cap=cap}
+
+cap <- paste0(
+    "Grille spatiale (_mesh_) utilisée pour l'estimation du champ aléatoire ",
+    "gaussien latent du modèle géostatistique pour la zone traitée `bsit2`")
+
+plot(Lsto2$smesh)
+plot(run, add = T)
+plot(R2, add = T, border = 2, lwd = 2.)
+plot(st_geometry( 
+    base::subset(traps,
+                 treatment == "bsit2")), pch = 19, col = 3, add = T)
+legend(x = "topleft",
+       legend = "ovitrap",
+       col = 3,
+       pch = 19,
+       box.lty = 0,
+       bg = grey(.95))
+box()
+
+```
+
+NB: cette grille ne dépend que de la position des pièges: les grilles
+utilisées pour les oeufs et les femelles adultes sont identiques.
+
+<br>
+<br>
+
+* Résumé numérique
+
+```{r}
+
+summary(Lsto2$fit)
+  
+```
+
+* Variations spatio-temporelles de la densité relative
+
+
+```{r "map2", include=T, fig.width=15, fig.height=9, fig.cap=cap}
+
+cap <- paste0(
+    "Variations spatio-temporelles de la densité relative des oeufs d'_Aedes albopictus_ ",
+    "depuis le début des lâchers de mâles stériles pour le site `bsit2` (deuxième phase). ",
+    "Dans cette analyse, la densité attendue (témoin synthétique) a été désagrégée par piège."
+    )
+
+lev <- levels(factor(stegg2$period))
+labs <- lev
+m2 <- myrdmap(Lsto2$m[[seq_along(lev)]],
+              dens = stegg2,
+              lev = labs,
+              i = seq_along(labs),
+              bg = getBkg('emprise',
+                          pos = c(.08, .05),
+                          scalem = 1000),
+            run = run,
+            rlsArea = st_as_sf(R2)) %>%
+    update(.,
+           strip = strip.custom(factor.levels = labs))
+plot(m2)
+
+```
+
+**Conclusion**
+
+* Les hétérogénéités de densité relative apparaissent dès le début des
+  lâchers de mâles stériles (fig. \@ref(fig:map2)).
+   
++ Les zones à forte réduction s'étendent peu. Les zones à densité
+  relative élevée persistent longtemps.
+  
+
+### Femelles
+
+#### Site `bsit1`
+
+* Données
+
+```{r "stfalbo1", include = T}
+options(width = 100)
+## bsit1, phase 1
+stalb1 <- disaggregate(
+    t1f,
+    yEf1,
+    rls1 = 4
+)
+## calibrage
+cond <- as.numeric(factor(stalb1$period)) <= 4
+k <- sum(stalb1$m[cond]) / sum(stalb1$E[cond])
+stalb1$E <- stalb1$E * k
+## Index pour le temps
+stalb1 <- dplyr::filter(
+                     stalb1,
+                     as.Date(period) >= as.Date("2025-08-26")) %>%
+    mutate(
+        piege_id = factor(as.character(piege_id)),
+        period = factor(as.character(period)),
+        eTime = NULL,
+        y = NULL
+        )
+stalb1$itime <- m28(stalb1$period, start = "2025-08-26") -1
+stalb1$E[is.na(stalb1$E)] <- 0
+summary(stalb1)
+stalb1 <- stalb1 %>%
+    dplyr::filter(
+               k > 0)
+summary(stalb1)
+
+
+```
+
+Après la désagrégation de la densité attendue, plus de 25% des
+observations ont une densité attendue nulle. Ces observations sont
+éliminées de la suite de l’analyse.
+
+
+* Résumé numérique du modèle spatio-temporel
+
+
+```{r "Lst1f", include = F}
+
+ Lst1f <- drel(
+    stalb1,
+    pieges_all = base::subset(
+                           traps,
+                           treatment == 'bsit1'),
+    res = 25)
+ 
+```
+
+
+```{r "summary_Lst1f"}
+
+summary(Lst1f$fit)
+ 
+```
+
+
+
+```{r "mapf1", include=T, fig.width=15, fig.height=9, fig.cap=cap}
+
+cap <- paste0(
+    "Variations de la densité relative des femelles adultes d'_Aedes albopictus_ ",
+    "depuis le début des lâchers de mâles stériles (première phase)."
+)
+
+
+lev <- levels(factor(stalb1$period))
+labs <- lev
+m3 <- myrdmap(
+    Lst1f$m,
+    dens = stalb1,
+    lev = labs,
+    i = seq_along(lev),
+    bg = getBkg('emprise',
+                pos = c(.7, .05),
+                scalem = 1000),
+    run = run,
+    rlsArea = st_as_sf(R1)) %>%
+    update(.,
+           strip = strip.custom(factor.levels = labs))
+plot(m3)
+
+
+```
+
+
+**Conclusions**
+
+* Le plan d'observation est tronqué au Sud et à l'Est par l'absence de
+  captures dans ces parties de `bsit1`, pendant la période d'observation.
+  
+* Les données pour les deux périodes manquantes ont été interpolées
+  lors de l'ajustement du modèle marginal, afin de limiter les biais
+  dans l'estimation de la densité relative.
+
+* Dans la portion restante, la densité relative est inférieure à 50%
+  dans la zone la moins urbanisée.
+  
+* Au contraire, le taux de suppression reste en dessous de 0 dans les
+  zones les plus peuplées, indiquant la persistance probable de gîtes
+  larvaires anthropiques résistant à la TIS renforcée.
+  
+
+#### Site `bsit2`
+
+*  Données
+
+```{r "stfalbo2", include = T}
+
+## bsit2, phase 2
+stalb2 <- disaggregate(
+    t2f,
+    yEf2,
+    rls1 = 11
+)
+## calibrage
+cond <- as.numeric(factor(stalb2$period)) <= 11
+k <- sum(stalb2$m[cond]) / sum(stalb2$E[cond])
+stalb2$E <- stalb2$E * k
+## Index pour le temps
+stalb2 <- dplyr::filter(
+                     stalb2,
+                     as.Date(period) >= as.Date("2026-03-05")) %>%
+    mutate(
+        piege_id = factor(as.character(piege_id)),
+        period = factor(as.character(period)),
+        itime = m28(period, start = "2026-03-05") - 1,
+        eTime = NULL,
+        y = NULL
+    )
+stalb2$E[is.na(stalb2$E)] <- 0
+
+## m28(stalb2$period, start = "2026-03-05") - 1
+summary(stalb2)
+
+
+```
+
+Après la désagrégation de la densité attendue, aucune observation n'a
+une densité attendue nulle, grâce à la période d’observation plus
+longue (11 mois de 28 j vs 4 pour `bsit1`.
+
+
+
+```{r "Lst2f", include = F}
+
+ Lst2f <- drel(
+    stalb2,
+    pieges_all = base::subset(
+                           traps,
+                           treatment == 'bsit2'),
+    res = 25)
+ 
+```
+
+
+```{r}
+
+summary(Lst2f$fit)
+ 
+```
+
+
+
+```{r "mapf2", include=T, fig.width=15, fig.height=9, fig.cap=cap}
+
+cap <- paste0(
+    "Variations de la densité relative des femelles adultes _Aedes albopictus_ ",
+    "depuis le début des lâchers de mâles stériles (seconde phase)."
+)
+
+
+lev <- levels(factor(stalb2$period))
+labs <- lev
+m4 <- myrdmap(
+    Lst2f$m,
+    dens = stalb2,
+    lev = lev,
+    i = seq_along(lev),
+    bg = getBkg('emprise',
+                pos = c(.08, .05),
+                scalem = 1000),
+    run = run,
+    rlsArea = st_as_sf(R2)) %>%
+    update(strip = strip.custom(factor.levels = labs))
+
+plot(m4)
+
+```
+
+**Conclusions**
+
+* Les données pour les deux périodes manquantes ont été interpolées
+  lors de l'ajustement du modèle spatio-temporel, afin de limiter les
+  biais dans l'estimation de la densité relative.
+
+* La TIS renforcée maintient le statut quo mais ne progresse pas.  
+  
+<br>
+<br>
+<br>
+  
+
+
+
+
+
+# Financement{-}
+
+This work was supported by the OPTIS project, co-financed through the
+FEDER by the European Union and the Réunion Region. Europe is
+committed to Réunion through the FEDER.
+
+# Références{-}
+
+<div id="refs"></div>
+
+# Appendice{-}
+
+## Fonction expected_clean(){-}
+
+Moyenne pondérée de la densité apparente par site témoin.
+
+
+```{r "lab1", eval = F}
+```
+
+## Fonction reclass_clean(){-}
+
+Moyenne pondérée de la densité apparente par classe de pièges témoins.
+
+
+```{r "lab2", eval=FALSE}
+```
+
+##  Fonction disaggregate(){-}
+
+Désagrégation de la densité attendue par piège.
+
+```{r "lab3", eval=FALSE}
+```

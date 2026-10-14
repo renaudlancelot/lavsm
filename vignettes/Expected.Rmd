@@ -22,10 +22,12 @@ abstract: >
   c'est-à-dire la densité apparente moyenne par période dans les sites
   témoins, avec les données extraites du système d'information LavEval, 
   et nettoyées par la fonction `lavsd::cleansd`.
-  Deux méthodes d’estimation de la densité attendue sont comparées sur
-  des jeux de données tirés des travaux en cours dans le Projet
+  Les densités attendues sont estimées à partir des densités
+  apparentes des deux sites témoins par une régression linéaire des
+  moindres carrés généralisés. Les jeux de données sont tirés des 
+  travaux en cours dans le Projet
   [OpTIS](https://optis974.re/) à Saint-Joseph, La Réunion.
-  NB: ces données ne sont pas publiques**.
+  **ces données ne sont pas publiques**.
 vignette: > 
   %\VignetteIndexEntry{Densité attendue}
   %\VignetteEngine{knitr::rmarkdown}
@@ -85,12 +87,11 @@ knitr::opts_chunk$set(include = T,
                       echo = T,
                       crop = T,
                       dev = 'png',
-                      dev.args = list(pointsize = 14,
+                      dev.args = list(pointsize = 10,
                                       type = "cairo",
                                       family = "serif"),
                       out.width = "100%")
  
-library(lavsd)
 library(lavsm)
 
 ```
@@ -112,11 +113,11 @@ data("bgs",
      )
 
 ## `bsit1`
-tf1 <- cleansd(bgs,  treated = 'bsit1')
+tf1 <- lavsd::cleansd(bgs, treated = 'bsit1')
 summary(tf1)
 
 ## `bsit2`
-tf2 <- cleansd(bgs, treated = 'bsit2')
+tf2 <- lavsd::cleansd(bgs, treated = 'bsit2')
 summary(tf2)
 
 ```
@@ -130,23 +131,90 @@ data("ovi",
      package = "lavsd",
      envir = environment()
      )
-
 ## `bsit1`
-to1 <- cleansd(ovi, treated = 'bsit1')
+to1 <- lavsd::cleansd(ovi, treated = 'bsit1')            
+
 summary(to1)
 
+
 ## `bsit2`
-to2 <- cleansd(ovi, treated = 'bsit2')
+to2 <- lavsd::cleansd(ovi, treated = 'bsit2')
 summary(to2)
 
 ```
 
 
+## Dynamiques comparées
+
+### Ovitraps
+
+= bsit1 vs sites témoins
+
+```{r, fig.width = 12, fig.height = 7, dpi = 600}
+library(lattice)
+library(cowplot)
+
+g1 <- xyplot(m ~ as.Date(period), groups = treatment,
+             data = to1,
+             subset = treatment != "control2",
+             ylim = c(0, 200),
+             type = 'l',
+             xlab = "",
+             panel = panel.superpose,
+             grid = T,
+             panel.groups = panel.average,
+             horizontal = F,
+             auto.key = list(space = "top"))
+g2 <- xyplot(m ~ as.Date(period), groups = treatment,
+             data = to1,
+             subset = treatment != "control1",
+             ylim = c(0, 200),
+             type = 'l',
+             xlab = "",
+             panel = panel.superpose,
+             grid = T,
+             panel.groups = panel.average,
+             horizontal = F,
+             auto.key = list(space = "top"))
+plot_grid(g1, g2, ncol = 2)
+
+```
+
+
+### BGS
+
+= bsit1 vs sites témoins
+
+```{r, fig.width = 12, fig.height = 7, dpi = 600}
+g1 <- xyplot(m ~ as.Date(period), groups = treatment,
+             data = tf1,
+             subset = treatment != "control2",
+             ylim = c(0, 5),
+             type = 'l',
+             xlab = "",
+             panel = panel.superpose,
+             grid = T,
+             panel.groups = panel.average,
+             horizontal = F,
+             auto.key = list(space = "top"))
+g2 <- xyplot(m ~ as.Date(period), groups = treatment,
+             data = tf1,
+             subset = treatment != "control1",
+             ylim = c(0, 5),
+             type = 'l',
+             xlab = "",
+             panel = panel.superpose,
+             grid = T,
+             panel.groups = panel.average,
+             horizontal = F,
+             auto.key = list(space = 'top'))
+plot_grid(g1, g2, ncol = 2)
+
+```
+
 # Densité attendue
 
 ## Estimation 
-
-Elle est obtenue par la fonction principale `expected`.
 
 
 ```{r, include = TRUE, echo=FALSE, results='asis'}
@@ -165,123 +233,91 @@ tools::Rd2HTML(Rd,
 cat(readLines(outfile, encoding = "UTF-8"), sep = "\n")
 
 ```
+Avec les oeufs, on vérifie l'hypothèse d'un décalage des dynamiques de
+densités apprentes, d'une part entre bsit1 et control1, et d'autrre
+part entre bsit1 et control2.
 
-En réalité, cette fonction appelle deux autres fonctions "filles" qui se
-chargent de faire le sale boulot...
+= Oeufs, bsi1
 
-### Méthode `simple`
+```{r, fig.width = 12, fig.height = 6, dpi = 600}
 
-```{r, include = TRUE, echo=FALSE, results='asis'}
-Rd <- tools::Rd_db("lavsm")[["expected_simple.Rd"]]
-outfile <- tempfile(fileext = ".html")
-tools::Rd2HTML(Rd,
-               outfile,
-               package = "lavsm",
-               outputEncoding = "UTF-8",
-               fragment = TRUE) 
-cat(readLines(outfile, encoding = "UTF-8"), sep = "\n")
+xEo1 <- lavsm::expected(
+                   to1,
+                   startr = "2025-08-26",
+                   LAG = c(T, T))
+
 ```
+* oeufs, bsit2
 
-### Méthode `RandomForest`
+```{r, fig.width = 12, fig.height  = 6, dpi = 600}
 
-
-```{r, include = TRUE, echo=FALSE, results='asis'}
-Rd <- tools::Rd_db("lavsm")[["expected_rf.Rd"]]
-outfile <- tempfile(fileext = ".html")
-tools::Rd2HTML(Rd,
-               outfile,
-               package = "lavsm",
-               outputEncoding = "UTF-8",
-               fragment = TRUE) 
-cat(readLines(outfile, encoding = "UTF-8"), sep = "\n")
-```
-
-```{r }
-library(lavsm)
-## 1ere version: moyenne par site
-xEo1 <- expected(to1, start = "2025-08-26", type = "s")
-xEo2 <- expected(to2, start = "2026-03-05", type = "s")
-xEf1 <- expected(tf1, start = "2025-08-26", type = "s")
-xEf2 <- expected(tf2, start = "2026-03-05", type = "s")
-
-## 2e version: randomForest
-yEo1 <- expected(to1, start = "2025-08-26", type = "f")
-yEo2 <- expected(to2, start = "2026-03-05", type = "f")
-yEf1 <- expected(tf1, start = "2025-08-26", type = "f")
-yEf2 <- expected(tf2, start = "2026-03-05", type = "f")
+xEo2 <- lavsm::expected(
+                   to2,
+                   startr = "2026-03-05",
+                   LAG = c(T, T)) 
 
 ```
 
-## Représentation graphique
+* Femelles, bsit1
 
-### Oeufs d'_Aedes_
+```{r, fig.width = 12, fig.height = 6, dpi = 600}
 
-```{r 'fig1', fig.width=12, fig.height=7, fig.cap = cap}
+xEf1 <- lavsm::expected(tf1, startr = "2025-08-26", LAG = c(F, F))
 
-plot(xEo1, yEo1, xEo2, yEo2)   
 
-cap <- paste0(
-    "Comparaison des densités apparente et attendue ",    
-    "des oeufs du moustique tigre _Aedes albopictus_ selon ",
-    "le site traité (`bsit1` vs `bsit2`) et la méthode de ",
-    "construction du témoin synthétique (optimisation des ",
-    "coefficients de la moyenne pondérée par site témoin ",
-    "vs estimation par une forêt aléatoire: (a) comparaison ",
-    "des quantiles des deux distributions et (b) évolution ",
-    "conjointe des densités apparente et attendue."
-)
+```
+
+* Femelles, bsit2
+
+```{r, fig.width = 12, fig.height = 6, dpi = 600}
+
+
+xEf2 <- lavsm::expected(tf2, startr = "2026-03-05", LAG = c(F, F))
 
 ```
 
 
-### Femelles adultes _Aedes albopictus_
+## Oeufs d'_Aedes_
 
+### `bsit1`
 
+```{r 'fig1', fig.width=12, fig.height=7, dpi = 600, fig.cap = cap}
 
-```{r 'fig2', fig.width=12, fig.height=7, fig.cap = cap}
+cap <- "Comparaison des densités apparente et attendue"
 
-plot(xEf1, yEf1, xEf2, yEf2)
-
-cap <- paste0(
-    "Comparaison des densités apparente et attendue ",
-    "des femelles adultes du moustique tigre _Aedes albopictus_ selon ",
-    "le site traité (`bsit1` vs `bsit2`) et la méthode de ",
-    "construction du témoin synthétique (optimisation des ",
-    "coefficients de la moyenne pondérée par site témoin ",
-    "vs estimation par une forêt aléatoire: (a) comparaison : ",
-    "(a) comparaison ",
-    "des quantiles des deux distributions et (b) évolution ",
-    "conjointe des densités apparente et attendue."
-)
+plot(xEo1, startr = "2025-08-26")
 
 ```
 
-* **Conclusion**
+## `bsit2`
 
-Les deux analyses exploratoires - fig. \@ref(fig:fig1) pour les
-oeufs et fig. \@ref(fig:fig2) pour les femelles adultes, montrent
-que les profils des densités apparentes et attendues coïncident bien
-pour les deux phases de l'étude, excepté une sous-estimation des
-valeurs les plus élevées de la densité attendue.
+```{r 'fig2', fig.width=12, fig.height=7, dpi = 600, fig.cap = cap}
 
-Les figs 1b et 2b montrent toutefois que la méthode randomForest
-fournit des estimations des densités attendues qui reproduisent bien
-les pics de densité apparente, et produisent donc moins d'artefacts
-que la méthode simple.
+plot(xEo2, startr = "2026-03-05")
 
-De plus les deux méthodes, contrairement à celle proposée par
-Abadie[@Abadie2010], n'utilisent pas les données de la zone traitée
-parmi les prédicteurs. Cela limite le risque de sur-ajustement et
-d'effondrement de la valeur prédictive qui peut survenir le cas
-échéant[@Ying2019]. 
+```
 
-> Ce risque est particulièrement élevé pour `bsit1`, du fait de la
-> faible durée d'observation avant le début des lâchers de mâles
-> stériles. La grande variabilité des résultats obtenus en fonction du
-> choix du témoin est un signal d'alerte, au même titre que l'ajustement
-> parfait obtenu avec la méthode d'Abadie pendant la période
-> d'apprentissage du modèle.
 
+## Femelles adultes _Aedes albopictus_
+
+### `bsit1`
+
+```{r 'fig3', fig.width=12, fig.height=7, dpi = 600, fig.cap = cap}
+
+plot(xEf1, startr = "2025-08-26")
+
+
+```
+
+
+### `bsit2`
+
+```{r 'fig4', fig.width=12, fig.height=7, dpi = 600, fig.cap = cap}
+
+plot(xEf2, startr = "2026-03-05")
+
+
+```
 
 # Références
 
@@ -333,7 +369,7 @@ Ce travail a bénéficié du soutien des projets OpTIS et InterRiskOI,
 cofinancé par le FEDER via l'Union européenne et la Région
 Réunion. L'Europe s'engage pour La Réunion à travers le FEDER.
 
-```{r, fig.width = 9}
+```{r, echo = F, fig.width = 9}
 
 knitr::include_graphics("logo_feder.jpg")
 

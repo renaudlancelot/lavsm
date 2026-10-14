@@ -4,31 +4,30 @@
 \alias{expected}
 \title{{Densité attendue}}
 \usage{
-expected(clean, start, type = c("s", "f"))
+expected(clean, startr, ...)
 }
 \arguments{
-\item{clean}{objet de classe \code{cleaned} héritant de la classe
+\item{clean}{de classe \code{cleaned} héritant de la classe
 \code{data.frame}, output de la fonction \code{lavsd::cleansd}-}
 
-\item{start}{date de début des lâchers de mâles stériles sous la
+\item{startr}{date de début des lâchers de mâles stériles, sous la
 forme d'une chaîne de caractères au format "yyyy-mm-dd".}
 
-\item{type}{méthode d'estimation
-\itemize{
-\item \code{s}: appelle la fonction \code{lavsm::expected_simple},
-\item 'f': appelle la fonction `lavsm::expected_rf.
-Voir les pages d'aide de ces fonctions pour les détails.
-}}
+\item{...}{Arguments supplémentaires passés aux fonctions en aval.}
 }
 \value{
-objet de classe \code{expected}, héritant de la classe
-\code{data.frame}, avec 2 colonnes:
-\itemize{
-\item \code{period}: vecteur de dates de début de période sous la
-forme d'un facteur "yyyy-mm-dd".
-\item \code{E}: vecteur numérique de densités attendues
-}
+Un objet de classe \code{expected}, héritant de la classe
+\code{data.frame}, avec 4 colonnes * \code{period} vecteur de dates de
+début de période sous la forme d'un facteur au format
+"yyyy-mm-dd".  * \verb{m^ vecteur numérique de densités apparentes. * }E\verb{vecteur numérique de densités attendues.  *}n\verb{vecteur numérique du nombre de sessions de capture *}itime` vecteur
+numérique d'indicateurs temporels.
 }
 \description{
-Estime la densité attendue.
+Estime la densité attendue à l'aide d'un modèle des
+moindres carrés généralisés.
 }
+\details{
+La densité attendue est estimée par la fonction
+\verb{nlme::gls' (moindres carrés généralisés). Un décalage d'ordre 1 ou 2 est recherché à l'aide de la fonction d'auto-corrélation }stats::acf`
+}
+\keyword{exposition}
