@@ -161,6 +161,8 @@ plot.fitted_mm <- function(x, y = NULL, pch = 19, col = grey(.5), ..., startr){
            panel = function(x, y, ...){
                lattice::panel.grid()
                lattice::panel.abline(h = 1, lty = 4)
+               lattice::panel.abline(v = as.Date(startr),
+                                     col = 2, lty = 4)
                grid::grid.text(x = grid::unit(as.Date(startr), "native"),
                               y = grid::unit(1, "npc") - grid::unit(1, "line"),
                               label = "Début des lâchers de mâles stérilrd",
@@ -219,7 +221,6 @@ tabul.fitted_mm <- function(object, ..., startr){
                    as.Date(period) >= as.Date(startr)
                ) |>
         dplyr::mutate(
-                   period = as.Date(period),
                    itime = itime - min(itime),
                    mu = mu / mu[1],
                    lo = lo / mu[1],
@@ -227,14 +228,13 @@ tabul.fitted_mm <- function(object, ..., startr){
                    Ts = 1 - mu,
                    bi = 1 - hi,
                    bs = 1 - lo) |>
-        dplyr::select(period, itime, n, Ts, bi, bs) |>
+        dplyr::select(itime, n, Ts, bi, bs) |>
         kableExtra::kable(
                         format = "html",
                         digits = 2,
                         align = 'c',
                         row.names = F,
                         col.names = c(
-                            "Période",
                             "Temps écoulé depuis le début des lâchers",
                             "Nombre de sessions de captures",
                             "Taux de suppression estimé",
@@ -242,13 +242,13 @@ tabul.fitted_mm <- function(object, ..., startr){
                             "Borne supérieure"),
                     caption = paste0(
                         "Taux de suppression estimé par le ",
-                        "modèle bayésien - et néanmoins marginal, de densité relative ",
+                        "modèle marginal bayésien de densité relative ",
                         "des populations de moustiques (_Aedes albopictus_) exposées ",
                         "à un programme de TIS renforcée par l'utiliation d'un ",
                         "inhibiteur de la croissance larvaire : le pyriproxyfène.")) %>%
                         add_header_above(.,
                                          header = c(
-                                             " " = 4,
+                                             " " = 3,
                                              "Crédibilité bayésienne (95%)" = 2
                                          )) %>%
                         kableExtra::kable_classic(.,
