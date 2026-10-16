@@ -29,5 +29,6 @@ Imports:
     pracma,
     randomForest,
     reshape2,
+    splines,
     stats
 VignetteBuilder: knitr

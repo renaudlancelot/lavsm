@@ -33,11 +33,12 @@ mm <- function(object, ...){
 ##'     décalage des dynamiques des populations de moustiques des
 ##'     sites traité et témoins. (1) Moyenne et variance générales
 ##'     modélisés par une distribution binomiale négative. (2)
-##'     Tendance modélisée par une marche aléatoire d'ordre 1.
+##'     Tendance temporelle lissée par une fonction B-spline acarche aléatoire d'ordre 2.
 ##' @importFrom dplyr filter
 ##' @importFrom dplyr select
 ##' @importFrom dplyr mutate
 ##' @importFrom INLA inla
+##' @importFrom splines bs
 ##' @keywords negative binomial
 ##' @export
 mm.expected <- function(object, ..., startr){
@@ -52,9 +53,10 @@ mm.expected <- function(object, ..., startr){
     ##                itime = itime - min(itime),
     ##                period = factor(as.character(period))
     ##            )
-
+    library(splines)
+    kn <- quantile(object$itime, probs = seq(.25, .75, .25))
     mrg <- INLA::inla(
-                     m ~ 1 + f(itime, model = "rw1", constr = FALSE),
+                     m ~ - 1 + bs(itime, knots = kn) + f(itime, model = "rw2", constr=F),
                      family = "nbinomial",
                      E = E,
                      data = object,

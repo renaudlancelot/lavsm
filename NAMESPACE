@@ -45,6 +45,7 @@ importFrom(nlme,
   varPower
 )
 importFrom(reshape2,melt)
+importFrom(splines,bs)
 importFrom(stats,
   acf,
   aggregate,
