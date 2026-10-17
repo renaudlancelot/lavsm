@@ -33,33 +33,30 @@ mm <- function(object, ...){
 ##'     décalage des dynamiques des populations de moustiques des
 ##'     sites traité et témoins. (1) Moyenne et variance générales
 ##'     modélisés par une distribution binomiale négative. (2)
-##'     Tendance temporelle lissée par une fonction B-spline acarche aléatoire d'ordre 2.
+##'     Tendance temporelle lissée par une fonction B-spline du temps
+##'     écoulé depuis le débur du suivi dans les effets fixes, et par
+##'     une acarche aléatoire d'ordre 2 dans les effts aléatoires.
 ##' @importFrom dplyr filter
 ##' @importFrom dplyr select
 ##' @importFrom dplyr mutate
 ##' @importFrom INLA inla
 ##' @importFrom splines bs
+##' @importFrom stats aggregate
+##' @importFrom stats quantile
 ##' @keywords negative binomial
 ##' @export
 mm.expected <- function(object, ..., startr){
-    ## modèle
-    ## k <- with(base::subset(object,
-    ##                        as.Date(period) <= as.Date(startr)),
-    ##           sum(E) / sum(m)
-    ##           )
-    ## myd <- base::subset(object,
-    ##                     as.Date(period) >= as.Date(startr)) |>
-    ##     dplyr::mutate(
-    ##                itime = itime - min(itime),
-    ##                period = factor(as.character(period))
-    ##            )
-    library(splines)
-    kn <- quantile(object$itime, probs = seq(.25, .75, .25))
+    myd <- object %>%
+        stats::aggregate(
+                   cbind(m, E, n = 1) ~ period + itime,
+                   FUN = sum, na.rm = T)
+
+    kn <- quantile(myd$itime, probs = seq(.25, .75, .25))
     mrg <- INLA::inla(
                      m ~ - 1 + bs(itime, knots = kn) + f(itime, model = "rw2", constr=F),
                      family = "nbinomial",
                      E = E,
-                     data = object,
+                     data = myd,
                      control.family = list(
                          link = "log"
                      ),
@@ -67,7 +64,7 @@ mm.expected <- function(object, ..., startr){
                          compute = TRUE,
                          link = 1)
                  )
-    myd <- object |>
+    myd <- myd |>
         dplyr::mutate(
                    mu = mrg$summary.fitted.values$mean,
                    lo = mrg$summary.fitted.values$"0.025quant",

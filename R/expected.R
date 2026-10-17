@@ -57,9 +57,9 @@ expected <- function(clean, startr, ...){
                                      treatment ==  treated ),
                        myd,
                        by = dplyr::join_by(period)) |>
-        stats::aggregate(
-                   cbind(m, E, n = 1) ~ period,
-                   FUN = sum) |>
+        ## stats::aggregate(
+        ##            cbind(m, E, n = 1) ~ period,
+        ##            FUN = sum) |>
         ## Index pour le temps
         dplyr::mutate(
             itime = as.numeric(as.Date(period) - as.Date(lev[1])) / step

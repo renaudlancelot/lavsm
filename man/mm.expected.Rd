@@ -31,7 +31,9 @@ variations à court terme de la densité relative liées au
 décalage des dynamiques des populations de moustiques des
 sites traité et témoins. (1) Moyenne et variance générales
 modélisés par une distribution binomiale négative. (2)
-Tendance temporelle lissée par une fonction B-spline acarche aléatoire d'ordre 2.
+Tendance temporelle lissée par une fonction B-spline du temps
+écoulé depuis le débur du suivi dans les effets fixes, et par
+une acarche aléatoire d'ordre 2 dans les effts aléatoires.
 }
 \keyword{binomial}
 \keyword{negative}

@@ -19,16 +19,26 @@ Config/testthat/edition: 3
 Imports: 
     cowplot,
     dplyr,
+    fields,
+    fmesher,
     grDevices,
     grid,
     INLA,
+    inlabru,
+    INLAspacetime,
     kableExtra,
     lattice,
     latticeExtra,
+    lubridate,
+    methods,
     nlme,
     pracma,
     randomForest,
+    raster,
     reshape2,
+    sf,
+    sp,
     splines,
-    stats
+    stats,
+    terra
 VignetteBuilder: knitr

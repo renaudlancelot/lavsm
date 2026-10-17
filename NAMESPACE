@@ -3,17 +3,30 @@
 S3method(mm,expected)
 S3method(plot,expected)
 S3method(plot,fitted_mm)
+S3method(stm,expected)
 S3method(summary,fitted_mm)
 S3method(tabul,fitted_mm)
 export(expected)
 export(mm)
+export(stm)
 export(tabul)
 importFrom(INLA,inla)
+importFrom(INLAspacetime,stModel.define)
 importFrom(cowplot,plot_grid)
 importFrom(dplyr,
+  between,
   filter,
+  join_by,
+  left_join,
   mutate,
   select
+)
+importFrom(fields,Tps)
+importFrom(fmesher,
+  fm_mesh_1d,
+  fm_mesh_2d,
+  fm_nonconvex_hull,
+  fm_vertices
 )
 importFrom(grDevices,
   extendrange,
@@ -24,6 +37,10 @@ importFrom(grid,
   gpar,
   grid.text,
   unit
+)
+importFrom(inlabru,
+  bru,
+  bru_obs
 )
 importFrom(kableExtra,
   add_header_above,
@@ -40,14 +57,27 @@ importFrom(lattice,
   xyplot
 )
 importFrom(latticeExtra,layer)
+importFrom(lubridate,today)
+importFrom(methods,as)
 importFrom(nlme,
   gls,
   varPower
 )
 importFrom(reshape2,melt)
+importFrom(sf,
+  st_coordinates,
+  st_crs
+)
 importFrom(splines,bs)
 importFrom(stats,
   acf,
   aggregate,
-  predict
+  predict,
+  quantile
+)
+importFrom(terra,
+  crds,
+  ext,
+  predict,
+  rast
 )

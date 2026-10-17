@@ -1,0 +1,200 @@
+
+
+## fonction pour prediction spatiale d'un modele de densite relative
+## L est une liste retournee par la fct drel, contenant au moins un
+## jeu de donnees resultat de la fct densities
+## res scalaire numerique: resolution spatiale, en m
+st_pred <- function(L, res){
+    ## projette la grille smesh sur un plan euclidien
+    vrt <- fm_vertices(L$smesh, format = "sf")
+    ## etendue de la grille
+    e <- raster::extent(as_Spatial(vrt))
+    ## cree un raster de meme etendue que la grille smesh, avec une
+    ## resolution spatiale (res, res)
+    r <- raster::raster(e, res = res, crs = "EPSG:2975")
+    ## predit les valeurs ajustees pour les sommets de la grille
+    pred <- predict(L$fit)
+    ## transforme l'objet contenanant les valeurs predites en un
+    vrti <- as_Spatial(
+        st_cast(vrt)) %>%
+        as("SpatialPointsDataFrame")
+    ## coordonnees des valeurs predites
+    xy <- data.frame(sp::coordinates(vrti)[, 1:2])
+    colnames(xy) <- c("x", "y")
+    sp::coordinates(xy) <- ~ x + y
+    ## coordonnees du centre des cellules du raster
+    XY <- data.frame(raster::xyFromCell(r, 1:raster::ncell(r)))
+    ## initialise les listes de rasters de valeurs predites
+    Lo <- Hi <- M <- list()
+    ## tmesh = grille temporelle tmesh$n = nb de repetitions
+    ## temporelles Les donnees sont disponibles sous la forme de
+    ## vecteurs longs empiles les uns a la suite des autres.
+    for(i in 1:L$tmesh$n){
+        start <- 1 + (i - 1) * L$smesh$n
+        end <- start + L$smesh$n - 1
+        ## moyenne
+        xy$mean <- pred$Predictor$mean[start:end]
+        ## borne inf. IC 95%
+        xy$lo <- pred$Predictor$q0.025[start:end]
+        ## borne sup. IC 95%
+        xy$hi <- pred$Predictor$q0.975[start:end]
+        ## alloue les valeurs predites aux cellules des rasters
+        ri <- raster::rasterize(xy, r, "mean")
+        rlo <- raster::rasterize(xy, r, "lo")
+        rhi <- raster::rasterize(xy, r, "hi")
+        ## interpole
+        vi <- raster::getValues(ri)
+        vlo <- raster::getValues(rlo)
+        vhi <- raster::getValues(rhi)
+        tpsi <- fields::Tps(XY, vi)
+        tpslo <- fields::Tps(XY, vlo)
+        tpshi <- fields::Tps(XY, vhi)
+        M[[i]] <- raster::interpolate(ri, tpsi)
+        Lo[[i]] <- raster::interpolate(rlo, tpslo)
+        Hi[[i]] <- raster::interpolate(rhi, tpshi)
+    }
+    list(
+        mydata = L$mydata,
+        smesh = L$smesh,
+        tmesh = L$tmesh,
+        fit = L$fit,
+        m = do.call(raster::stack, M),
+        ll = do.call(raster::stack, Lo),
+        ul = do.call(raster::stack, Hi)
+   )
+}
+
+stm <- function(x, ...)
+    UseMethod("stm", object = x)
+
+stm.expected <- function(x, ..., before = NULL, traps, res = 50){
+    Lx <- c(list(x), list(...))
+    L <- fitstm(Lx = Lx,
+                  before = before,
+                  traps = traps
+                  )
+    predstm(L, res = res)
+}
+
+
+
+##' @ImportFrom lubridate today
+fitstm <- function(Lx, before, traps){
+    MyD <- lapply(
+        seq_along(Lx),
+        function(x){
+            traps <- traps |>
+                dplyr::mutate(
+                    fin = ifelse(is.na(fin), lubridate::today(), fin),
+                    fin = as.Date(fin, origin = "1970-01-01"),
+                    X = st_coordinates(.)[,1],
+                    Y = st_coordinates(.)[,2]) %>%
+                st_as_sf(coords = c("X","Y"))
+
+            q1 <- dplyr::left_join(
+                             traps,
+                             as.data.frame(Ldens[[x]]),
+                             by = dplyr::join_by(piege_id)) %>%
+                dplyr::filter(
+                           dplyr::between(as.Date(period), debut, fin)) %>%
+                dplyr::mutate(
+                           period = factor(as.character(period)))
+
+            dlev <- as.Date(levels(q1$period))
+            step <- as.numeric(dlev[2] - dlev[1])
+
+            myd <- stats::aggregate(
+                    cbind(m, E) ~ period + piege_id + X + Y,
+                    data = q1, FUN = mean, na.rm = T) %>%
+                dplyr::mutate(
+                           m = round(m, 0),
+                           time = floor(
+                               as.numeric(
+                                   as.Date(period) - min(as.Date(period))) / step)
+                       )
+
+            lev <- levels(myd$period)
+            if(any(!is.null(before))){
+                r <- with(
+                    base::subset(
+                              myd,
+                              as.Date(period) <= as.Date(before[x])),
+                    sum(m) / sum(E)
+                )
+                myd$E <- myd$E * r
+            }
+            return(myd)
+        }) %>%
+    do.call(rbind, .)
+
+    MyD <- dplyr::mutate(
+                      MyD,
+                      period = factor(
+                          as.character(period)),
+                  )
+    MyDSP <- MyD
+    lev <- levels(MyD$period)
+
+    sp::coordinates(MyDSP) <- ~ X + Y
+    raster::crs(MyDSP) <- "EPSG:2975"
+
+    ## spatial mesh
+    coo <- sp::coordinates(MyDSP)
+
+    ## limites des predictions
+    bnd <- fm_nonconvex_hull(coo,
+                             ## -0.05,
+                             ## -0.05,
+                             resolution = c(100, 100))
+    ## mesh spatial
+    smesh <- fmesher::fm_mesh_2d(
+                          boundary = bnd,
+                          max.edge = 150,
+                          cutoff = 50,
+                      crs = "EPSG:2975",
+                      format = "sf")
+
+    ## temporal mesh
+    tmesh <- fmesher::fm_mesh_1d(
+                          loc = 0:max(MyD$time)
+                      )
+
+    stmodel <- stModel.define(
+    smesh = smesh,
+    tmesh = tmesh,
+    model = '121',
+    libpath = ".",
+    control.priors = list(
+        prs = c(500, 0.1),
+        prt = c(6, 0.05),
+        psigma = c(2, 0.05),
+        constr = TRUE))
+
+    ## densite relative
+    data_model <- bru_obs(
+        formula = m ~ .,
+        family = "poisson",
+        E = E,
+        control.family = list(link = "log"),
+        data = MyD)
+
+    linpred <- ~ 1 +
+        field(
+            list(space = cbind(MyD$X, MyD$Y),
+                 time = MyD$time),
+            model = stmodel)
+
+    fit <- bru(
+        components = linpred,
+        data_model)
+
+    return(
+        list(
+            mydata = MyD,
+            period = lev,
+            fit = fit,
+            smesh = smesh,
+            tmesh = tmesh
+        )
+    )
+}
