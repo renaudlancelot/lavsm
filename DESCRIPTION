@@ -18,7 +18,7 @@ Suggests:
 Config/testthat/edition: 3
 Imports: 
     cowplot,
-    dplyr,
+    dplyr (>= 0.8),
     fields,
     fmesher,
     grDevices,

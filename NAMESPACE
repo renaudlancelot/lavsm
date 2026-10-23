@@ -10,10 +10,15 @@ export(expected)
 export(mm)
 export(stm)
 export(tabul)
+importFrom(ARDL,
+  ardl,
+  bounds_f_test
+)
 importFrom(INLA,inla)
 importFrom(INLAspacetime,stModel.define)
 importFrom(cowplot,plot_grid)
 importFrom(dplyr,
+  "%>%",
   between,
   filter,
   join_by,
@@ -59,10 +64,6 @@ importFrom(lattice,
 importFrom(latticeExtra,layer)
 importFrom(lubridate,today)
 importFrom(methods,as)
-importFrom(nlme,
-  gls,
-  varPower
-)
 importFrom(reshape2,melt)
 importFrom(sf,
   st_coordinates,
@@ -70,10 +71,11 @@ importFrom(sf,
 )
 importFrom(splines,bs)
 importFrom(stats,
-  acf,
   aggregate,
   predict,
-  quantile
+  quantile,
+  ts,
+  window
 )
 importFrom(terra,
   crds,

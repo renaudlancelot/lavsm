@@ -51,7 +51,10 @@ mm.expected <- function(object, ..., startr){
                    cbind(m, E, n = 1) ~ period + itime,
                    FUN = sum, na.rm = T)
 
-    kn <- quantile(myd$itime, probs = seq(.25, .75, .25))
+    kn <- seq(min(myd$itime) + 3,
+              max(myd$itime) - 3,
+              by = 3)
+
     mrg <- INLA::inla(
                      m ~ - 1 + bs(itime, knots = kn) + f(itime, model = "rw2", constr=F),
                      family = "nbinomial",

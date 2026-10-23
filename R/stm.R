@@ -52,6 +52,7 @@ stm.expected <- function(x, ..., traps, res = 50){
 ##' @return une liste
 ##' @details Fonction non exportée: usage interne.
 ##' @importFrom lubridate today
+##' @importFrom dplyr %>%
 ##' @importFrom dplyr mutate
 ##' @importFrom dplyr left_join
 ##' @importFrom dplyr join_by
@@ -140,7 +141,6 @@ fitstm <- function(Lx, traps) {
                                   smesh = smesh,
                                   tmesh = tmesh,
                                   model = '121',
-                                  useINLAprecomp = FALSE,
                                   control.priors = list(
                                       prs = c(500, 0.1),
                                       prt = c(6, 0.05),

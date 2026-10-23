@@ -23,10 +23,11 @@ abstract: >
   témoins, avec les données extraites du système d'information LavEval, 
   et nettoyées par la fonction `lavsd::cleansd`.
   Les densités attendues sont estimées à partir des densités
-  apparentes des deux sites témoins par une régression linéaire des
-  moindres carrés généralisés. Les jeux de données sont tirés des 
-  travaux en cours dans le Projet
-  [OpTIS](https://optis974.re/) à Saint-Joseph, La Réunion.
+  apparentes des sites témoins par un modèle auto-régressif d'ordre 1
+  qui permet de contrôler, le cas échéant, le décalage des dynamiques
+  de populations de moustiques entre le site traité et le(s) site(s)
+  témoin(s). Les jeux de données proviennent de travaux en cours dans le Projet
+  [OpTIS](https://optis974.re/) à Saint-Joseph, La Réunion.<br><br>
   **ces données ne sont pas publiques**.
 vignette: > 
   %\VignetteIndexEntry{Densité attendue}
@@ -120,6 +121,9 @@ summary(tf1)
 tf2 <- lavsd::cleansd(bgs, treated = 'bsit2')
 summary(tf2)
 
+tf12 <- rbind(tf1,
+              base::subset(tf2,
+                           treatment == "bsit2"))
 ```
 
 
@@ -141,76 +145,13 @@ summary(to1)
 to2 <- lavsd::cleansd(ovi, treated = 'bsit2')
 summary(to2)
 
+
+to12 <- rbind(to1,
+              base::subset(to2,
+                           treatment == "bsit2"))
 ```
 
 
-## Dynamiques comparées
-
-### Ovitraps
-
-= bsit1 vs sites témoins
-
-```{r, fig.width = 12, fig.height = 7, dpi = 600}
-library(lattice)
-library(cowplot)
-
-g1 <- xyplot(m ~ as.Date(period), groups = treatment,
-             data = to1,
-             subset = treatment != "control2",
-             ylim = c(0, 200),
-             type = 'l',
-             xlab = "",
-             panel = panel.superpose,
-             grid = T,
-             panel.groups = panel.average,
-             horizontal = F,
-             auto.key = list(space = "top"))
-g2 <- xyplot(m ~ as.Date(period), groups = treatment,
-             data = to1,
-             subset = treatment != "control1",
-             ylim = c(0, 200),
-             type = 'l',
-             xlab = "",
-             panel = panel.superpose,
-             grid = T,
-             panel.groups = panel.average,
-             horizontal = F,
-             auto.key = list(space = "top"))
-plot_grid(g1, g2, ncol = 2)
-
-```
-
-
-### BGS
-
-= bsit1 vs sites témoins
-
-```{r, fig.width = 12, fig.height = 7, dpi = 600}
-g1 <- xyplot(m ~ as.Date(period), groups = treatment,
-             data = tf1,
-             subset = treatment != "control2",
-             ylim = c(0, 5),
-             type = 'l',
-             xlab = "",
-             panel = panel.superpose,
-             grid = T,
-             panel.groups = panel.average,
-             horizontal = F,
-             auto.key = list(space = "top"))
-g2 <- xyplot(m ~ as.Date(period), groups = treatment,
-             data = tf1,
-             subset = treatment != "control1",
-             ylim = c(0, 5),
-             type = 'l',
-             xlab = "",
-             panel = panel.superpose,
-             grid = T,
-             panel.groups = panel.average,
-             horizontal = F,
-             auto.key = list(space = 'top'))
-plot_grid(g1, g2, ncol = 2)
-
-```
 
 # Densité attendue
 
@@ -233,88 +174,64 @@ tools::Rd2HTML(Rd,
 cat(readLines(outfile, encoding = "UTF-8"), sep = "\n")
 
 ```
-Avec les oeufs, on vérifie l'hypothèse d'un décalage des dynamiques de
-densités apprentes, d'une part entre bsit1 et control1, et d'autrre
-part entre bsit1 et control2.
-
-= Oeufs, bsi1
-
-```{r, fig.width = 12, fig.height = 6, dpi = 600}
-
-xEo1 <- lavsm::expected(
-                   to1,
-                   startr = "2025-08-26",
-                   LAG = c(T, T))
-
-```
-* oeufs, bsit2
 
 ```{r, fig.width = 12, fig.height  = 6, dpi = 600}
 
-xEo2 <- lavsm::expected(
-                   to2,
-                   startr = "2026-03-05",
-                   LAG = c(T, T)) 
+egg1 <- expected(to1, startr = "2025-08-26") 
+egg2 <- expected(to2, startr = "2026-03-05") 
 
 ```
-
-* Femelles, bsit1
-
-```{r, fig.width = 12, fig.height = 6, dpi = 600}
-
-xEf1 <- lavsm::expected(tf1, startr = "2025-08-26", LAG = c(F, F))
-
-
-```
-
-* Femelles, bsit2
-
+                                                                                        
 ```{r, fig.width = 12, fig.height = 6, dpi = 600}
 
 
-xEf2 <- lavsm::expected(tf2, startr = "2026-03-05", LAG = c(F, F))
+falb1 <- expected(tf1, startr = "2025-08-26")
+falb2 <- expected(tf2, startr = "2026-03-05")
 
 ```
 
 
 ## Oeufs d'_Aedes_
 
-### `bsit1`
+
 
 ```{r 'fig1', fig.width=12, fig.height=7, dpi = 600, fig.cap = cap}
 
-cap <- "Comparaison des densités apparente et attendue"
+cap <- "Comparaison des densités apparente et attendue des oeufs d'_Aedes_ avant le début des lâchers de mâles stériles pour le site traité `bsit1`"
 
-plot(xEo1, startr = "2025-08-26")
+plot(egg1, startr = "2025-08-26")
 
 ```
 
-## `bsit2`
 
 ```{r 'fig2', fig.width=12, fig.height=7, dpi = 600, fig.cap = cap}
 
-plot(xEo2, startr = "2026-03-05")
+cap <- "Comparaison des densités apparente et attendue des oeufs d'_Aedes_ avant le début des lâchers de mâles stériles pour le site traité `bsit2`"
+
+plot(egg2, startr = "2026-03-05")
 
 ```
 
 
 ## Femelles adultes _Aedes albopictus_
 
-### `bsit1`
 
 ```{r 'fig3', fig.width=12, fig.height=7, dpi = 600, fig.cap = cap}
 
-plot(xEf1, startr = "2025-08-26")
+cap <- "Comparaison des densités apparente et attendue des femelles adultes (_Aedes albopictus_ avant le début des lâchers de mâles stériles pour le site traité `bsit1`"
+
+plot(falb1, startr = "2025-08-26")
 
 
 ```
 
 
-### `bsit2`
-
 ```{r 'fig4', fig.width=12, fig.height=7, dpi = 600, fig.cap = cap}
 
-plot(xEf2, startr = "2026-03-05")
+
+cap <- "Comparaison des densités apparente et attendue des femelles adultes (_Aedes albopictus_ avant le début des lâchers de mâles stériles pour le site traité `bsit2`"
+
+plot(falb2, startr = "2026-03-05")
 
 
 ```

@@ -17,17 +17,22 @@ forme d'une chaîne de caractères au format "yyyy-mm-dd".}
 }
 \value{
 Un objet de classe \code{expected}, héritant de la classe
-\code{data.frame}, avec 4 colonnes * \code{period} vecteur de dates de
-début de période sous la forme d'un facteur au format
-"yyyy-mm-dd".  * \verb{m^ vecteur numérique de densités apparentes. * }E\verb{vecteur numérique de densités attendues.  *}n\verb{vecteur numérique du nombre de sessions de capture *}itime` vecteur
-numérique d'indicateurs temporels.
+\code{data.frame}, avec 5 colonnes
+* \code{period} vecteur de dates de début de période sous la
+forme d'un facteur au format "yyyy-mm-dd".
+* \code{m} vecteur numérique de densités apparentes.
+* \code{E} vecteur numérique de densités attendues.
+* \code{n} vecteur numérique du nombre de sessions de capture.
+* \code{itime} vecteur numérique d'indicateurs temporels.
 }
 \description{
-Estime la densité attendue à l'aide d'un modèle des
-moindres carrés généralisés.
+Estime la densité attendue et son intervalle de
+confiance à l'aide d'un modèle auto-régressif à retards
+échelonnés.
 }
 \details{
 La densité attendue est estimée par la fonction
-\verb{nlme::gls' (moindres carrés généralisés). Un décalage d'ordre 1 ou 2 est recherché à l'aide de la fonction d'auto-corrélation }stats::acf`
+\verb{ARDL::ardl'. Un décalage d'ordre 1 est estimé pour la variable dépendante et pour les deux densités apparentes de }control1\code{et}control2`. Un test aux bornes est effectué pour évaluer
+l'existence de processus auto-régressifs à court et moyen termes.
 }
 \keyword{exposition}

@@ -22,10 +22,9 @@ abstract: >
   population de moustiques tigres (_Aedes albopictus_) exposée à la
   TIS renforcée à l'aide d'un modèle marginal de densité relative,
   c'est-à-dire ne s'intéressant qu'à l'estimation de la densité
-  relative moyenne - et de son intervalle de crédibilité. Dans ce
-  modèle, la variance spatio-temporelle est considérée comme un
-  paramètre de nuisance, considéré globalement à l'échelle de la zone
-  et de la période d'étude.
+  relative moyenne. Dans ce modèle, la variance spatio-temporelle
+  est considérée comme un paramètre de nuisance global à l'échelle 
+  de la zone et de la période d'étude.
 vignette: > 
   %\VignetteIndexEntry{Taux marginal de suppression}
   %\VignetteEngine{knitr::rmarkdown}
@@ -83,6 +82,7 @@ knitr::opts_chunk$set(include = T,
                       echo = T,
                       crop = T,
                       dev = 'png',
+                      res = 600, 
                       dev.args = list(pointsize = 14,
                                       type = "cairo",
                                       family = "serif"),
@@ -139,15 +139,19 @@ summary(to2)
 ```{r}
 library(lavsm)
 egg1 <- expected(to1, startr = "2025-08-26")
+
 summary(egg1)
 
-egg2 <- expected(to2, start = "2026-03-05")
+egg2 <- expected(to2, startr = "2026-03-05")
+
 summary(egg2)
 
 falb1 <- expected(tf1, startr = "2025-08-26")
+
 summary(falb1)
 
 falb2 <- expected(tf2, start = "2026-03-05")
+
 summary(falb2)
 
 ```  
@@ -218,7 +222,6 @@ plot(mm2, startr = "2026-03-05")
 ```{r}
 
 mm3 <- mm(falb1, startr = "2025-08-26")
-
 summary(mm3)
 
 ```
