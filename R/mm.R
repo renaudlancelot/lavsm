@@ -45,18 +45,19 @@ mm <- function(object, ...){
 ##' @importFrom stats quantile
 ##' @keywords negative binomial
 ##' @export
-mm.expected <- function(object, ..., startr){
+mm.expected <- function(object, ...){
     myd <- object %>%
+        base::subset(!is.na(E)) %>%
         stats::aggregate(
-                   cbind(m, E, n = 1) ~ period + itime,
-                   FUN = sum, na.rm = T)
+                   m ~ E + period + itime,
+                   FUN = sum)
 
     kn <- seq(min(myd$itime) + 3,
               max(myd$itime) - 3,
               by = 3)
 
     mrg <- INLA::inla(
-                     m ~ - 1 + bs(itime, knots = kn) + f(itime, model = "rw2", constr=F),
+                     m ~ - 1 + bs(itime, knots = kn),
                      family = "nbinomial",
                      E = E,
                      data = myd,

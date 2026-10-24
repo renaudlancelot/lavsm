@@ -9,7 +9,6 @@ author:
   email: renaud.lancelot@cirad.fr
 output: 
   bookdown::html_vignette2:
-    number_sections: false
     toc: true
     toc_depth: 4
     highlight: kate
@@ -90,7 +89,7 @@ knitr::opts_chunk$set(include = T,
  
 library(dplyr)
 library(lavsm)
-
+ 
 ```
 
 # Importation et nettoyage des données
@@ -138,20 +137,16 @@ summary(to2)
 
 ```{r}
 library(lavsm)
-egg1 <- expected(to1, startr = "2025-08-26")
-
+egg1 <- expected(to1, startr = "2025-08-26") 
 summary(egg1)
 
 egg2 <- expected(to2, startr = "2026-03-05")
-
 summary(egg2)
 
 falb1 <- expected(tf1, startr = "2025-08-26")
-
 summary(falb1)
 
 falb2 <- expected(tf2, start = "2026-03-05")
-
 summary(falb2)
 
 ```  
@@ -167,7 +162,7 @@ summary(falb2)
 
 ```{r}
 
-mm1 <- mm(egg1, startr = "2025-08-26")
+mm1 <- mm(egg1)
 summary(mm1)
 ```
 
@@ -175,7 +170,7 @@ summary(mm1)
 * Densité relative
 
 ```{r "dro", fig.width = 9, fig.height = 5, fig.cap = cap}
-
+  
 cap <- paste0(
     "Évolution de la densité relative des oeufs d'_Aedes albopictus_ ",
     "dans le site `bsit1` depuis le début des lâchers de mâles stériles. "
@@ -194,7 +189,7 @@ plot(mm1, startr = "2025-08-26")
 
 ```{r}
 
-mm2 <- mm(egg2, startr = "2026-03-05")
+mm2 <- mm(egg2)
 summary(mm2)
 
 ```
@@ -221,7 +216,7 @@ plot(mm2, startr = "2026-03-05")
 
 ```{r}
 
-mm3 <- mm(falb1, startr = "2025-08-26")
+mm3 <- mm(falb1)
 summary(mm3)
 
 ```
@@ -256,7 +251,8 @@ tabul(mm3, startr = "2025-08-26")
 
 ```{r}
 
-mm4 <- mm(falb2, startr = "2026-05-03")
+mm4 <- mm(falb2)
+
 
 ```
 
