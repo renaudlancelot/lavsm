@@ -3,23 +3,26 @@
 S3method(mm,expected)
 S3method(plot,expected)
 S3method(plot,fitted_mm)
+S3method(plot,stm)
+S3method(rdmap,stm)
 S3method(stm,expected)
 S3method(summary,fitted_mm)
 S3method(tabul,fitted_mm)
+export(autocontrol)
 export(expected)
 export(mm)
+export(plot_mesh_custom)
+export(rdmap)
 export(stm)
 export(tabul)
-importFrom(ARDL,
-  ardl,
-  bounds_f_test
-)
 importFrom(INLA,inla)
 importFrom(INLAspacetime,stModel.define)
+importFrom(RColorBrewer,brewer.pal)
 importFrom(cowplot,plot_grid)
 importFrom(dplyr,
   "%>%",
   between,
+  distinct,
   filter,
   join_by,
   left_join,
@@ -34,10 +37,14 @@ importFrom(fmesher,
   fm_vertices
 )
 importFrom(grDevices,
+  colorRampPalette,
   extendrange,
   grey
 )
-importFrom(graphics,par)
+importFrom(graphics,
+  legend,
+  par
+)
 importFrom(grid,
   gpar,
   grid.text,
@@ -59,27 +66,40 @@ importFrom(lattice,
   panel.grid,
   panel.xyplot,
   qq,
+  strip.custom,
   xyplot
 )
-importFrom(latticeExtra,layer)
+importFrom(latticeExtra,
+  as.layer,
+  layer
+)
 importFrom(lubridate,today)
 importFrom(methods,as)
+importFrom(rasterVis,levelplot)
 importFrom(reshape2,melt)
 importFrom(sf,
+  as_Spatial,
+  st_as_sf,
   st_coordinates,
-  st_crs
+  st_crs,
+  st_geometry,
+  st_transform,
+  st_union
 )
 importFrom(splines,bs)
 importFrom(stats,
   aggregate,
+  fitted,
   predict,
-  quantile,
-  ts,
-  window
+  quantile
 )
 importFrom(terra,
   crds,
   ext,
-  predict,
-  rast
+  interpolate,
+  mask,
+  rast,
+  values,
+  vect
 )
+importFrom(tscount,tsglm)

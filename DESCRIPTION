@@ -7,17 +7,19 @@ Authors@R: c(
   )
 Description: Le package `lavsm` (modèles de suppression pour la lutte anti-vectorielle) rassemble les fonctions permettant de construire, ajuster, interprêter, tabuler et représenter graphiquemeent deux modèles statistiques de suppression des populations d'insectes exposées à un programme de LAV: un modèle marginal et un modèle spatio-temporel. Deux études de cas sont présentées dans des vignettes accompagnant ce package. 
 License: MIT + file LICENSE
-Config/roxygen2/version: 8.1.0
+Config/roxygen2/version: 8.1.1
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
 Language: fr
 Suggests: 
+    bookdown,
     knitr,
     rmarkdown,
     testthat (>= 3.0.0)
 Config/testthat/edition: 3
 Imports: 
     cowplot,
+    DBI,
     dplyr (>= 0.8),
     fields,
     fmesher,
@@ -30,15 +32,24 @@ Imports:
     lattice,
     latticeExtra,
     lubridate,
+    magrittr,
     methods,
+    missForest,
     nlme,
     pracma,
     randomForest,
     raster,
+    rasterVis,
     reshape2,
+    RPostgres,
     sf,
     sp,
     splines,
     stats,
-    terra
+    terra,
+    tscount,
+    utils
 VignetteBuilder: knitr
+Depends: 
+    R (>= 3.5)
+LazyData: true

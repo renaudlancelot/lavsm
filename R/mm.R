@@ -46,18 +46,20 @@ mm <- function(object, ...){
 ##' @keywords negative binomial
 ##' @export
 mm.expected <- function(object, ...){
-    myd <- object %>%
+    myd <- na.omit(object) %>%
         base::subset(!is.na(E)) %>%
         stats::aggregate(
-                   m ~ E + period + itime,
-                   FUN = sum)
+                   cbind(m, E) ~ period + itime,
+                   FUN = mean) %>%
+        mutate(
+            m = round(m))
 
     kn <- seq(min(myd$itime) + 3,
               max(myd$itime) - 3,
               by = 3)
 
     mrg <- INLA::inla(
-                     m ~ - 1 + bs(itime, knots = kn),
+                     m ~ 1 + bs(itime, knots = kn),
                      family = "nbinomial",
                      E = E,
                      data = myd,
@@ -68,11 +70,12 @@ mm.expected <- function(object, ...){
                          compute = TRUE,
                          link = 1)
                  )
+
     myd <- myd |>
         dplyr::mutate(
-                   mu = mrg$summary.fitted.values$mean,
-                   lo = mrg$summary.fitted.values$"0.025quant",
-                   hi = mrg$summary.fitted.values$"0.975quant"
+                   mu = mrg$summary.fitted.values$mean * E,
+                   lo = mrg$summary.fitted.values$"0.025quant" * E,
+                   hi = mrg$summary.fitted.values$"0.975quant" * E
                )
     L <- list(
         fitted.values = myd,
@@ -153,7 +156,7 @@ plot.fitted_mm <- function(x, y = NULL, pch = 19, col = grey(.5), ..., startr){
                  m / E ~ as.Date(period),
                  data = myd,
                  ylim = extendrange(
-                     c(min(myd$hi), max(myd$hi),
+                     c(min(myd$hi/myd$E), max(myd$hi/myd$E),
                        min(myd$m / myd$E),
                        max(myd$m / myd$E))),
            xlab = "Temps depuis le début du suivi",
@@ -171,10 +174,10 @@ plot.fitted_mm <- function(x, y = NULL, pch = 19, col = grey(.5), ..., startr){
                               label = "Début des lâchers de mâles stérilrd",
                               gp = grid::gpar(cex = .8), hjust = -.05)
                lattice::panel.xyplot(x, y, ...)
-               lattice::llines(x, myd$mu, col = 3, lwd = 2)
+               lattice::llines(x, myd$mu/myd$E, col = 3, lwd = 2)
                lattice::lpolygon(
                             cbind(c(x, rev(x)),
-                                  c(myd$lo, rev(myd$hi))),
+                                  c(myd$lo/myd$E, rev(myd$hi/myd$E))),
                             col = 3, alpha = .25, border = NA)
            })
 }
@@ -231,7 +234,7 @@ tabul.fitted_mm <- function(object, ..., startr){
                    Ts = 1 - mu,
                    bi = 1 - hi,
                    bs = 1 - lo) |>
-        dplyr::select(itime, n, Ts, bi, bs) |>
+        dplyr::select(itime, Ts, bi, bs) |>
         kableExtra::kable(
                         format = "html",
                         digits = 2,
@@ -239,7 +242,6 @@ tabul.fitted_mm <- function(object, ..., startr){
                         row.names = F,
                         col.names = c(
                             "Temps écoulé depuis le début des lâchers",
-                            "Nombre de sessions de captures",
                             "Taux de suppression estimé",
                             "Borne inférieure",
                             "Borne supérieure"),
@@ -251,7 +253,7 @@ tabul.fitted_mm <- function(object, ..., startr){
                         "inhibiteur de la croissance larvaire : le pyriproxyfène.")) %>%
                         add_header_above(.,
                                          header = c(
-                                             " " = 3,
+                                             " " = 2,
                                              "Crédibilité bayésienne (95%)" = 2
                                          )) %>%
                         kableExtra::kable_classic(.,

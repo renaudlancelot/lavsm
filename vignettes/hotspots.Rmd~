@@ -1,0 +1,364 @@
+---
+title: "Hotspots de densité relative"
+subtitle: "Efficacité de la TIS renforcée contre le moustique tigre _Aedes albopictus_"
+date: 'édité le `r format(Sys.Date(), "%d %B %Y")`'
+author:
+- name: Renaud Lancelot
+  affiliation:
+  - UMR Astre, CIRAD, INRAE, Université de Montpellier
+  email: renaud.lancelot@cirad.fr
+output: 
+  rmarkdown::html_vignette:
+    number_sections: false 
+    toc_depth: 4
+    highlight: kate
+    code_folding: show
+    self_contained: true
+    embed_fonts: true
+package: lavsm
+abstract: >
+  Cette vignette montre évaluer l'existence de hotspots de densité
+  relative avec les données extraites du système d'information LavEval, 
+  nettoyées par la fonction `lavsd::cleansd`, et ajustées avec un
+  modèles spatio-temporel.
+  Les jeux de données proviennent de travaux en cours dans le Projet
+  [OpTIS](https://optis974.re/) à Saint-Joseph, La Réunion.<br><br>
+  **ces données ne sont pas publiques**.
+vignette: >
+  %\VignetteIndexEntry{Hotspots de densité relative}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+csl: the-lancet.csl
+bibliography: refs.bib
+---
+ options(rmarkdown.html_vignette.check_title = FALSE, width = 100)`
+`r htmltools::img(src = knitr::image_uri("laveval.png"), alt = "Logo", style = "position:absolute;top:10px;right:5px;width:150px;")`   
+
+# Pré-requis{-}
+
+Pour comprendre ce document et savoir le mettre en œuvre en toute
+connaissance de cause, il est souhaitable de:
+
+* Connaître les bases de la biologie et de l'écologie des moustiques
+  du genre _Aedes_.
+  
+* Connaître les principales fonctions et quelques opérateurs du [langage
+  R](https://cran.r-project.org/doc/manuals/R-intro.html) que nous
+  allons utiliser: `c(), list(), matrix(), data.frame(), factor(),
+  rbind(), tapply, lapply(), function(), plot(), summary(), <-, ==,
+  ifelse(), base::subset(), base::by(), do.call(), dplyr::%>%,
+  dplyr:mutate(),...`
+  
+* Avoir des notions sur le [modèle linéaire](https://cran.r-project.org/doc/manuals/R-intro.html), le [modèle linéaire généralisé](https://cran.r-project.org/doc/manuals/R-intro.html) et le
+  [modèle linéaire généralisé à effets mixtes](https://bbolker.github.io/morelia_2018/notes/glmm.html).
+
+* Installer INLA
+
+```{r "inla_config", eval = FALSE}
+## si INLA est déjà installé
+remove.packages("INLA")
+
+## puis installer la version stable d'INLA
+install.packages(
+    "INLA",
+    repos = c(getOption("repos"),
+              INLA = "https://inla.r-inla-download.org/R/stable"),
+    dep = TRUE)
+
+## installer la version de développement de inlabru
+options(repos = c(
+  INLA = "https://inla.r-inla-download.org/R/testing",
+  getOption("repos")
+))
+install.packages("inlabru")
+
+## installer la version stable de INLAspacetime
+install.packages("INLAspacetime")
+
+```
+
+# Introduction
+
+## Contexte
+
+La détection des _hotspots_ de densité relative est l'une des
+activités du Projet d'Opérationnalisation de la Technique de l'Insecte
+Stérile renforcée (OpTIS, financé par La Région de La Réunion et par
+la Commission Européenne) comme méthode de suppression des populations
+urbaines du moustique tigre _Aedes albopictus_. Elle s'intègre dans la
+composante du suivi et de l'évaluation de l'efficacité entomologique
+de ce projet.
+
+## Objectifs
+
+Définir et utiliser une méthode de détection des hotspots de densité
+relative des oeufs et des femelles adultes d'_Aedes albopictus_.
+
+
+## Résultats attendus
+
+1. Savoir faire des cartes de densité relative des stades de
+   développement d'_Aedes albopictus_ d'intérêt opérationnel: (i)
+   oeufs et (ii) femelles adultes.
+   
+2. Savoir produire des rasters (matrices numériques géo-référencées)
+   des densités relatives de ces deux stades de développement
+   utilisables dans les automates de lâchers de mâles stériles (drone
+   aérien ou véhicule terrestre).
+
+## Les hotspots de densité relative
+
+On y détecte une _augmentation persistante_ de la densité d'oeufs
+et/ou de femelles _Aedes albopictus_ adultes, c’est-à-dire:
+
+* au moins deux fois supérieures à la densité apparente moyenne du
+  site et de la période considérés,
+  
+= pendant au moins deux périodes de monitoring consécutives: deux
+  semaines pour les oeufs, 8 semaines pour les femelles adultes.
+  
+Cette augmentation est consécutive à la pullulation de larves dans des
+gîtes anthropiques contenant des volumes d'eau importants: réservoirs
+d'eau de pluie, piscine abandonnée, carcasse de véhicule, décharge de
+pneus, etc.
+  
+Les quantités parfois énormes de moustiques adultes émergeant de ces
+gîtes, et le volume d'eau élevé qu'ils contiennent, rendent
+inopérantes les paramètres habituels des deux composantes de la TIS
+renforcée[@Dupraz2025]:
+
+* génétique: effet des mâles stériles sur la fécondité des femelles
+  avec lesquelles ils s'accouplent, et
+  
+* larvicides: effet du pyriproxyfène dont ils sont poudrés avant
+  d'être lâchés, sur le taux d'émergence des oeufs présents dans les
+  gîtes larvaires qu'ils contaminent en les visitant.
+  
+## Modèle utilisé 
+
+Pendant une période $j$, la densité apparente moyenne $\mu_j$ est le
+produit de la densité attendue $E_j$ et de la densité relative
+$\theta_j$.
+
+La densité relative permet les comparaisons de données qui ne sont pas
+à la même échelle (différences de densité apparente moyenne).
+
+On choisit pour $E_j$ la densité moyenne par site et par période. Le
+modèle de la densité apparente $y_{i,j}$ pour le piège $i$ et la
+période $j$ s'écrit:
+
+\begin{align*}
+y_{i,j} &= \mu_{i,j} + \epsilon_{i,j},\, \mu_{i,j} \sim \mathcal{P}(\mu_{i,j})\\
+\mu_{i,j} &= E_j \times \theta_{i,j}\\
+\log\left(\theta_{i,j}\right) &= \eta_{i,j}\\
+\eta_{i,j} &= b_0 + u(s_i) + v(t_j) + \log(E_j)
+\end{align*}
+
+avec:
+
+* $\mu_{i,j}$ la moyenne de la loi de Poisson $\mathcal{P}(\mu_{i,j})$
+* $\epsilon_{i,j}$ le résidu
+* $\eta_{i,j}$ le prédicteur linéaire
+* $b_0$ l'intercept, seul effet fixe du modèle
+* $u(s_i)$ et $v(t_j)$ les 2 effets aléatoires spatial (_u_) et
+  temporel (_v_) de coordonnées spatiales $s_i$ (position des pièges)
+  et temporelle $t_j$ (période de captures)
+* Effet aléatoire spatial $u_i$: modèle auto-régressif d'ordre 1
+  (matrice de corrélation de Matérn)
+* Effet aléatoire temporel $v_j$: modèle de marche aléatoire d'ordre 2
+  (équivalent à B-splines)
+  
+Ce modèle géostatistique, ajusté avec la fonction `INLA::inla()`
+(INLA: Integrated Nested Laplace Approximation), combine l'inférence
+bayésienne rapide et l'approche par équations aux dérivées partielles
+stochastiques (SPDE) pour représenter les champs gaussiens continus
+sous forme de champs de Markov discrets[@Lindgren2015;
+@Bakka2018]. Cela évite la lenteur des méthodes MCMC sur des jeux de
+données spatiales.
+
+# Hotspots identifiés
+
+Pour cacher ou montrer le code, cliquer sur la petite flèche noire à
+gauche du mot 'hide'.
+
+
+# Options
+
+
+```{r "options"}
+
+knitr::knit_hooks$set(crop = knitr::hook_pdfcrop)
+knitr::opts_chunk$set(
+                      include = T,
+                      echo = T,
+                      crop = T,
+                      dev = 'png',
+                      dev.args = list(pointsize = 12,
+                                      type = "cairo",
+                                      family = "serif"),
+                      res = 600,
+                      out.width = '86%')
+
+```
+
+
+On présente, dans cet exemple, les données BGS pour le site `bsit1`.
+
+
+# Importation des données
+
+
+```{r}
+library(lavsm)
+
+## pièges
+data("traps",package = "lavsd")
+
+## données bgs
+data("bgs", package = "lavsd")
+
+## `bsit1`
+tf1 <- lavsd::cleansd(bgs, treated = 'bsit1')
+
+summary(tf1)
+
+
+```
+
+# Densité attendue "auto-témoin"
+
+
+
+```{r}
+## témoin interne
+autof1 <- autocontrol(tf1, focus = "bsit1") |>
+    na.omit()
+
+summary(autof1)
+
+```
+
+# Grille spatiale utilisé
+
+
+```{r, include = F}
+## Ligne de côte
+data("run", package = 'lavsd')
+
+## ièges pour la zone `bsit1`
+traps1 <- sf::st_transform(traps,
+                           crs = 'epsg:2975') |>
+    base::subset(treatment == 'bsit1')
+
+
+## modèl0e saptio-temporel
+L <- stm(autof1,
+         traps = traps1
+         )
+```
+
+```{r}
+data("za", package = "lavsd") 
+plot(L$smesh, axes = T)
+plot(sf::st_as_sf(run), col = grey(.9), add = T)
+plot(sf::st_geometry(za) |>
+     sf::st_transform(crs = 'epsg:2975'),
+     border = 3, lwd = 3, add = T)
+plot(sf::st_geometry(traps1),
+     pch = 19, cex = 1.2, col = 2, add = T)
+plot(L$smesh, add = T )
+legend(x = "topleft",
+       legend = "piège",
+       col = 2,
+       pch = 19,
+       box.lty = 0,
+       bg = grey(.95))
+box()
+
+```
+
+# Résumé du modèle spatio-temporel
+
+
+```{r}
+
+summary(L$fit)
+
+```
+
+# Carte des hotspots de densité relative
+
+``` {r}
+
+rdmap(L)
+
+```
+
+# Marginalisation des prédictions spatio-temporeelles
+
+```{r}
+
+plot(L)
+```
+
+
+# Références
+
+<div id="refs"></div>
+
+
+
+
+
+# Contributeurs{-}
+
+Equipe du projet OpTIS, volet entomologie
+
+* Coordinateur du projet OpTIS : Jérémy Bouyer^1^ 
+
+* Responsable Production d'_Aedes albopictus_ mâles stériles: Cécile
+  Brengues^2^
+
+* Insectarium IRD de Sainte-Clotilde: Waka Mamaï, Anthony Herbin^2^,
+  Lise Monti^2^, Mathieu Whiteside^2^, Agnès Violet^1^
+
+* Développement et estimation des indicateurs: Renaud Lancelot^1^, Mario Lopi^1^
+
+* Développement base de données et gitlab LavEval: Vincent Delbar^3^,
+  Renaud Lancelot^1^, Jérémy Bouyer^1^, Ronan Brouazin^1^, Alexandre
+  L'Hostis^1^
+
+* Echantillonnage et stratégie d'analyse : Renaud Lancelot^1^, Jérémy
+  Bouyer^1^, Mario Lopi^1^, Cyril Voss^1^, Cécile Brengues^2^
+
+* Collecte, saisie et gestion des données: Ronan Brouazin^1^,
+  Alexandre L'Hostis^1^, Ophélia Devane^1^, Emmanuelle Hascoat^3^,
+  Anthony Herbin^3^, Lise Monti^3^, Cyril Voss^1^, Agnès Violet^1^,
+  Mathieu Whiteside^3^
+
+* Pilotage du drone de lâcher automatique de mâles stériles: Stéphane
+  Pic^4^
+
+^1^ UMR Astre, Cirad - Inrae - Université de Montpellier, plateau
+    technique du Cyroi, Sainte-Clotilde, La Réunion
+
+^2^ UMR Mivegec, Ird - Cnrs - Université de Montpellier, plateau
+    technique du Cyroi, Sainte-Clotilde, La Réunion
+
+^3^ La TeleScop, Castelnau-le-Lez, France 
+
+^4^Flying  Babouk https://www.flying-babouk.fr/"
+
+
+
+inancement
+
+Ce travail a bénéficié du soutien des projets OpTIS et InterRiskOI,
+cofinancé par le FEDER via l'Union européenne et la Région
+Réunion. L'Europe s'engage pour La Réunion à travers le FEDER.
+
+```{r, echo = F, fig.width = 9}
+
+knitr::include_graphics("logo_feder.jpg")
+
+```

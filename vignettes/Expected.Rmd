@@ -16,7 +16,7 @@ output:
     code_folding: show
     self_contained: true
     embed_fonts: true
-package:  lavsm
+package: lavsm
 abstract: >
   Cette vignette montre comment estimer la densité _attendue_,
   c'est-à-dire la densité apparente moyenne par période dans les sites

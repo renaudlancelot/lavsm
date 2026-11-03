@@ -4,7 +4,7 @@
 \alias{mm.expected}
 \title{Modèle marginal de densité relative}
 \usage{
-\method{mm}{expected}(object, ..., startr)
+\method{mm}{expected}(object, ...)
 }
 \arguments{
 \item{object}{de classe \code{expected}.}

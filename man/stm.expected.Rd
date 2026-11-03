@@ -19,8 +19,10 @@ géographiques.}
 \item{res}{resolution spatiale en mètres des  rasters de sortie.}
 }
 \value{
-une liste avec les compoantes suivantes:
+Une liste de classe \code{stm} avec les compoantes suivantes:
 \itemize{
+\item \code{treeted} le code du site traité
+\item \code{traps} le tableau des pièges effectivement utilisés
 \item \code{mydata} le jeu de données utilisé par le modèle spatio-temporel,
 \item \code{smesh} la grille spatiale utilisée par le modèle spatio-temporel
 \item \code{tmesh} la grille temporelle utilisée par le modèle spatio-temporel
