@@ -15,7 +15,6 @@ export(plot_mesh_custom)
 export(rdmap)
 export(stm)
 export(tabul)
-importFrom(INLA,inla)
 importFrom(INLAspacetime,stModel.define)
 importFrom(RColorBrewer,brewer.pal)
 importFrom(cowplot,plot_grid)
@@ -45,11 +44,7 @@ importFrom(graphics,
   legend,
   par
 )
-importFrom(grid,
-  gpar,
-  grid.text,
-  unit
-)
+importFrom(grid,unit)
 importFrom(inlabru,
   bru,
   bru_obs
@@ -61,6 +56,7 @@ importFrom(kableExtra,
 )
 importFrom(lattice,
   llines,
+  lpoints,
   lpolygon,
   panel.abline,
   panel.grid,
@@ -75,6 +71,10 @@ importFrom(latticeExtra,
 )
 importFrom(lubridate,today)
 importFrom(methods,as)
+importFrom(mgcv,
+  gam,
+  s
+)
 importFrom(rasterVis,levelplot)
 importFrom(reshape2,melt)
 importFrom(sf,
@@ -86,7 +86,6 @@ importFrom(sf,
   st_transform,
   st_union
 )
-importFrom(splines,bs)
 importFrom(stats,
   aggregate,
   fitted,

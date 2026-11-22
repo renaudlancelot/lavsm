@@ -4,19 +4,33 @@
 \alias{mm.expected}
 \title{Modèle marginal de densité relative}
 \usage{
-\method{mm}{expected}(object, ...)
+\method{mm}{expected}(object, startr, ...)
 }
 \arguments{
 \item{object}{de classe \code{expected}.}
 
-\item{...}{arguments supplémentaires passés aux fonctions en aval.}
-
-\item{startr}{date de début des lâchers de mâles stériles, sous la
-forme d'une chaîne de caractères au format "yyyy-mm-dd".}
+\item{model}{une chaîne de caractères (et non pas une CHIENNE de
+caractère): \code{rw1} ou \code{rw2}: voir les détails.}
 }
 \value{
-Une liste de classe \code{mm}, avec deux composantes: *
-5fitted.values\verb{: le jeu de données ajsuté par le modèle marginal, augmenté de la moyenne présite et des bornes inférieures et supérieures de l'intervalle de crédibilité à 95\%.  * }$model\verb{le modèle binomial négatif ajusté par la fonction}INLA::inla`.
+Une liste de classe \code{mm}, avec deux composantes:
+\itemize{
+\item \verb{$fitted.values}: le jeu de données ajusté par le modèle
+marginal, augmenté de la moyenne prédite et des bornes
+inférieure et supérieure de l'intervalle de crédibilité à
+95\%.
+\item \verb{$model} le modèle binomial négatif ajusté par la
+fonction \code{INLA::inla} a été choisi pour estimer la tendance
+et son intervalle de
+crédibilité, tout en étant peu sensible aux variations à
+court terme de la densité relative liées au décalage des
+0dynamiques des populations de moustiques des sites traité
+et témoins: (i) moyenne et variance générales modélisées
+par une distribution binomiale négative; (ii) tendance temporelle
+lissée par un modèle de marche aléatoire d'ordre 1 (\code{rw1}) ou 2 (\code{rw2}),
+équivalent à une fonction B-spline du temps écoulé depuis le
+début du suivi.
+}
 }
 \description{
 Ajuste un modèle marginal aux données de densité
@@ -24,16 +38,10 @@ relative de classe \code{expected}, ouptut de la fonction
 éponyme. Rappel: un modélè est dit marginal quand sa variance
 est considérée uniquement comme un facteur de nuisance.
 }
-\details{
-Le modàle utilisé a été choisi pour estimer la tendance
-et son intervalle de confiance, sans être trop sensible aux
-variations à court terme de la densité relative liées au
-décalage des dynamiques des populations de moustiques des
-sites traité et témoins. (1) Moyenne et variance générales
-modélisés par une distribution binomiale négative. (2)
-Tendance temporelle lissée par une fonction B-spline du temps
-écoulé depuis le débur du suivi dans les effets fixes, et par
-une acarche aléatoire d'ordre 2 dans les effts aléatoires.
+\references{
+GÓMEZ-RUBIO, Virgilio. Chapter 9 Smoothing. Chapman &Hall/CRC Press. 2020 pp. 330.
 }
 \keyword{binomial}
 \keyword{negative}
+\keyword{random}
+\keyword{walk}

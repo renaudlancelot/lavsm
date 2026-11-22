@@ -26,90 +26,198 @@ c
 ##' @importFrom stats aggregate predict fitted
 ##' @importFrom tscount tsglm
 ##' @export
-expected <- function(clean, startr, ...){
+expected <- function(clean, startr, fam = "nb", max_var = 5, ...) {
+    library(MuMIn)
+    library(dplyr)
+    library(mgcv) # Ajout pour les B-splines cycliques
+
+    ## 1. Gestion des niveaux et des dates
     ttt <- levels(factor(as.character(clean$treatment)))
     treated <- ttt[1]
-    lev <- levels(clean$period)
-    N <- length(lev)
+    lev <- levels(factor(clean$period))
     stepd <- as.numeric(as.Date(lev[2]) - as.Date(lev[1]))
-    stdate <- if(treated == 'bsit1') as.Date(startr) + stepd else as.Date(startr)
-    ## position de la fin des données d'apprentissage du futur modèle
-    w <- which.min(as.Date(lev) <= stdate)
-    ## Agrégation et préparation du data.frame de base
-    myoffset <- with(
-        base::subset(clean,
-                     subset = treatment == treated),
-        tapply(m, period, length)
-        )
 
-    myd <- data.frame(
-        y  = tapply(clean$m[clean$treatment == treated],
-                    clean$period[clean$treatment == treated],
-                    sum),
-        y1 = tapply(clean$m[grepl("control1", clean$treatment)],
-                    clean$period[grepl("control1", clean$treatment)],
-                    mean),
-        y2 = tapply(clean$m[clean$treatment == "control2"],
-                    clean$period[clean$treatment == "control2"],
-                    mean)
-    ) %>%
-        dplyr::mutate(
-                   y1Lag = lag(y1),
-                   y2Lag = lag(y2)
-                   )
+    ## Sécurisation de l'index pré-traitement
+    pre_periods <- lev[as.Date(lev) <= as.Date(startr)]
+    n_pre <- length(pre_periods)
+    if (n_pre < 3) stop("Pas assez de périodes pré-traitement pour modéliser.")
 
-    myd1 <- subset(
-        myd,
-        dplyr::between(row(myd), 2, w)
-        ) %>%
-        na.omit()
+    k <- min(max_var, max(1, n_pre - 2))
 
-    off <- myoffset[2:w]
-
-    myd1 <- myd1 %>%
-        mutate(
-            off = off, .before = 0
-        )
-
-    off2 <- myoffset [(w+1):N]
-    myd2 <- base::subset(
-                      myd,
-                      dplyr::between(row(myd), w+1, N)) %>%
-        mutate(y = NULL,
-               off = off2, .before = 0
-               ) %>%
-        na.omit()
-
-    m1 <- aods3::aodml(
-                     y ~ log(y1) + log(y2) + log(y1Lag) + offset(log(off)),
-                     data = myd1,
-                     link = "log",
-                     family = "nb"
-                 )
-
-    print(summary(m1))
-
-    pred <- predict(
-        m1, newdata = myd2, type = "response")
-
-
-    myd <- data.frame(
-        E = c(
-            fitted(m1) / myd1$off,
-            pred / myd2$off),
-        period = factor(lev[-1])
+    ## 2. Agrégation de la zone traitée
+    clean_treated <- subset(clean, treatment == treated)
+    myY <- tapply(clean_treated$m,
+                  factor(clean_treated$period, levels = lev),
+                  sum, na.rm = TRUE)
+    Ntraps_period <- tapply(
+        clean_treated$piege_id,
+        factor(clean_treated$period, levels = lev),
+        function(x) length(unique(x[!is.na(x)]))
     )
 
-    ## 5. Jointure et finalisation
-    mydf <- dplyr::left_join(
-                       base::subset(clean,
-                                    treatment == treated),
-                       myd,
-                       by = dplyr::join_by("period")) %>%
-        dplyr::mutate(itime = as.numeric(as.Date(period) - as.Date(lev[1])) / stepd)
+    ## 3. Préparation des prédicteurs avec remplacement par B-spline cyclique
+    mypreds <- function(ctrl) {
+        sub_clean <- subset(clean, grepl(ctrl, treatment)) %>%
+            mutate(
+                trap = as.character(piege_id),
+                period_f = factor(period, levels = lev),
+                ## Position dans l'année (1 à 366) pour la cyclicité hebdomadaire
+                m_annee = as.numeric(format(as.Date(period), "%j")) / 30.44
+            )
+
+        ## Remplacement de 'm' par sa prédiction B-spline cyclique pour chaque piège
+        sub_clean <- sub_clean %>%
+            group_by(trap) %>%
+            mutate(
+                m_smooth = {
+                    ## Sécurité : on vérifie qu'il y a assez de points
+                    ## non-NA pour ajuster la spline
+                    valid <- !is.na(m)
+                    if (sum(valid) >= 6 && length(unique(m_annee[valid])) >= 6) {
+                        ## Ajustement GAM cyclique (family = nb() gère
+                        ## les comptages et garantit m_smooth > 0)
+                        mod <- tryCatch(
+                            gam(m ~ s(m_annee,
+                                      bs = "cc",
+                                      k = min(10, length(unique(m_annee[valid])) - 1)),
+                                data = pick(everything()),
+                                family = poisson,
+                                knots = list(m_annee = c(0, 12))),
+                            error = function(e) NULL
+                        )
+                        if (!is.null(mod)) {
+                            preds <- as.numeric(
+                                predict(mod, newdata = pick(everything()), type = "response")
+                            )
+                            ## Plancher au minimum observé non-nul du piège si besoin
+                            min_obs <- min(m[m > 0], na.rm = TRUE)
+                            if (is.finite(min_obs)) pmax(preds, min_obs) else preds
+                        } else {
+                            m # Fallback sur les données brutes si la convergence échoue
+                        }
+                    } else {
+                        m
+                    }
+                }
+            ) %>%
+            ungroup()
+
+        ## Calcul de la matrice sur m_smooth au lieu de m
+        myX_full <- tapply(
+            sub_clean$m_smooth,
+            list(sub_clean$period_f, sub_clean$trap),
+            function(x) log(mean(x, na.rm = TRUE))
+        ) %>%
+            as.data.frame() %>%
+            mutate(across(everything(), lag, .names = "{.col}_L1")) %>%
+            slice(-1)
+
+        ## Filtrage basé uniquement sur les périodes strictement pré-traitement
+        sub_X <- myX_full[rownames(myX_full) %in% pre_periods[-1], , drop = FALSE]
+
+        variances <- apply(sub_X, 2, sd, na.rm = TRUE)
+        no_na_full <- apply(myX_full, 2, function(x) !any(is.na(x)))
+
+        good_traps <- names(variances)[!is.na(variances) & variances > 0 & no_na_full]
+
+        if (length(good_traps) > 1) {
+            doublons <- duplicated(t(sub_X[, good_traps, drop = FALSE]))
+            good_traps <- good_traps[!doublons]
+        }
+
+        out <- myX_full[, good_traps, drop = FALSE]
+        out$period <- rownames(out)
+        return(out)
+    }
+
+    ## 4. Application sur chaque contrôle
+    ctrls <- c("control1", "control2")
+    MyPreds <- lapply(ctrls, function(ctrl_name) {
+        mypreds(ctrl = ctrl_name)
+    })
+
+    ## 5. Assemblage et sélection des variables
+    y_df <- data.frame(
+        period = names(myY)[-1],
+        y = as.vector(myY[-1]),
+        Ntraps = as.vector(Ntraps_period[-1]),
+        stringsAsFactors = FALSE
+    )
+
+    myX <- left_join(MyPreds[[1]], MyPreds[[2]], by = "period") %>%
+        left_join(y_df, by = "period")
+
+    myX1 <- subset(myX, as.Date(period) <= as.Date(startr))
+
+    pred_cols <- setdiff(colnames(myX1), c("period", "y", "Ntraps"))
+    y_transformed <- log(myX1$y / myX1$Ntraps)
+
+    cors <- sapply(myX1[, pred_cols, drop = FALSE], function(x) {
+        cor(x, y_transformed, method = "pearson", use = "complete.obs")
+    })
+    cors <- sort(abs(cors[!is.na(cors)]), decreasing = TRUE)
+    top_preds <- names(cors)[seq_len(min(k, length(cors)))]
+
+    if (length(top_preds) == 0)
+        stop("Aucun prédicteur valide trouvé.")
+
+    form <- as.formula(paste("y ~",
+                             paste(top_preds, collapse = " + "), "+ offset(log(Ntraps))"))
+
+    ## 6. Modélisation et dredge
+    fm <- switch(
+        fam,
+        "nb" = MASS::glm.nb(form, na.action = na.fail, data = myX1),
+        "poisson" = glm(form, family = poisson, na.action = na.fail, data = myX1)
+    )
+
+    mydredge <- MuMIn::dredge(fm,
+                              fixed = "offset(log(Ntraps))",
+                              rank = "AICc", evaluate = FALSE)
+
+    mydredge.OK <- lapply(mydredge, function(x) {
+        avertissements <- NULL
+        mod <- withCallingHandlers(
+            tryCatch(eval(x), error = function(e) NULL),
+            warning = function(w) {
+                avertissements <<- c(avertissements, conditionMessage(w))
+                invokeRestart("muffleWarning")
+            }
+        )
+        if (is.null(mod) || any(
+                                grepl("converge|Hessian|iteration",
+                                      avertissements,
+                                      ignore.case = TRUE))) {
+            return(NULL)
+        }
+        return(mod)
+    })
+    mydredge.OK <- Filter(Negate(is.null), mydredge.OK)
+    if(length(mydredge.OK) == 0)
+        stop("Aucun modèle n'a convergé sans avertissement critique.")
+
+    ## 7. Sélection, averaging sécurisé et prédiction
+    selection <- MuMIn::model.sel(mydredge.OK)
+    top_models <- subset(selection, delta < 7)
+
+    if (nrow(top_models) > 1) {
+        best_mod <- MuMIn::model.avg(selection, subset = delta < 7)
+        print(MuMIn::sw(best_mod))
+    } else {
+        best_mod <- MuMIn::get.models(selection, 1)[[1]]
+        message("Un seul modèle retenu (delta < 7) : model averaging non appliqué.")
+    }
+
+    E <- predict(best_mod, newdata = myX, type = "response") / myX$Ntraps
+    myd <- data.frame(E = as.numeric(E), period = factor(myX$period, levels = lev))
+
+    mydf <- left_join(clean_treated, myd, by = "period") %>%
+        mutate(itime = as.numeric(as.Date(period) - as.Date(lev[1])) / stepd) %>%
+        filter(!is.na(E))
+
     class(mydf) <- c("expected", class(mydf))
     return(mydf)
-    }
+}
 
 ##' @title {Auto-témoin}
 ##' @description Cette fonction estime la densité attendue par la

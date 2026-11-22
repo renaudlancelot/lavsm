@@ -1,5 +1,5 @@
 ---
-title: "Hotspots de densité relative"
+title: "Hotspots de densité relative, ou artefact ?"
 subtitle: "Efficacité de la TIS renforcée contre le moustique tigre _Aedes albopictus_"
 date: 'édité le `r format(Sys.Date(), "%d %B %Y")`'
 author:
@@ -17,8 +17,9 @@ output:
     embed_fonts: true
 package: lavsm
 abstract: >
-  Cette vignette montre évaluer l'existence de hotspots de densité
-  relative avec les données extraites du système d'information LavEval, 
+  Cette vignette montre comment identifier les hotspots de densité
+  relative des populations du moustique _Aedes albopictus_ avec les 
+  données extraites du système d'information LavEval, 
   nettoyées par la fonction `lavsd::cleansd`, et ajustées avec un
   modèles spatio-temporel.
   Les jeux de données proviennent de travaux en cours dans le Projet
@@ -176,19 +177,14 @@ sous forme de champs de Markov discrets[@Lindgren2015;
 @Bakka2018]. Cela évite la lenteur des méthodes MCMC sur des jeux de
 données spatiales.
 
-# Hotspots identifiés
 
-Pour cacher ou montrer le code, cliquer sur la petite flèche noire à
-gauche du mot 'hide'.
-
-
-# Options
 
 
 ```{r "options"}
 
 knitr::knit_hooks$set(crop = knitr::hook_pdfcrop)
 knitr::opts_chunk$set(
+                      cache = T,
                       include = T,
                       echo = T,
                       crop = T,
@@ -197,110 +193,258 @@ knitr::opts_chunk$set(
                                       type = "cairo",
                                       family = "serif"),
                       res = 600,
-                      out.width = '86%')
+                      out.width = '100%')
 
 ```
 
+Dans ce document de démonstration des fonctionnalités des packages
+`lavsd` et `lavsm`, nous présentons les données et les résultats
+obtenus avec les femelles adultes et les oeufs d'_Aedes albopictus_
+pour le site traité `bsit1`.
 
-On présente, dans cet exemple, les données BGS pour le site `bsit1`.
+Nous comparons les méthodes et les résultats selon les objectifs de (i)
+identification des hotspots ou (ii) estimation du taux de suppression.
 
+# Densité apparente
 
-# Importation des données
-
+## Femelles adultes
 
 ```{r}
+library(lavsd)
 library(lavsm)
-
-## pièges
-data("traps",package = "lavsd")
-
-## données bgs
-data("bgs", package = "lavsd")
-
-## `bsit1`
-tf1 <- lavsd::cleansd(bgs, treated = 'bsit1')
-
+traps <- lavsd::traps
+bgs <- lavsd::bgs
+tf1 <- cleansd(bgs, treated = "bsit1") 
 summary(tf1)
 
-
 ```
 
-# Densité attendue "auto-témoin"
-
-
+## Oeufs
 
 ```{r}
-## témoin interne
-autof1 <- autocontrol(tf1, focus = "bsit1") |>
-    na.omit()
 
-summary(autof1)
+ovi <- lavsd::ovi
+to1 <- cleansd(ovi, 'bsit1')
+summary(to1)
 
 ```
 
-# Grille spatiale utilisé
+# Densité attendue
 
+Rappel: la définition de la densité attendue diffère selon la
+définition de la densité relative, qui dépend elle-même des objectifs
+de l'analyse. 
 
-```{r, include = F}
-## Ligne de côte
-data("run", package = 'lavsd')
+* Pour la détection des "hotspots", la densité attendue est estimée
+  par la densité apparente moyenne par piège et par période dans le
+  site considéré.
 
-## ièges pour la zone `bsit1`
-traps1 <- sf::st_transform(traps,
-                           crs = 'epsg:2975') |>
-    base::subset(treatment == 'bsit1')
+* Pour l'estimation du taux de suppression, la densité attendue est
+  estimée par un modèle de Poisson (femelles adultes) ou binomial
+  négatif (oeufs) moyen combinant les coefficients de plusieurs
+  modèles élémentaires différant par la combinaison de pièges témoins
+  prédicteurs (_multi-model averaging_ [@Burnham2002]). Le critère
+  d'information AICc est utilisé pour sélectionner les prédicteurs et
+  pondérer les modèles.
+  
+  De plus, pour les oeufs, les pics de densité apparente ne sont pas
+  toujours synchrones dans les sites témoins et traités. J'ai donc
+  introduit la possibilité d'ajouter pour chaque prédicteur sélectionné,
+  le même prédicteur retardé d'une période.
+  
+  
+### Femelles adultes
 
-
-## modèl0e saptio-temporel
-L <- stm(autof1,
-         traps = traps1
-         )
-```
+* Auto-témoin
 
 ```{r}
-data("za", package = "lavsd") 
-plot(L$smesh, axes = T)
-plot(sf::st_as_sf(run), col = grey(.9), add = T)
-plot(sf::st_geometry(za) |>
-     sf::st_transform(crs = 'epsg:2975'),
-     border = 3, lwd = 3, add = T)
-plot(sf::st_geometry(traps1),
-     pch = 19, cex = 1.2, col = 2, add = T)
-plot(L$smesh, add = T )
-legend(x = "topleft",
-       legend = "piège",
-       col = 2,
-       pch = 19,
-       box.lty = 0,
-       bg = grey(.95))
-box()
+
+af1 <- autocontrol(tf1, focus = "bsit1") 
+print(summary(af1))
+plot(af1, startr = "2025-08-26")
 
 ```
 
-# Résumé du modèle spatio-temporel
+* Témoin synthétique
 
 
 ```{r}
 
-summary(L$fit)
+sf1 <- expected(tf1, startr = "2025-08-26", fam = "poisson")
+summary(sf1)
+
+plot(sf1, startr = "2025-08-26")
 
 ```
 
-# Carte des hotspots de densité relative
+Il est très délicat de prédire la densité attendue à partir de 4
+points. Pour les femelles adultes nous nous limitons à la mise en
+évidence des hotspots de densité relative.
 
-``` {r}
+### oeufs
 
-rdmap(L)
-
-```
-
-# Marginalisation des prédictions spatio-temporeelles
+* Auto-témoin
 
 ```{r}
 
-plot(L)
+ao1 <- autocontrol(to1, focus = "bsit1")
+summary(ao1)
+plot(ao1, startr = "2025-08-26")
+
 ```
 
+* Témoin synthétique
+
+```{r 'so1', fig.width = 12, fig.height = 6, fig.cap = cap}
+## Prédicteur retardé
+so1 <- expected(to1, startr = "2025-08-25", lagged = TRUE)
+summary(so1)
+plot(so1, startr = "2025-08-26")
+cap <- paste0(
+    "Densités apparentes et attendue des oeufs avant le début ",
+    "des lâchers de mâles stériles: témoin synthétique ",
+    "avec prédicteurs retardés et non retardés."
+    )
+```                                   
+
+```{r "so11", fig.width = 12, fig.height = 6, fig.cap = cap}
+## Prédicteurs non retardés
+so11 <- expected(to1, startr = "2025-08-25", lagged = FALSE)
+summary(so11)
+plot(so11, startr = "2025-08-26")
+cap <- paste0(
+    "Densités apparentes et attendue des oeufs avant le début ",
+    "des lâchers de mâles stériles: témoin synthétique ",
+    "avec prédicteurs non retardés."
+    )
+
+```
+
+# Variations temporelles et spatiales
+
+
+```{r "hotspots"}
+traps1 <- traps %>%
+    base::subset(treatment == "bsit1") %>%
+    sf::st_transform(crs = "epsg:2975")
+
+L1 <- stm(af1, traps = traps1)
+
+
+```
+
+## Grille spatiale
+
+```{r}
+plot_mesh_custom(L1$smesh,
+                 traps = traps1)
+
+```
+
+* La grille spatiale (`smesh`) représente la région d'intégration du
+  champ aléatoire gaussien discrétisé par les triangles élémentaires
+  de la grille.
+  
+* Cette grille ne dépend que de la position des pièges. Elle est donc
+  la même pour les oeufs et les adultes, ainsi que pour les différents
+  types de densité attendue.
+
+* La zone traitée (`bsit1`) se situe à l'intérieur du périmètre rouge.
+
+* Le périmètre bleu entoure la région où les prédictions du modèle
+  spatio-temporel sont les plus fiables et les plus précises.
+  
+* La région située entre le périmètre bleu et le périmètre noire a été
+  ajoutée pour capture l'effet de bordure de manière à s'assurer de
+  interopérabilité des variations de densité relative mises en
+  évidence à l'intérieur du périmètre rouge.
+
+
+## Femelles
+
+### Chronique des cartes de hotspots
+
+```{r, fig.width = 9, fig.height = 12 }
+
+rdmap(L1, scalem = 1000)
+
+```
+
+* La route principale traversant le Nord de la zones traitée `bsit1`
+  est la région où la densité d'_Aedes albopictus_ femelles adultes
+  est la plus forte.
+
+* La situation reste stable tout au long de l'étude, indiquant une
+  distribution spatialement homogène de l'effort de lutte.
+
+
+## Oeufs
+
+### Modèle marginal: variations temporelles de la densité relative
+
+On utilise le témoin synthétique:
+
+* version retardée:
+
+
+```{r}
+
+mm1 <- mm(so1, model = "rw1") 
+plot(mm1, startr = "2025-08-26")
+
+```
+
+* version non retardée
+
+```{r}
+mm11 <- mm(so11, model = "rw1")
+plot(mm11, startr = "2025-08-26")
+
+```
+
+* Aucun des deux modèles marginaux ne met en évidence une réduction
+  significative de la densité relative des oeufs.
+
+* Nous conservons la version non retardée pour la suite de l'analyse car
+  elle ne fait pas apparaître de pic de densité apparente en fin de suivi.
+
+
+### Chronique des cartes de hotspots (auto-témoin)
+
+```{r "L2"}
+
+L2 <- stm(ao1, traps = traps1)
+
+```
+
+
+``` {r, fig.width = 9, fig.height = 18}
+
+rdmap(L2,
+      layout = c(6, 7, 2)
+      )
+
+                   
+```
+
+### Chronique des cartes de densité relative 
+
+
+```{r "L3"}
+
+L3 <- stm(so11, traps = traps1)
+
+```
+
+ 
+``` {r, fig.width = 9, fig.height = 18}
+
+rdmap(L3,
+      layout = c(6, 7, 2)
+      )
+
+                   
+```
 
 # Références
 
@@ -317,7 +461,7 @@ Equipe du projet OpTIS, volet entomologie
 * Coordinateur du projet OpTIS : Jérémy Bouyer^1^ 
 
 * Responsable Production d'_Aedes albopictus_ mâles stériles: Cécile
-  Brengues^2^
+0  Brengues^2^
 
 * Insectarium IRD de Sainte-Clotilde: Waka Mamaï, Anthony Herbin^2^,
   Lise Monti^2^, Mathieu Whiteside^2^, Agnès Violet^1^

@@ -64,9 +64,7 @@ stm.expected <- function(x, ..., traps, res = 50){
 ##' @importFrom sf st_crs
 ##' @importFrom methods as
 ##' @importFrom stats quantile
-##' @importFrom fmesher fm_nonconvex_hull
-##' @importFrom fmesher fm_mesh_2d
-##' @importFrom fmesher fm_mesh_1d
+##' @importFrom fmesher fm_nonconvex_hull fm_mesh_2d fm_mesh_1d
 ##' @importFrom INLAspacetime stModel.define
 ##' @importFrom inlabru bru_obs
 ##' @importFrom inlabru bru
@@ -131,6 +129,7 @@ fitstm <- function(Lx, traps) {
     smesh <- fmesher::fm_mesh_2d(
                           boundary = bnd,
                           max.edge = 150,
+                          offset = c(0, 300),
                           cutoff = 50,
     crs = sf::st_crs("epsg:2975")
     )
@@ -370,7 +369,7 @@ rdmap.stm <- function(L,
                    col.regions = mycols(length(my.at) - 1),
                    alpha.regions = .7,
                    scales = list(draw = FALSE),
-                   colorkey = myck) +
+                   colorkey = myck, ...) +
         latticeExtra::as.layer(
                           rasterVis::levelplot(
                                          terra::mask(
@@ -393,8 +392,7 @@ rdmap.stm <- function(L,
 ##' sommets de la grille spatiale utilisée pour estimer le champ aléatoire
 ##' gaussien pour produire le graphe des densité relative marginalisée.
 ##' @importFrom stats predict aggregate
-##' @importFrom inlabru predict.bru
-##'  @importFrom fmesher fm_vertices
+##' @importFrom fmesher fm_vertices
 ##' @importFrom lattice xyplot panel.grid panel.abline lpolygon llines
 ##' @importFrom grDevices extendrange
 ##' @export

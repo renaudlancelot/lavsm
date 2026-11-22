@@ -4,7 +4,7 @@
 \alias{expected}
 \title{{Densité attendue}}
 \usage{
-expected(clean, startr, ...)
+expected(clean, startr, fam = "nb", max_var = 5, ...)
 }
 \arguments{
 \item{clean}{de classe \code{cleaned} héritant de la classe

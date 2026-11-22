@@ -4,7 +4,7 @@
 \alias{plot.fitted_mm}
 \title{Graphe des valeurs observées et prédites}
 \usage{
-\method{plot}{fitted_mm}(x, y = NULL, pch = 19, col = grey(0.5), ..., startr)
+\method{plot}{fitted_mm}(x, y = NULL, pch = 19, col = "darkblue", ..., startr)
 }
 \arguments{
 \item{pch}{type de point pour les valeurs observées. Voir \code{?points}.}
