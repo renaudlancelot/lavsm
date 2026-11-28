@@ -1,7 +1,7 @@
 ---
 title: "Hotspots de densité relative, ou artefact ?"
 subtitle: "Efficacité de la TIS renforcée contre le moustique tigre _Aedes albopictus_"
-date: 'édité le 15 novembre 2026'
+date: 'édité le 24 novembre 2026'
 author:
 - name: Renaud Lancelot
   affiliation:
@@ -184,7 +184,7 @@ données spatiales.
 ``` r
 knitr::knit_hooks$set(crop = knitr::hook_pdfcrop)
 knitr::opts_chunk$set(
-                      cache = T,
+                      cache = F,
                       include = T,
                       echo = T,
                       crop = T,
@@ -237,7 +237,7 @@ summary(tf1)
 ##  bsit1   :320   LG11500: 20   2025-05-20: 53   Min.   : 0.000  
 ##  control1:480   LG11600: 20   2025-06-17: 53   1st Qu.: 0.000  
 ##  control2:260   LG11900: 20   2025-07-15: 53   Median : 1.000  
-##                 LG12100: 20   2025-08-12: 53   Mean   : 1.659  
+##                 LG12100: 20   2025-08-12: 53   Mean   : 1.665  
 ##                 LG12200: 20   2025-09-09: 53   3rd Qu.: 2.000  
 ##                 LG12301: 20   2025-10-07: 53   Max.   :42.000  
 ##                 (Other):940   (Other)   :742
@@ -254,13 +254,13 @@ summary(to1)
 
 ```
 ##     treatment       piege_id           period           m         
-##  bsit1   :1309   LG11500:  77   2025-05-26:  55   Min.   :  0.00  
-##  control1:1848   LG11600:  77   2025-06-02:  55   1st Qu.: 13.00  
-##  control2:1078   LG11900:  77   2025-06-09:  55   Median : 38.00  
-##                  LG12001:  77   2025-06-16:  55   Mean   : 57.92  
-##                  LG12100:  77   2025-06-23:  55   3rd Qu.: 80.00  
-##                  LG12200:  77   2025-06-30:  55   Max.   :549.00  
-##                  (Other):3773   (Other)   :3905
+##  bsit1   :1343   LG11500:  79   2025-05-26:  55   Min.   :  0.00  
+##  control1:1896   LG11600:  79   2025-06-02:  55   1st Qu.: 13.00  
+##  control2:1106   LG11900:  79   2025-06-09:  55   Median : 38.00  
+##                  LG12001:  79   2025-06-16:  55   Mean   : 57.23  
+##                  LG12100:  79   2025-06-23:  55   3rd Qu.: 78.00  
+##                  LG12200:  79   2025-06-30:  55   Max.   :549.00  
+##                  (Other):3871   (Other)   :4015
 ```
 
 # Densité attendue
@@ -302,7 +302,7 @@ print(summary(af1))
 ##  bsit1   :320   2025-05-20: 16   LG11500: 20   Min.   : 0.000  
 ##  control1:  0   2025-06-17: 16   LG11600: 20   1st Qu.: 0.000  
 ##  control2:  0   2025-07-15: 16   LG11900: 20   Median : 1.000  
-##                 2025-08-12: 16   LG12100: 20   Mean   : 1.137  
+##                 2025-08-12: 16   LG12100: 20   Mean   : 1.141  
 ##                 2025-09-09: 16   LG12200: 20   3rd Qu.: 2.000  
 ##                 2025-10-07: 16   LG12301: 20   Max.   :17.000  
 ##                 (Other)   :224   (Other):200                   
@@ -310,8 +310,8 @@ print(summary(af1))
 ##  Min.   :0.5000   Min.   : 0.00  
 ##  1st Qu.:0.8594   1st Qu.: 4.75  
 ##  Median :1.0312   Median : 9.50  
-##  Mean   :1.1375   Mean   : 9.50  
-##  3rd Qu.:1.3281   3rd Qu.:14.25  
+##  Mean   :1.1406   Mean   : 9.50  
+##  3rd Qu.:1.3438   3rd Qu.:14.25  
 ##  Max.   :2.3750   Max.   :19.00  
 ## 
 ```
@@ -330,7 +330,7 @@ plot(af1, startr = "2025-08-26")
 
 
 ``` r
-sf1 <- expected(tf1, startr = "2025-08-26", fam = "poisson")
+sf1 <- expected(tf1, startr = "2025-08-26", fam = "nb")
 ```
 
 ```
@@ -357,13 +357,32 @@ sf1 <- expected(tf1, startr = "2025-08-26", fam = "poisson")
 ```
 
 ```
-## Fixed terms are "offset(log(Ntraps))" and "(Intercept)"
+## Le chargement a nécessité le package : nlme
 ```
 
 ```
-##                      offset(log(Ntraps)) VC26600 VC25700
-## Sum of weights:      1.00                0.58    0.23   
-## N containing models:    3                   1       1
+## 
+## Attachement du package : 'nlme'
+```
+
+```
+## L'objet suivant est masqué depuis 'package:dplyr':
+## 
+##     collapse
+```
+
+```
+## This is mgcv 1.9-4. For overview type '?mgcv'.
+```
+
+```
+## Error in `while ((it <- it + 1) < limit && abs(del) > eps) {
+##     t0 <- abs(t0)
+##     del <- score(n, t0, mu, y, weights) / (i <- info(n, t0, mu, y, weights))
+##     t0 <- t0 + del
+##     if (trace) message("theta.ml: iter", it, " theta =", signif(t0))
+##   }`:
+## ! valeur manquante là où TRUE / FALSE est requis
 ```
 
 ``` r
@@ -371,38 +390,22 @@ summary(sf1)
 ```
 
 ```
-##     treatment      piege_id          period          m         
-##  bsit1   :320   LG11500: 20   2025-05-20: 16   Min.   : 0.000  
-##  control1:  0   LG11600: 20   2025-06-17: 16   1st Qu.: 0.000  
-##  control2:  0   LG11900: 20   2025-07-15: 16   Median : 1.000  
-##                 LG12100: 20   2025-08-12: 16   Mean   : 1.137  
-##                 LG12200: 20   2025-09-09: 16   3rd Qu.: 2.000  
-##                 LG12301: 20   2025-10-07: 16   Max.   :17.000  
-##                 (Other):200   (Other)   :224                   
-##        E              itime      
-##  Min.   :0.4813   Min.   : 0.00  
-##  1st Qu.:0.7006   1st Qu.: 4.75  
-##  Median :0.8819   Median : 9.50  
-##  Mean   :0.9243   Mean   : 9.50  
-##  3rd Qu.:1.0211   3rd Qu.:14.25  
-##  Max.   :1.6738   Max.   :19.00  
-## 
+## Error:
+## ! objet 'sf1' introuvable
 ```
 
 ``` r
 plot(sf1, startr = "2025-08-26")
 ```
 
-<div class="figure">
-<img src="figure/unnamed-chunk-4-1.png" alt="plot of chunk unnamed-chunk-4" width="100%" />
-<p class="caption">plot of chunk unnamed-chunk-4</p>
-</div>
+```
+## Error:
+## ! objet 'sf1' introuvable
+```
 
-Il est très délicat de prédire la densité attendue à partir de 4
-points. Pour les femelles adultes nous nous limitons dans le texte
-principal de ce document, à la mise en évidence des hotspots de
-densité relative.L'estimation du taux d suppression est présentée enb
-annexe, uniquelent à titre pédagogique.
+Il est très délicat de prédire la densité attendue à partir de 3
+points. Pour les femelles adultes nous nous limitons à la mise en
+évidence des hotspots de densité relative.
 
 ### oeufs
 
@@ -416,20 +419,20 @@ summary(ao1)
 
 ```
 ##     treatment           period        piege_id         m         
-##  bsit1   :1309   2025-05-26:  17   LG11500: 77   Min.   :  0.00  
-##  control1:   0   2025-06-02:  17   LG11600: 77   1st Qu.: 13.00  
-##  control2:   0   2025-06-09:  17   LG11900: 77   Median : 41.00  
-##                  2025-06-16:  17   LG12001: 77   Mean   : 61.75  
-##                  2025-06-23:  17   LG12100: 77   3rd Qu.: 87.00  
-##                  2025-06-30:  17   LG12200: 77   Max.   :549.00  
-##                  (Other)   :1207   (Other):847                   
+##  bsit1   :1343   2025-05-26:  17   LG11500: 79   Min.   :  0.00  
+##  control1:   0   2025-06-02:  17   LG11600: 79   1st Qu.: 13.00  
+##  control2:   0   2025-06-09:  17   LG11900: 79   Median : 39.00  
+##                  2025-06-16:  17   LG12001: 79   Mean   : 60.72  
+##                  2025-06-23:  17   LG12100: 79   3rd Qu.: 84.50  
+##                  2025-06-30:  17   LG12200: 79   Max.   :549.00  
+##                  (Other)   :1241   (Other):869                   
 ##        E              itime   
 ##  Min.   : 12.24   Min.   : 0  
-##  1st Qu.: 32.29   1st Qu.:19  
-##  Median : 60.82   Median :38  
-##  Mean   : 61.75   Mean   :38  
-##  3rd Qu.: 76.65   3rd Qu.:57  
-##  Max.   :167.88   Max.   :76  
+##  1st Qu.: 28.88   1st Qu.:19  
+##  Median : 60.59   Median :39  
+##  Mean   : 60.72   Mean   :39  
+##  3rd Qu.: 76.65   3rd Qu.:59  
+##  Max.   :167.88   Max.   :78  
 ## 
 ```
 
@@ -447,7 +450,7 @@ plot(ao1, startr = "2025-08-26")
 
 ``` r
 ## Prédicteur retardé
-so1 <- expected(to1, startr = "2025-08-25", lagged = TRUE)
+so1 <- expected(to1, startr = "2025-08-25", fam = 'nb')
 ```
 
 ```
@@ -455,12 +458,12 @@ so1 <- expected(to1, startr = "2025-08-25", lagged = TRUE)
 ```
 
 ```
-##                      offset(log(Ntraps)) SJ01401 SJ01302 SJ00101_L1 SJ01302_L1
-## Sum of weights:      1.00                0.62    0.37    0.17       0.16      
-## N containing models:   18                   8       7       4          4      
-##                      SJ00101 SJ01401_L1
-## Sum of weights:      0.13    0.10      
-## N containing models:    6       4
+##                      offset(log(Ntraps)) VC26900 SJ00401 VC26000 SJ00500
+## Sum of weights:      1.00                0.39    0.35    0.31    0.13   
+## N containing models:   14                   5       5       5       4   
+##                      SJ00300
+## Sum of weights:      0.12   
+## N containing models:    4
 ```
 
 ``` r
@@ -469,21 +472,21 @@ summary(so1)
 
 ```
 ##     treatment       piege_id          period           m         
-##  bsit1   :1309   LG11500: 77   2025-05-26:  17   Min.   :  0.00  
-##  control1:   0   LG11600: 77   2025-06-02:  17   1st Qu.: 13.00  
-##  control2:   0   LG11900: 77   2025-06-09:  17   Median : 41.00  
-##                  LG12001: 77   2025-06-16:  17   Mean   : 61.75  
-##                  LG12100: 77   2025-06-23:  17   3rd Qu.: 87.00  
-##                  LG12200: 77   2025-06-30:  17   Max.   :549.00  
-##                  (Other):847   (Other)   :1207                   
-##        E               itime   
-##  Min.   :  1.265   Min.   : 0  
-##  1st Qu.: 20.461   1st Qu.:19  
-##  Median : 38.515   Median :38  
-##  Mean   : 44.623   Mean   :38  
-##  3rd Qu.: 66.034   3rd Qu.:57  
-##  Max.   :107.936   Max.   :76  
-##  NAs    :17
+##  bsit1   :1326   LG11500: 78   2025-06-02:  17   Min.   :  0.00  
+##  control1:   0   LG11600: 78   2025-06-09:  17   1st Qu.: 13.00  
+##  control2:   0   LG11900: 78   2025-06-16:  17   Median : 39.00  
+##                  LG12001: 78   2025-06-23:  17   Mean   : 60.68  
+##                  LG12100: 78   2025-06-30:  17   3rd Qu.: 84.00  
+##                  LG12200: 78   2025-07-07:  17   Max.   :549.00  
+##                  (Other):858   (Other)   :1224                   
+##        E              itime     
+##  Min.   : 17.82   Min.   : 1.0  
+##  1st Qu.: 43.58   1st Qu.:20.0  
+##  Median : 53.58   Median :39.5  
+##  Mean   : 60.80   Mean   :39.5  
+##  3rd Qu.: 74.64   3rd Qu.:59.0  
+##  Max.   :141.02   Max.   :78.0  
+## 
 ```
 
 ``` r
@@ -503,175 +506,10 @@ cap <- paste0(
     )
 ```
 
-
-``` r
-## Prédicteurs non retardés
-so11 <- expected(to1, startr = "2025-08-25", lagged = FALSE)
-```
-
-```
-## Fixed terms are "offset(log(Ntraps))" and "(Intercept)"
-```
-
-```
-##                      offset(log(Ntraps)) SJ00600 VC27400 SJ00401 SJ01302
-## Sum of weights:      1.00                1.00    1.00    0.41    0.30   
-## N containing models:   24                  24      24       9       7   
-##                      SJ01401 SJ01200 VC25300 VC26000 SJ00101 SJ00800 VC26400
-## Sum of weights:      0.27    0.13    0.08    0.05    0.05    0.02    0.02   
-## N containing models:    5       5       3       4       2       2       2
-```
-
-``` r
-summary(so11)
-```
-
-```
-##     treatment       piege_id          period           m         
-##  bsit1   :1309   LG11500: 77   2025-05-26:  17   Min.   :  0.00  
-##  control1:   0   LG11600: 77   2025-06-02:  17   1st Qu.: 13.00  
-##  control2:   0   LG11900: 77   2025-06-09:  17   Median : 41.00  
-##                  LG12001: 77   2025-06-16:  17   Mean   : 61.75  
-##                  LG12100: 77   2025-06-23:  17   3rd Qu.: 87.00  
-##                  LG12200: 77   2025-06-30:  17   Max.   :549.00  
-##                  (Other):847   (Other)   :1207                   
-##        E                itime   
-##  Min.   :   7.957   Min.   : 0  
-##  1st Qu.:  32.056   1st Qu.:19  
-##  Median :  51.202   Median :38  
-##  Mean   :  86.492   Mean   :38  
-##  3rd Qu.:  92.253   3rd Qu.:57  
-##  Max.   :1452.721   Max.   :76  
-## 
-```
-
-``` r
-plot(so11, startr = "2025-08-26")
-```
-
-<div class="figure">
-<img src="figure/so11-1.png" alt="Densités apparentes et attendue des oeufs avant le début des lâchers de mâles stériles: témoin synthétique avec prédicteurs non retardés." width="100%" />
-<p class="caption">Densités apparentes et attendue des oeufs avant le début des lâchers de mâles stériles: témoin synthétique avec prédicteurs non retardés.</p>
-</div>
-
-``` r
-cap <- paste0(
-    "Densités apparentes et attendue des oeufs avant le début ",
-    "des lâchers de mâles stériles: témoin synthétique ",
-    "avec prédicteurs non retardés."
-    )
-```
-
 # Variations temporelles et spatiales
 
 
 
-``` r
-traps1 <- traps %>%
-    base::subset(treatment == "bsit1") %>%
-    sf::st_transform(crs = "epsg:2975")
-
-L1 <- stm(af1, traps = traps1)
-```
-
-```
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-```
 
 ## Grille spatiale
 
@@ -701,7 +539,7 @@ plot_mesh_custom(L1$smesh,
   
 * La région située entre le périmètre bleu et le périmètre noire a été
   ajoutée pour capture l'effet de bordure de manière à s'assurer de
-  interopérabilité des variations de densité relative mises en
+  interprétabilité des variations de densité relative mises en
   évidence à l'intérieur du périmètre rouge.
 
 
@@ -737,12 +575,9 @@ rdmap(L1, scalem = 1000)
 
 On utilise le témoin synthétique:
 
-* version retardée:
-
-
 
 ``` r
-mm1 <- mm(so1, model = "rw1") 
+mm1 <- mm(so1, startr = "2025-03-26", kn = 6)
 plot(mm1, startr = "2025-08-26")
 ```
 
@@ -751,428 +586,35 @@ plot(mm1, startr = "2025-08-26")
 <p class="caption">plot of chunk unnamed-chunk-8</p>
 </div>
 
-* version non retardée
-
-
-``` r
-mm11 <- mm(so11, model = "rw1")
-plot(mm11, startr = "2025-08-26")
-```
-
-<div class="figure">
-<img src="figure/unnamed-chunk-9-1.png" alt="plot of chunk unnamed-chunk-9" width="100%" />
-<p class="caption">plot of chunk unnamed-chunk-9</p>
-</div>
-
-* Aucun des deux modèles marginaux ne met en évidence une réduction
-  significative de la densité relative des oeufs.
-
-* Nous conservons la version non retardée pour la suite de l'analyse car
-  elle ne fait pas apparaître de pic de densité apparente en fin de suivi.
-
-
 ### Chronique des cartes de hotspots (auto-témoin)
 
 
-``` r
-L2 <- stm(ao1, traps = traps1)
-```
-
-```
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-```
 
 
 
 ``` r
 rdmap(L2,
+      layout = c(6, 7, 2)
+      )
+```
+
+<div class="figure">
+<img src="figure/unnamed-chunk-9-1.png" alt="plot of chunk unnamed-chunk-9" width="100%" />
+<p class="caption">plot of chunk unnamed-chunk-9</p>
+</div><div class="figure">
+<img src="figure/unnamed-chunk-9-2.png" alt="plot of chunk unnamed-chunk-9" width="100%" />
+<p class="caption">plot of chunk unnamed-chunk-9</p>
+</div>
+
+### Chronique des cartes de densité relative 
+
+
+
+
+ 
+
+``` r
+rdmap(L3,
       layout = c(6, 7, 2)
       )
 ```
@@ -1185,538 +627,190 @@ rdmap(L2,
 <p class="caption">plot of chunk unnamed-chunk-10</p>
 </div>
 
-### Chronique des cartes de densité relative 
-
-
-
-``` r
-L3 <- stm(so11, traps = traps1)
-```
-
-```
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-## Warning: 
-## Grid searches over lambda (nugget and sill variances) with  minima at the endpoints: 
-##   (GCV) Generalized Cross-Validation 
-##    minimum at  right endpoint  lambda  =  4.70464e-06 (eff. df= 287.85 )
-```
-
- 
-
-``` r
-rdmap(L3,
-      layout = c(6, 7, 2)
-      )
-```
-
-<div class="figure">
-<img src="figure/unnamed-chunk-11-1.png" alt="plot of chunk unnamed-chunk-11" width="100%" />
-<p class="caption">plot of chunk unnamed-chunk-11</p>
-</div><div class="figure">
-<img src="figure/unnamed-chunk-11-2.png" alt="plot of chunk unnamed-chunk-11" width="100%" />
-<p class="caption">plot of chunk unnamed-chunk-11</p>
-</div>
-
 # Références
 
 <div id="refs"></div>
 
 # Appendice
 
-## Taux de suppresion chez les _Aedes albopictus_ femelles adulte
-
-Cette analyse est présentée uniquement à des fins pédagiques. En
-effet, la période d'observation avant le début fes lâchers de mâles
-stériles est beaucoup trop courte et pour les femelles adultes,
-comporte seulement 4 points (vs 16 pour les oeufs), pour prétendre
-faire des prédictions sérieuses de la densité attendue.  NB: il ne
-s'agit pas d'une limitation liée à la méthode que j'ai utilisée pour
-construire le témoin synthétique: la méthode d'Abadie[@Abadie2010] à
-les mêmes contraintes.
-
-### Modèle marginal
+## bsit1, femelles
 
 
 ``` r
-mm2 <- mm(sf1, model = "rw1") 
-plot(mm2, startr = "2025-08-26"))
-```
-
-```
-## Error in parse(text = input): <text>:3:33: ')' inattendu(e)
-## 2: mm2 <- mm(sf1, model = "rw1") 
-## 3: plot(mm2, startr = "2025-08-26"))
-##                                    ^
-```
-
-### Taux de suppression
-
-
-``` r
-tabul(mm2, startr = "2025-08-26")
+sf11 <- base::subset(sf1, E > 1)
 ```
 
 ```
 ## Error:
-## ! objet 'mm2' introuvable
+## ! objet 'sf1' introuvable
 ```
 
-```{r
+``` r
+summary(sf11)
+```
+
+```
+## Error:
+## ! objet 'sf11' introuvable
+```
+
+``` r
+mm0 <- mm(sf11, startr = '2025-08-26')
+```
+
+```
+## Error:
+## ! objet 'sf11' introuvable
+```
+
+``` r
+plot(mm0, startr = '2025-08-26')
+```
+
+```
+## Error:
+## ! objet 'mm0' introuvable
+```
+
+## bsit2, oeufs
+
+
+``` r
+to2 <- cleansd(ovi, treated = "bsit2")
+
+so2 <- expected(to2, startr = "2026-03-05", fam = "poisson")
+```
+
+```
+## Fixed terms are "offset(log(Ntraps))" and "(Intercept)"
+```
+
+```
+##                      offset(log(Ntraps)) SJ00700 VC26000 VC26400_L1 VC26900
+## Sum of weights:      1.00                1.00    1.00    1.00       1.00   
+## N containing models:    2                   2       2       2          2   
+##                      SJ00700_L1
+## Sum of weights:      0.22      
+## N containing models:    1
+```
+
+``` r
+summary(so2)
+```
+
+```
+##     treatment       piege_id           period           m         
+##  bsit2   :1560   LG11700:  78   2025-06-02:  20   Min.   :  0.00  
+##  control1:   0   LG11800:  78   2025-06-09:  20   1st Qu.: 14.00  
+##  control2:   0   LG12600:  78   2025-06-16:  20   Median : 36.50  
+##                  LG12700:  78   2025-06-23:  20   Mean   : 56.99  
+##                  LG12800:  78   2025-06-30:  20   3rd Qu.: 75.00  
+##                  LG12901:  78   2025-07-07:  20   Max.   :613.00  
+##                  (Other):1092   (Other)   :1440                   
+##        E              itime     
+##  Min.   : 21.70   Min.   : 1.0  
+##  1st Qu.: 51.83   1st Qu.:20.0  
+##  Median : 57.59   Median :39.5  
+##  Mean   : 58.17   Mean   :39.5  
+##  3rd Qu.: 62.91   3rd Qu.:59.0  
+##  Max.   :105.39   Max.   :78.0  
+## 
+```
+
+
+``` r
+plot(so2, startr = "2026-03-05")
+```
+
+<div class="figure">
+<img src="figure/unnamed-chunk-13-1.png" alt="plot of chunk unnamed-chunk-13" width="100%" />
+<p class="caption">plot of chunk unnamed-chunk-13</p>
+</div>
+
+
+``` r
+mm2 <- mm(so2, startr = "2026-03-05", kn = 5)
+plot(mm2, startr = "2026-03-05")
+```
+
+<div class="figure">
+<img src="figure/unnamed-chunk-14-1.png" alt="plot of chunk unnamed-chunk-14" width="100%" />
+<p class="caption">plot of chunk unnamed-chunk-14</p>
+</div>
+
+## bsit2, femelles
+
+
+``` r
+tf2 <- cleansd(bgs, treated = "bsit2")
+
+sf2 <- expected(tf2, startr = "2026-03-05", fam = "poisson")
+```
+
+```
+## Fixed terms are "offset(log(Ntraps))" and "(Intercept)"
+```
+
+```
+##                      offset(log(Ntraps)) SJ00300 VC26100_L1 VC26300 SJ00500
+## Sum of weights:      1.00                0.95    0.73       0.17    0.09   
+## N containing models:    9                   8       4          3       2   
+##                      VC26700
+## Sum of weights:      0.09   
+## N containing models:    2
+```
+
+``` r
+summary(sf2)
+```
+
+```
+##     treatment      piege_id          period          m         
+##  bsit2   :380   LG11700: 19   2025-06-17: 20   Min.   : 0.000  
+##  control1:  0   LG11800: 19   2025-07-15: 20   1st Qu.: 0.000  
+##  control2:  0   LG12600: 19   2025-08-12: 20   Median : 1.000  
+##                 LG12700: 19   2025-09-09: 20   Mean   : 1.658  
+##                 LG12800: 19   2025-10-07: 20   3rd Qu.: 2.000  
+##                 LG12901: 19   2025-11-04: 20   Max.   :12.000  
+##                 (Other):266   (Other)   :260                   
+##        E              itime   
+##  Min.   :0.9739   Min.   : 1  
+##  1st Qu.:1.1169   1st Qu.: 5  
+##  Median :1.2357   Median :10  
+##  Mean   :1.5158   Mean   :10  
+##  3rd Qu.:1.4448   3rd Qu.:15  
+##  Max.   :3.5936   Max.   :19  
+## 
+```
+
+
+``` r
+plot(sf2, startr = "2026-03-05")
+```
+
+<div class="figure">
+<img src="figure/unnamed-chunk-16-1.png" alt="plot of chunk unnamed-chunk-16" width="100%" />
+<p class="caption">plot of chunk unnamed-chunk-16</p>
+</div>
+
+
+``` r
+mm3 <- mm(sf2, startr = "2026-03-05", kn = 5)
+```
+
+```
+## Error in `smooth.construct.tp.smooth.spec()`:
+## ! Un terme a moins de combinaisons de covariables uniques que le degré de liberté maximum spécifié
+```
+
+``` r
+plot(mm3)
+```
+
+```
+## Error:
+## ! objet 'mm3' introuvable
+```
 
 # Contributeurs{-}
 
@@ -1725,7 +819,7 @@ Equipe du projet OpTIS, volet entomologie
 * Coordinateur du projet OpTIS : Jérémy Bouyer^1^ 
 
 * Responsable Production d'_Aedes albopictus_ mâles stériles: Cécile
-  Brengues^2^
+0  Brengues^2^
 
 * Insectarium IRD de Sainte-Clotilde: Waka Mamaï, Anthony Herbin^2^,
   Lise Monti^2^, Mathieu Whiteside^2^, Agnès Violet^1^
@@ -1759,13 +853,13 @@ Equipe du projet OpTIS, volet entomologie
 
 
 
-Financement
+inancement
 
 Ce travail a bénéficié du soutien des projets OpTIS et InterRiskOI,
 cofinancé par le FEDER via l'Union européenne et la Région
 Réunion. L'Europe s'engage pour La Réunion à travers le FEDER.
 
 <div class="figure">
-<img src="logo_feder.jpg" alt="plot of chunk unnamed-chunk-14" width="100%" />
-<p class="caption">plot of chunk unnamed-chunk-14</p>
+<img src="logo_feder.jpg" alt="plot of chunk unnamed-chunk-18" width="100%" />
+<p class="caption">plot of chunk unnamed-chunk-18</p>
 </div>

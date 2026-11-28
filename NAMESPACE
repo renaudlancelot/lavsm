@@ -73,6 +73,7 @@ importFrom(lubridate,today)
 importFrom(methods,as)
 importFrom(mgcv,
   gam,
+  nb,
   s
 )
 importFrom(rasterVis,levelplot)

@@ -18,41 +18,27 @@ mm <- function(object, ...){
 ##'     éponyme. Rappel: un modélè est dit marginal quand sa variance
 ##'     est considérée uniquement comme un facteur de nuisance.
 ##' @param object de classe `expected`.
-##' @param model une chaîne de caractères (et non pas une CHIENNE de
-##' caractère): `rw1` ou `rw2`: voir les détails.
-#000@param ... arguments supplémentaires passés aux fonctions en aval.
+##' @param kn nombre de noeuds pour la fonction de lissage
+##' @param ... arguments supplémentaires passés aux fonctions en aval.
 ##' @return Une liste de classe `mm`, avec deux composantes:
 ##' * `$fitted.values`: le jeu de données ajusté par le modèle
 ##'     marginal, augmenté de la moyenne prédite et des bornes
 ##'     inférieure et supérieure de l'intervalle de crédibilité à
 ##'     95%.
 ##' * `$model` le modèle binomial négatif ajusté par la
-##'     fonction `INLA::inla` a été choisi pour estimer la tendance
-##'     et son intervalle de
-##'     crédibilité, tout en étant peu sensible aux variations à
-##'     court terme de la densité relative liées au décalage des
-##'     0dynamiques des populations de moustiques des sites traité
-##'     et témoins: (i) moyenne et variance générales modélisées
-##'     par une distribution binomiale négative; (ii) tendance temporelle
-##'     lissée par un modèle de marche aléatoire d'ordre 1 (`rw1`) ou 2 (`rw2`),
-##'     équivalent à une fonction B-spline du temps écoulé depuis le
-##'     début du suivi.
-##' @references
-##' GÓMEZ-RUBIO, Virgilio. Chapter 9 Smoothing. Chapman &Hall/CRC Press. 2020 pp. 330.
-##' @importFrom dplyr filter
-##' @importFrom dplyr select
-##' @importFrom dplyr mutate
-##' @importFrom mgcv gam s
-##' @importFrom stats aggregate
-##' @importFrom stats quantile
-##' @keywords negative binomial random walk
+##'     fonction `mgcv::gam` a été choisi pour estimer la tendance
+##'     et son intervalle de crédibilité.
+##' @importFrom dplyr filter select mutate
+##' @importFrom mgcv gam s nb
+##' @importFrom stats aggregate quantile
+##' @keywords GAM
 ##' @export
-mm.expected <- function(object, startr, ...){
+mm.expected <- function(object, startr, kn = 6, ...){
     library(mgcv)
     lev <- levels(object$period)
     myd <- object %>%
         base::subset(!is.na(E) &
-                     as.Date(period) > as.Date(startr) &
+                     ## as.Date(period) > as.Date(startr) &
                      as.Date(period) < as.Date(rev(lev)[1])) %>%
         mutate(
             period = factor(as.character(period)),
@@ -60,32 +46,29 @@ mm.expected <- function(object, startr, ...){
             itime = itime - min(itime)
         ) %>%
         stats::aggregate(
-                   cbind(m, Nobs = 1) ~ E + period + itime,
+                   cbind(m, E) ~ period + itime,
                    FUN = sum)
 
 
     mrg <- gam(
-        m ~ 1 + s(itime) + offset(log(Nobs * E)),
+        m ~ 1 + s(itime, fx = T, bs = "cr", k = kn) + offset(log(E)),
         family = nb(),
         data = myd
     )
-
-    myd$y <- NA
-    myd$Nobs <- 1
 
     p <- predict(mrg, newdata = myd, type = "link", se.fit = TRUE)
 
     myd <- myd |>
         dplyr::mutate(
-                   mu = exp(p$fit) / myd$E,
-                   lo = exp(p$fit - 1.96 * p$se.fit) / myd$E,
-                   hi = exp(p$fit + 1.96 * p$se.fit) / myd$E
-               )
+                   mu = exp(p$fit),
+                   lo = exp(p$fit - 1.96 * p$se.fit),
+                   hi = exp(p$fit + 1.96 * p$se.fit))
 
     L <- list(
         fitted.values = myd,
         model = mrg
     )
+    attr(L, which = "startr") <- startr
     class(L) <- c("fitted_mm", class(L))
     return(L)
 }
@@ -115,8 +98,6 @@ summary.fitted_mm <- function(object, ...){
 ##'     qui permet de tirer des conclusions sans faire de test.
 ##' @param object de classe `mm`, output de la fonction éponyme.
 ##' @param ... arguments supplémentaires passés aux fonctions en aval.
-##' @param startr date de début des lâchers de mâles stériles, sous la
-##'     forme d'une chaîne de caractères au format "yyyy-mm-dd".
 ##' @param pch type de point pour les valeurs observées. Voir `?points`.
 ##' @param col couleur des points pour les valeurs observées.
 ##' @return Un objet graphique (grOb)
@@ -129,13 +110,15 @@ summary.fitted_mm <- function(object, ...){
 ##' @importFrom dplyr mutate
 ##' @keywords lattice plot
 ##' @export
-plot.fitted_mm <- function(x, y = NULL, pch = 19, col = "darkblue", ..., startr){
+plot.fitted_mm <- function(x, y = NULL, log = FALSE, pch = 19, col = "darkblue", ...){
     myd <- x$fitted.values
+    xstartr <- attr(x, "startr")
+    lev <- levels(x$fitted.values$period)
     myk <- list(
         space = "top",
         background = grey(.95),
         divide = 1,
-        title = "Densités relatives",
+        title = "Densité relative",
         cex.title = .8,
         text = list(
             c(
@@ -148,35 +131,64 @@ plot.fitted_mm <- function(x, y = NULL, pch = 19, col = "darkblue", ..., startr)
             lwd = c(1, 2, 15),
             lty = c(0, 1, 1),
             col = c(4, 3, 3),
-            pch = c(pch, NA, NA)))
+            pch = c(pch, NA, NA),
+            alpha = c(1, 1, .25))
+        )
+
+    formu <- if(log) log1p(m/E) ~ as.Date(period) else m/E ~ as.Date(period)
+
+    Ylim <- if(log)
+                log1p(
+                    c(min(myd$lo / myd$E),
+                      1.05 * max(myd$hi / myd$E),
+                      min(myd$m / myd$E),
+                      1.05 * max(myd$m  / myd$E))
+                    )
+            else
+                    c(min(myd$lo / myd$E),
+                      1.05 * max(myd$hi / myd$E),
+                      min(myd$m / myd$E),
+                      1.05 * max(myd$m  / myd$E))
 
     lattice::xyplot(
-                 m / (E * Nobs) ~ as.Date(period),
+                 formu,
                  data = myd,
-                 ylim = extendrange(
-                    c(min(myd$lo),
-                      max(myd$hi),
-                      min(myd$m / (myd$E * myd$Nobs)),
-                      max(myd$m / (myd$E * myd$Nobs)))
-                 ),
-           xlab = "Temps depuis le début des lâchers",
-           ylab = "Densité relative",
-           key = myk,
-           panel = function(x, y, ...){
-               lattice::panel.grid()
-               lattice::panel.abline(h = 1, lty = 4)
-               ## lattice::panel.abline(v = as.Date(startr),
-               ##                       col = 2, lty = 4)
-               ## grid::grid.text(x = grid::unit(as.Date(startr), "native"),
-               ##                y = grid::unit(1, "npc") - grid::unit(1, "line"),
-               ##                label = "Début des lâchers de mâles stérilrd",
-               ##                gp = grid::gpar(cex = .8), hjust = -.05)
-               lattice::lpoints(x, y, ...)
-               lattice::llines(x, myd$mu, col = 3, lwd = 2)
-               lattice::lpolygon(
-                            cbind(c(x, rev(x)),
-                                  c(myd$lo, rev(myd$hi))),
-                            col = 3, alpha = .25, border = NA)
+                 ylim = extendrange(Ylim),
+                 xlab = "",
+                 ylab = if(log)
+                            "Densité relative"
+                        else
+                            "Densité relative (échelle log)",
+                 scales = list(
+                     x = list(
+                         at = seq(
+                             as.Date(lev[1]),
+                             as.Date(rev(lev)[1]),
+                             by = "8 weeks"),
+                         rot = 30)),
+                 key = myk,
+                 panel = function(x, y, ...){
+                     lattice::panel.grid()
+                     lattice::panel.abline(h = if(log) log1p(1) else 1, lty = 4)
+                     lattice::panel.abline(v = as.Date(xstartr),
+                                           col = 2, lty = 4)
+                     grid::grid.text(x = grid::unit(as.Date(xstartr), "native"),
+                                     y = grid::unit(1, "npc") - grid::unit(1, "line"),
+                                     label = "Début des lâchers de mâles stériles",
+                                     gp = grid::gpar(cex = .8), hjust = -.05)
+                     lattice::lpoints(x, y, ...)
+                     lattice::llines(x, if(log)
+                                            log1p(myd$mu/myd$E)
+                                        else
+                                            myd$mu/myd$E,
+                                     col = 3, lwd = 2)
+                     lattice::lpolygon(
+                                  cbind(c(x, rev(x)),
+                                        if(log)
+                                            log1p(c(myd$lo/myd$E, rev(myd$hi/myd$E)))
+                                        else
+                                            c(myd$lo/myd$E, rev(myd$hi/myd$E))),
+                                  col = 3, alpha = .25, border = NA)
            })
 }
 

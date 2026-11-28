@@ -268,18 +268,18 @@ plot(af1, startr = "2025-08-26")
 * Témoin synthétique
 
 
-```{r}
+```{r} 
 
-sf1 <- expected(tf1, startr = "2025-08-26", fam = "poisson")
-summary(sf1)
-
+      sf1 <- expected(tf1, startr = "2025-08-26", fam = "poisson")
 plot(sf1, startr = "2025-08-26")
 
 ```
 
-Il est très délicat de prédire la densité attendue à partir de 4
-points. Pour les femelles adultes nous nous limitons à la mise en
-évidence des hotspots de densité relative.
+Il est très délicat de prédire la densité attendue à partir de 3
+points. Pour les femelles adultes nous nous limitons dans le texte
+principal de ce document, à la mise en évidence des hotspots de
+densité relative.L'estimation du taux de suppression pour la zone
+traitée 'bsit2' est présentée en annexe.
 
 ### oeufs
 
@@ -297,9 +297,12 @@ plot(ao1, startr = "2025-08-26")
 
 ```{r 'so1', fig.width = 12, fig.height = 6, fig.cap = cap}
 ## Prédicteur retardé
-so1 <- expected(to1, startr = "2025-08-25", lagged = TRUE)
+so1 <- expected(to1, startr = "2025-08-25", fam = 'nb')
+
 summary(so1)
+
 plot(so1, startr = "2025-08-26")
+
 cap <- paste0(
     "Densités apparentes et attendue des oeufs avant le début ",
     "des lâchers de mâles stériles: témoin synthétique ",
@@ -307,23 +310,10 @@ cap <- paste0(
     )
 ```                                   
 
-```{r "so11", fig.width = 12, fig.height = 6, fig.cap = cap}
-## Prédicteurs non retardés
-so11 <- expected(to1, startr = "2025-08-25", lagged = FALSE)
-summary(so11)
-plot(so11, startr = "2025-08-26")
-cap <- paste0(
-    "Densités apparentes et attendue des oeufs avant le début ",
-    "des lâchers de mâles stériles: témoin synthétique ",
-    "avec prédicteurs non retardés."
-    )
-
-```
-
-# Variations temporelles et spatiales
+# Variations emporelles et spatiales
 
 
-```{r "hotspots"}
+```{r "hotspots", include = F}
 traps1 <- traps %>%
     base::subset(treatment == "bsit1") %>%
     sf::st_transform(crs = "epsg:2975")
@@ -356,7 +346,7 @@ plot_mesh_custom(L1$smesh,
   
 * La région située entre le périmètre bleu et le périmètre noire a été
   ajoutée pour capture l'effet de bordure de manière à s'assurer de
-  interopérabilité des variations de densité relative mises en
+  interoprétabilité des variations de densité relative mises en
   évidence à l'intérieur du périmètre rouge.
 
 
@@ -384,34 +374,21 @@ rdmap(L1, scalem = 1000)
 
 On utilise le témoin synthétique:
 
-* version retardée:
-
 
 ```{r}
 
-mm1 <- mm(so1, model = "rw1") 
+mm1 <- mm(so1, startr = "2025-08-26") 
+
 plot(mm1, startr = "2025-08-26")
 
 ```
 
-* version non retardée
-
-```{r}
-mm11 <- mm(so11, model = "rw1")
-plot(mm11, startr = "2025-08-26")
-
-```
-
-* Aucun des deux modèles marginaux ne met en évidence une réduction
-  significative de la densité relative des oeufs.
-
-* Nous conservons la version non retardée pour la suite de l'analyse car
-  elle ne fait pas apparaître de pic de densité apparente en fin de suivi.
-
+* Le modèl marginal ne met pas en évidence de réduction significative
+  de la densité relative des oeufs.
 
 ### Chronique des cartes de hotspots (auto-témoin)
 
-```{r "L2"}
+```{r "L2", include = F}
 
 L2 <- stm(ao1, traps = traps1)
 
@@ -430,7 +407,7 @@ rdmap(L2,
 ### Chronique des cartes de densité relative 
 
 
-```{r "L3"}
+```{r "L3", include = F}
 
 L3 <- stm(so11, traps = traps1)
 
@@ -450,18 +427,64 @@ rdmap(L3,
 
 <div id="refs"></div>
 
+# Appendice
+
+## Taux de suppresion chez les _Aedes albopictus_ femelles adulten site 'bsit2'
+
+### Densité aparente
+
+```{r}
+
+tf2 <- cleansd(bgs, treated = 'bsit2')
+summary(tf2)
+
+```
+
+### Densité attendue
+
+```{r, fig.width = 12, fig.height = 6}
+
+sf2 <- expected(tf2, startr = "2026-03-05", fam = "poisson")
+
+summary(sf2)
+
+plot(sf2, startr = "2026-03-05")
+
+```
 
 
+### Modèle marginal
+
+```{r}
+
+mm2 <- mm(sf2, startr = "2026-03-05", model = "rw1")
+
+plot(mm2, startr = "2026-03-05")
+
+```
+
+### Taux de suppression
+
+```{r}
+
+tabul(mm2, startr = "2025-08-26")
+
+```
+
+```{r}
+
+
+```
 
 
 # Contributeurs{-}
 
-Equipe du projet OpTIS, volet entomologie
+$Equipe du projet OpTIS, volet entomologie
 
 * Coordinateur du projet OpTIS : Jérémy Bouyer^1^ 
 
 * Responsable Production d'_Aedes albopictus_ mâles stériles: Cécile
-0  Brengues^2^
+  Brengues^2^
 
 * Insectarium IRD de Sainte-Clotilde: Waka Mamaï, Anthony Herbin^2^,
   Lise Monti^2^, Mathieu Whiteside^2^, Agnès Violet^1^
@@ -495,7 +518,7 @@ Equipe du projet OpTIS, volet entomologie
 
 
 
-inancement
+Financement
 
 Ce travail a bénéficié du soutien des projets OpTIS et InterRiskOI,
 cofinancé par le FEDER via l'Union européenne et la Région

@@ -4,7 +4,7 @@
 \alias{plot.fitted_mm}
 \title{Graphe des valeurs observées et prédites}
 \usage{
-\method{plot}{fitted_mm}(x, y = NULL, pch = 19, col = "darkblue", ..., startr)
+\method{plot}{fitted_mm}(x, y = NULL, log = FALSE, pch = 19, col = "darkblue", ...)
 }
 \arguments{
 \item{pch}{type de point pour les valeurs observées. Voir \code{?points}.}
@@ -12,9 +12,6 @@
 \item{col}{couleur des points pour les valeurs observées.}
 
 \item{...}{arguments supplémentaires passés aux fonctions en aval.}
-
-\item{startr}{date de début des lâchers de mâles stériles, sous la
-forme d'une chaîne de caractères au format "yyyy-mm-dd".}
 
 \item{object}{de classe \code{mm}, output de la fonction éponyme.}
 }

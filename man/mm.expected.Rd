@@ -4,13 +4,14 @@
 \alias{mm.expected}
 \title{Modèle marginal de densité relative}
 \usage{
-\method{mm}{expected}(object, startr, ...)
+\method{mm}{expected}(object, startr, kn = 6, ...)
 }
 \arguments{
 \item{object}{de classe \code{expected}.}
 
-\item{model}{une chaîne de caractères (et non pas une CHIENNE de
-caractère): \code{rw1} ou \code{rw2}: voir les détails.}
+\item{kn}{nombre de noeuds pour la fonction de lissage}
+
+\item{...}{arguments supplémentaires passés aux fonctions en aval.}
 }
 \value{
 Une liste de classe \code{mm}, avec deux composantes:
@@ -20,16 +21,8 @@ marginal, augmenté de la moyenne prédite et des bornes
 inférieure et supérieure de l'intervalle de crédibilité à
 95\%.
 \item \verb{$model} le modèle binomial négatif ajusté par la
-fonction \code{INLA::inla} a été choisi pour estimer la tendance
-et son intervalle de
-crédibilité, tout en étant peu sensible aux variations à
-court terme de la densité relative liées au décalage des
-0dynamiques des populations de moustiques des sites traité
-et témoins: (i) moyenne et variance générales modélisées
-par une distribution binomiale négative; (ii) tendance temporelle
-lissée par un modèle de marche aléatoire d'ordre 1 (\code{rw1}) ou 2 (\code{rw2}),
-équivalent à une fonction B-spline du temps écoulé depuis le
-début du suivi.
+fonction \code{mgcv::gam} a été choisi pour estimer la tendance
+et son intervalle de crédibilité.
 }
 }
 \description{
@@ -38,10 +31,4 @@ relative de classe \code{expected}, ouptut de la fonction
 éponyme. Rappel: un modélè est dit marginal quand sa variance
 est considérée uniquement comme un facteur de nuisance.
 }
-\references{
-GÓMEZ-RUBIO, Virgilio. Chapter 9 Smoothing. Chapman &Hall/CRC Press. 2020 pp. 330.
-}
-\keyword{binomial}
-\keyword{negative}
-\keyword{random}
-\keyword{walk}
+\keyword{GAM}

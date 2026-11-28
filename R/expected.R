@@ -26,7 +26,7 @@ c
 ##' @importFrom stats aggregate predict fitted
 ##' @importFrom tscount tsglm
 ##' @export
-expected <- function(clean, startr, fam = "nb", max_var = 5, ...) {
+expected <- function(clean, startr, fam = "nb", ...) {
     library(MuMIn)
     library(dplyr)
     library(mgcv) # Ajout pour les B-splines cycliques
@@ -37,12 +37,12 @@ expected <- function(clean, startr, fam = "nb", max_var = 5, ...) {
     lev <- levels(factor(clean$period))
     stepd <- as.numeric(as.Date(lev[2]) - as.Date(lev[1]))
 
-    ## Sécurisation de l'index pré-traitement
-    pre_periods <- lev[as.Date(lev) <= as.Date(startr)]
-    n_pre <- length(pre_periods)
-    if (n_pre < 3) stop("Pas assez de périodes pré-traitement pour modéliser.")
+    w <- min(which(as.Date(lev) > as.Date(startr))) - 1
 
-    k <- min(max_var, max(1, n_pre - 2))
+    ## Sécurisation de l'index pré-traitement
+    if(w < 3)
+        stop(paste0("Pas assez de périodes pré-traitement pour modéliser.",
+                    " (", w, ")"))
 
     ## 2. Agrégation de la zone traitée
     clean_treated <- subset(clean, treatment == treated)
@@ -54,6 +54,15 @@ expected <- function(clean, startr, fam = "nb", max_var = 5, ...) {
         factor(clean_treated$period, levels = lev),
         function(x) length(unique(x[!is.na(x)]))
     )
+
+    Ntraps = max(Ntraps_period)
+
+    deplaces <- dplyr::filter(
+                           traps,
+                           debut > as.Date(lev)[1] |
+                           fin < as.Date(rev(lev))[1]
+                       ) %>%
+        select(piege_id)
 
     ## 3. Préparation des prédicteurs avec remplacement par B-spline cyclique
     mypreds <- function(ctrl) {
@@ -74,8 +83,7 @@ expected <- function(clean, startr, fam = "nb", max_var = 5, ...) {
                     ## non-NA pour ajuster la spline
                     valid <- !is.na(m)
                     if (sum(valid) >= 6 && length(unique(m_annee[valid])) >= 6) {
-                        ## Ajustement GAM cyclique (family = nb() gère
-                        ## les comptages et garantit m_smooth > 0)
+                        ## Ajustement GAM cyclique
                         mod <- tryCatch(
                             gam(m ~ s(m_annee,
                                       bs = "cc",
@@ -113,7 +121,7 @@ expected <- function(clean, startr, fam = "nb", max_var = 5, ...) {
             slice(-1)
 
         ## Filtrage basé uniquement sur les périodes strictement pré-traitement
-        sub_X <- myX_full[rownames(myX_full) %in% pre_periods[-1], , drop = FALSE]
+        sub_X <- myX_full[1:(w-1), , drop = FALSE]
 
         variances <- apply(sub_X, 2, sd, na.rm = TRUE)
         no_na_full <- apply(myX_full, 2, function(x) !any(is.na(x)))
@@ -147,9 +155,12 @@ expected <- function(clean, startr, fam = "nb", max_var = 5, ...) {
     myX <- left_join(MyPreds[[1]], MyPreds[[2]], by = "period") %>%
         left_join(y_df, by = "period")
 
+
     myX1 <- subset(myX, as.Date(period) <= as.Date(startr))
 
     pred_cols <- setdiff(colnames(myX1), c("period", "y", "Ntraps"))
+    k <- min(floor(w/2) - 1, max(1, length(pred_cols) - 2), Ntraps)
+
     y_transformed <- log(myX1$y / myX1$Ntraps)
 
     cors <- sapply(myX1[, pred_cols, drop = FALSE], function(x) {
@@ -171,9 +182,12 @@ expected <- function(clean, startr, fam = "nb", max_var = 5, ...) {
         "poisson" = glm(form, family = poisson, na.action = na.fail, data = myX1)
     )
 
-    mydredge <- MuMIn::dredge(fm,
-                              fixed = "offset(log(Ntraps))",
-                              rank = "AICc", evaluate = FALSE)
+    mydredge <- MuMIn::dredge(
+                           fm,
+                           fixed = "offset(log(Ntraps))",
+                           m.lim = c(k-2, k),
+                           rank = "AICc",
+                           evaluate = FALSE)
 
     mydredge.OK <- lapply(mydredge, function(x) {
         avertissements <- NULL
