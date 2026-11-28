@@ -1,8 +1,9 @@
 *.html
 *.R
-./cache
+/cache
+cache/
 /rapport_ovi_bsit2_cache
-rapport_ovi_bsit2_cache
+rapport_ovi_bsit2_cache/
 #rapport_ovi_bsit2.Rmd#
 .#rapport_ovi_bsit2.Rmd
 Expected.Rmd~
