@@ -115,7 +115,7 @@ plot.fitted_mm <- function(x, y = NULL, log = FALSE, pch = 19, col = "darkblue",
     xstartr <- attr(x, "startr")
     lev <- levels(x$fitted.values$period)
     myk <- list(
-        space = "top",
+        corner = c(0, 1), x = .001, y = .999,
         background = grey(.95),
         divide = 1,
         title = "Densité relative",
@@ -124,15 +124,15 @@ plot.fitted_mm <- function(x, y = NULL, log = FALSE, pch = 19, col = "darkblue",
             c(
                 "observée",
                 "prédite",
-                'bande de crédibilité à 95%'
-            )),
+                'bande de confiance à 95%'
+            ), cex = .8),
         lines = list(
             type = "b",
-            lwd = c(1, 2, 15),
+            lwd = c(0, 2, 12),
             lty = c(0, 1, 1),
-            col = c(4, 3, 3),
+            col = "darkblue",
             pch = c(pch, NA, NA),
-            alpha = c(1, 1, .25))
+            alpha = c(1, 1, .2))
         )
 
     formu <- if(log) log1p(m/E) ~ as.Date(period) else m/E ~ as.Date(period)
@@ -158,7 +158,7 @@ plot.fitted_mm <- function(x, y = NULL, log = FALSE, pch = 19, col = "darkblue",
                  ylab = if(log)
                             "Densité relative"
                         else
-                            "Densité relative (échelle log)",
+                            "Densité relative (échelle log(x+1))",
                  scales = list(
                      x = list(
                          at = seq(
@@ -176,19 +176,19 @@ plot.fitted_mm <- function(x, y = NULL, log = FALSE, pch = 19, col = "darkblue",
                                      y = grid::unit(1, "npc") - grid::unit(1, "line"),
                                      label = "Début des lâchers de mâles stériles",
                                      gp = grid::gpar(cex = .8), hjust = -.05)
-                     lattice::lpoints(x, y, ...)
+                     lattice::lpoints(x, y, pch = pch, col = col,...)
                      lattice::llines(x, if(log)
                                             log1p(myd$mu/myd$E)
                                         else
                                             myd$mu/myd$E,
-                                     col = 3, lwd = 2)
+                                     col = col, lwd = 2)
                      lattice::lpolygon(
                                   cbind(c(x, rev(x)),
                                         if(log)
                                             log1p(c(myd$lo/myd$E, rev(myd$hi/myd$E)))
                                         else
                                             c(myd$lo/myd$E, rev(myd$hi/myd$E))),
-                                  col = 3, alpha = .25, border = NA)
+                                  col = col, alpha = .2, border = NA)
            })
 }
 

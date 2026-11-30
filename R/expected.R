@@ -159,7 +159,7 @@ expected <- function(clean, startr, fam = "nb", ...) {
     myX1 <- subset(myX, as.Date(period) <= as.Date(startr))
 
     pred_cols <- setdiff(colnames(myX1), c("period", "y", "Ntraps"))
-    k <- min(floor(w/2) - 1, max(1, length(pred_cols) - 2), Ntraps)
+    k <- min(floor(w/2) - 1, max(1, floor(length(pred_cols)/2)), Ntraps)
 
     y_transformed <- log(myX1$y / myX1$Ntraps)
 
@@ -185,7 +185,7 @@ expected <- function(clean, startr, fam = "nb", ...) {
     mydredge <- MuMIn::dredge(
                            fm,
                            fixed = "offset(log(Ntraps))",
-                           m.lim = c(k-2, k),
+                           m.lim = c(2, k),
                            rank = "AICc",
                            evaluate = FALSE)
 
@@ -212,10 +212,10 @@ expected <- function(clean, startr, fam = "nb", ...) {
 
     ## 7. Sélection, averaging sécurisé et prédiction
     selection <- MuMIn::model.sel(mydredge.OK)
-    top_models <- subset(selection, delta < 7)
+    top_models <- subset(selection, delta < 5)
 
     if (nrow(top_models) > 1) {
-        best_mod <- MuMIn::model.avg(selection, subset = delta < 7)
+        best_mod <- MuMIn::model.avg(selection, subset = delta < 5)
         print(MuMIn::sw(best_mod))
     } else {
         best_mod <- MuMIn::get.models(selection, 1)[[1]]
