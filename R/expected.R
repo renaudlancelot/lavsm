@@ -1,10 +1,11 @@
-c
+
 ##' @title {Densité attendue}
 ##' @description Estime la densité attendue et son intervalle de
 ##'     confiance à l'aide d'un modèle auto-régressif à retards
 ##'     échelonnés.
 ##' @param clean de classe `cleaned` héritant de la classe
 ##'     `data.frame`, output de la fonction `lavsd::cleansd`-
+##' @param mytraps tableau des pieges, exporté du package `lavsd`.
 ##' @param startr date de début des lâchers de mâles stériles, sous la
 ##'     forme d'une chaîne de caractères au format "yyyy-mm-dd".
 ##' @param ... Arguments supplémentaires passés aux fonctions en aval.
@@ -24,12 +25,16 @@ c
 ##' @keywords exposition
 ##' @importFrom dplyr filter select mutate left_join join_by
 ##' @importFrom stats aggregate predict fitted
-##' @importFrom tscount tsglm
+##' @importFrom MuMIn dredge
 ##' @export
-expected <- function(clean, startr, fam = "nb", ...) {
+expected <- function(clean, mytraps = traps, startr, fam = "nb", ...) {
     library(MuMIn)
     library(dplyr)
     library(mgcv) # Ajout pour les B-splines cycliques
+    clean <- clean |>
+        dplyr::mutate(
+                   trap = piege_id,
+                   piege_id = NULL)
 
     ## 1. Gestion des niveaux et des dates
     ttt <- levels(factor(as.character(clean$treatment)))
@@ -50,72 +55,30 @@ expected <- function(clean, startr, fam = "nb", ...) {
                   factor(clean_treated$period, levels = lev),
                   sum, na.rm = TRUE)
     Ntraps_period <- tapply(
-        clean_treated$piege_id,
+        clean_treated$trap,
         factor(clean_treated$period, levels = lev),
         function(x) length(unique(x[!is.na(x)]))
     )
 
     Ntraps = max(Ntraps_period)
 
-    deplaces <- dplyr::filter(
-                           traps,
-                           debut > as.Date(lev)[1] |
-                           fin < as.Date(rev(lev))[1]
-                       ) %>%
-        select(piege_id)
+    deplaces <- base::subset(
+                          sf::st_drop_geometry(mytraps),
+                          subset = debut > as.Date(lev)[1],
+                          select = 'piege_id') %>%
+        as.vector()
+    if(stepd != 7)
+        deplaces <- character(0)
 
-    ## 3. Préparation des prédicteurs avec remplacement par B-spline cyclique
     mypreds <- function(ctrl) {
-        sub_clean <- subset(clean,
-                            grepl(ctrl, treatment) & !(piege_id %in% deplaces)) %>%
-            mutate(
-                trap = as.character(piege_id),
-                period_f = factor(period, levels = lev),
-                ## Position dans l'année (1 à 366) pour la cyclicité hebdomadaire
-                m_annee = as.numeric(format(as.Date(period), "%j")) / 30.44
-            )
+        sub_clean <- base::subset(
+                               clean,
+                               grepl(ctrl, treatment) & !(trap %in% deplaces))
 
-        ## Remplacement de 'm' par sa prédiction B-spline cyclique pour chaque piège
-        ## sub_clean <- sub_clean %>%
-        ##     group_by(trap) ## %>%
-            ## mutate(
-            ##     m_smooth = {
-            ##         ## Sécurité : on vérifie qu'il y a assez de points
-            ##         ## non-NA pour ajuster la spline
-            ##         valid <- !is.na(m)
-            ##         if (sum(valid) >= 6 && length(unique(m_annee[valid])) >= 6) {
-            ##             ## Ajustement GAM cyclique
-            ##             mod <- tryCatch(
-            ##                 gam(m ~ s(m_annee,
-            ##                           bs = "cc",
-            ##                           k = min(10, length(unique(m_annee[valid])) - 1)),
-            ##                     data = pick(everything()),
-            ##                     family = poisson,
-            ##                     knots = list(m_annee = c(0, 12))),
-            ##                 error = function(e) NULL
-            ##             )
-            ##             if (!is.null(mod)) {
-            ##                 preds <- as.numeric(
-            ##                     predict(mod, newdata = pick(everything()), type = "response")
-            ##                 )
-            ##                 ## Plancher au minimum observé non-nul du piège si besoin
-            ##                 min_obs <- min(m[m > 0], na.rm = TRUE)
-            ##                 if (is.finite(min_obs)) pmax(preds, min_obs) else preds
-            ##             } else {
-            ##                 m # Fallback sur les données brutes si la convergence échoue
-            ##             }
-            ##         } else {
-            ##             m
-            ##         }
-            ##     }
-            ## ) %>%
-            ## ungroup()
-
-        ## Calcul de la matrice sur m_smooth au lieu de m
         myX_full <- tapply(
             sub_clean$m,
-            list(sub_clean$period_f, sub_clean$trap),
-            function(x) log(mean(x, na.rm = TRUE))
+            list(sub_clean$period, sub_clean$trap),
+            function(x) log1p(mean(x, na.rm = TRUE))
         ) %>%
             as.data.frame() %>%
             mutate(across(everything(), lag, .names = "{.col}_L1")) %>%
@@ -160,7 +123,10 @@ expected <- function(clean, startr, fam = "nb", ...) {
     myX1 <- subset(myX, as.Date(period) <= as.Date(startr))
 
     pred_cols <- setdiff(colnames(myX1), c("period", "y", "Ntraps"))
-    k <- min(floor(w/2) - 1, max(1, floor(length(pred_cols)/2)), Ntraps)
+    k <- if(stepd == 7)
+             min(floor(w/2), max(1, floor(length(pred_cols)/2)), Ntraps)
+         else
+           min(floor(w/2), max(1, length(pred_cols)), Ntraps)
 
     y_transformed <- log(myX1$y / myX1$Ntraps)
 
@@ -170,15 +136,23 @@ expected <- function(clean, startr, fam = "nb", ...) {
     cors <- sort(abs(cors[!is.na(cors)]), decreasing = TRUE)
     top_preds <- names(cors)[seq_len(min(k, length(cors)))]
 
-    if (length(top_preds[-1]) == 0)
+
+    if (stepd == 7 & length(top_preds[-1]) == 0)
         stop("Aucun prédicteur valide trouvé.")
 
-    form <- as.formula(paste("y ~",
-                             paste(top_preds[-1], collapse = " + "), "+ offset(log(Ntraps))"))
+    if (stepd != 7 & length(top_preds) == 0)
+        stop("Aucun prédicteur valide trouvé.")
+
+    form <- if(stepd == 7)
+                as.formula(paste("y ~",
+                                 paste(top_preds[-1], collapse = " + "), "+ offset(log(Ntraps))"))
+            else
+                as.formula(paste("y ~",
+                                 paste(top_preds, collapse = " + "), "+ offset(log(Ntraps))"))
 
     ## 6. Modélisation et dredge
     fm <- switch(
-        fam,
+         fam,
         "nb" = MASS::glm.nb(form, na.action = na.fail, data = myX1),
         "poisson" = glm(form, family = poisson, na.action = na.fail, data = myX1)
     )
@@ -186,7 +160,7 @@ expected <- function(clean, startr, fam = "nb", ...) {
     mydredge <- MuMIn::dredge(
                            fm,
                            fixed = "offset(log(Ntraps))",
-                           m.lim = c(2, k),
+                           m.lim = c(NA, k),
                            rank = "AICc",
                            evaluate = FALSE)
 
@@ -194,8 +168,8 @@ expected <- function(clean, startr, fam = "nb", ...) {
         avertissements <- NULL
         mod <- withCallingHandlers(
             tryCatch(eval(x), error = function(e) NULL),
-            warning = function(w) {
-                avertissements <<- c(avertissements, conditionMessage(w))
+            warning = function(u) {
+                avertissements <<- c(avertissements, conditionMessage(u))
                 invokeRestart("muffleWarning")
             }
         )

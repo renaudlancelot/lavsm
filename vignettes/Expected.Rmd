@@ -93,8 +93,8 @@ knitr::opts_chunk$set(include = T,
                                       family = "serif"),
                       out.width = "100%")
  
+library(lavsd)
 library(lavsm)
-
 ```
 
 # Importation et nettoyage des données
@@ -103,27 +103,17 @@ library(lavsm)
 
 ```{r}
 ## pièges
-data("traps",
-     package = "lavsd",
-     envir = environment()
-     )
-
-data("bgs",
-     package = "lavsd",
-     envir = environment()
-     )
+traps <- lavsd::traps
+bgs <- lavsd::bgs
 
 ## `bsit1`
-tf1 <- lavsd::cleansd(bgs, treated = 'bsit1')
+tf1 <- cleansd(bgs, treated = 'bsit1')
 summary(tf1)
 
 ## `bsit2`
-tf2 <- lavsd::cleansd(bgs, treated = 'bsit2')
+tf2 <- cleansd(bgs, treated = 'bsit2')
 summary(tf2)
 
-tf12 <- rbind(tf1,
-              base::subset(tf2,
-                           treatment == "bsit2"))
 ```
 
 
@@ -131,13 +121,8 @@ tf12 <- rbind(tf1,
 
 ```{r}
 
-data("ovi",
-     package = "lavsd",
-     envir = environment()
-     )
-## `bsit1`
-to1 <- lavsd::cleansd(ovi, treated = 'bsit1')            
-
+ovi <- lavsd::ovi
+to1 <- cleansd(ovi, treated = 'bsit1')            
 summary(to1)
 
 
@@ -145,10 +130,6 @@ summary(to1)
 to2 <- lavsd::cleansd(ovi, treated = 'bsit2')
 summary(to2)
 
-
-to12 <- rbind(to1,
-              base::subset(to2,
-                           treatment == "bsit2"))
 ```
 
 
@@ -177,19 +158,16 @@ cat(readLines(outfile, encoding = "UTF-8"), sep = "\n")
 
 ```{r, fig.width = 12, fig.height  = 6, dpi = 600}
 
-egg1 <- expected(to1, startr = "2025-08-26") 
-egg2 <- expected(to2, startr = "2026-03-05") 
+egg1 <- expected(to1, startr = "2025-08-26", fam = "nb") 
+egg2 <- expected(to2, startr = "2026-03-05". fam = "nb") 
 
 ```
                                                                                         
 ```{r, fig.width = 12, fig.height = 6, dpi = 600}
 
 
-falb1 <- expected(tf1, startr = "2025-08-26")
-falb2 <- expected(tf2, startr = "2026-03-05")
-
-```
-
+## f0alb1 <- expected(tf1, startr = "2025-08-26")
+falb2 <- expected(tf2, startr = "2026-03-05", fam = "poisson")
 
 ## Oeufs d'_Aedes_
 
@@ -216,14 +194,14 @@ plot(egg2, startr = "2026-03-05")
 ## Femelles adultes _Aedes albopictus_
 
 
-```{r 'fig3', fig.width=12, fig.height=7, dpi = 600, fig.cap = cap}
+<!-- ```{r 'fig3', fig.width=12, fig.height=7, dpi = 600, fig.cap = cap} -->
 
-cap <- "Comparaison des densités apparente et attendue des femelles adultes (_Aedes albopictus_ avant le début des lâchers de mâles stériles pour le site traité `bsit1`"
+<!-- cap <- "Comparaison des densités apparente et attendue des femelles adultes (_Aedes albopictus_ avant le début des lâchers de mâles stériles pour le site traité `bsit1`" -->
 
-plot(falb1, startr = "2025-08-26")
+<!-- plot(falb1, startr = "2025-08-26") -->
 
 
-```
+<!-- ``` -->
 
 
 ```{r 'fig4', fig.width=12, fig.height=7, dpi = 600, fig.cap = cap}

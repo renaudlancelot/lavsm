@@ -4,11 +4,13 @@
 \alias{expected}
 \title{{Densité attendue}}
 \usage{
-expected(clean, startr, fam = "nb", ...)
+expected(clean, mytraps = traps, startr, fam = "nb", ...)
 }
 \arguments{
 \item{clean}{de classe \code{cleaned} héritant de la classe
 \code{data.frame}, output de la fonction \code{lavsd::cleansd}-}
+
+\item{mytraps}{tableau des pieges, exporté du package \code{lavsd}.}
 
 \item{startr}{date de début des lâchers de mâles stériles, sous la
 forme d'une chaîne de caractères au format "yyyy-mm-dd".}

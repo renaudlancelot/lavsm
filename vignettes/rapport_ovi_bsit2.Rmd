@@ -208,7 +208,7 @@ nombre de prédicteurs (plèges) à la plus petite des trois valeurs:
 chacun de ces nombres étant de plus divisé par deux, et en prenant
 l'entier immédiatement inférieur au résultat.
 
-```{r 'so2'}
+```{r 'so2_E'}
 
 so2 <- to2 |>
     expected(startr = "2026-03-05", fam = 'nb')

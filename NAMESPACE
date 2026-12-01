@@ -16,6 +16,7 @@ export(rdmap)
 export(stm)
 export(tabul)
 importFrom(INLAspacetime,stModel.define)
+importFrom(MuMIn,dredge)
 importFrom(RColorBrewer,brewer.pal)
 importFrom(cowplot,plot_grid)
 importFrom(dplyr,
@@ -102,4 +103,3 @@ importFrom(terra,
   values,
   vect
 )
-importFrom(tscount,tsglm)
