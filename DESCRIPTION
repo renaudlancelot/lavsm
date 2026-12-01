@@ -1,6 +1,6 @@
 Package: lavsm
 Title: Modèles de suppression pour la lutte anti-vectorielle
-Version: 0.0.0.9006
+Version: 0.0.0.9000
 Authors@R: c(
     person("Renaud", "Lancelot", , "renaud.lancelot@gmail.com", role = c("aut", "cre")),
     person(, "Cirad", role = "cph")
@@ -12,46 +12,5 @@ Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
 Language: fr
 Suggests: 
-    bookdown,
-    knitr,
-    rmarkdown,
     testthat (>= 3.0.0)
 Config/testthat/edition: 3
-Imports: 
-    aods3,
-    cowplot,
-    DBI,
-    dplyr (>= 0.8),
-    fields,
-    fmesher,
-    grDevices,
-    grid,
-    INLA,
-    inlabru,
-    INLAspacetime,
-    kableExtra,
-    lattice,
-    latticeExtra,
-    lubridate,
-    magrittr,
-    methods,
-    missForest,
-    MuMIn,
-    nlme,
-    pracma,
-    randomForest,
-    raster,
-    rasterVis,
-    reshape2,
-    RPostgres,
-    sf,
-    sp,
-    splines,
-    stats,
-    terra,
-    tscount,
-    utils
-VignetteBuilder: knitr
-Depends: 
-    R (>= 3.5)
-LazyData: true
