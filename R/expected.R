@@ -66,7 +66,8 @@ expected <- function(clean, startr, fam = "nb", ...) {
 
     ## 3. Préparation des prédicteurs avec remplacement par B-spline cyclique
     mypreds <- function(ctrl) {
-        sub_clean <- subset(clean, grepl(ctrl, treatment)) %>%
+        sub_clean <- subset(clean,
+                            grepl(ctrl, treatment) & !(piege_id %in% deplaces)) %>%
             mutate(
                 trap = as.character(piege_id),
                 period_f = factor(period, levels = lev),
@@ -75,44 +76,44 @@ expected <- function(clean, startr, fam = "nb", ...) {
             )
 
         ## Remplacement de 'm' par sa prédiction B-spline cyclique pour chaque piège
-        sub_clean <- sub_clean %>%
-            group_by(trap) %>%
-            mutate(
-                m_smooth = {
-                    ## Sécurité : on vérifie qu'il y a assez de points
-                    ## non-NA pour ajuster la spline
-                    valid <- !is.na(m)
-                    if (sum(valid) >= 6 && length(unique(m_annee[valid])) >= 6) {
-                        ## Ajustement GAM cyclique
-                        mod <- tryCatch(
-                            gam(m ~ s(m_annee,
-                                      bs = "cc",
-                                      k = min(10, length(unique(m_annee[valid])) - 1)),
-                                data = pick(everything()),
-                                family = poisson,
-                                knots = list(m_annee = c(0, 12))),
-                            error = function(e) NULL
-                        )
-                        if (!is.null(mod)) {
-                            preds <- as.numeric(
-                                predict(mod, newdata = pick(everything()), type = "response")
-                            )
-                            ## Plancher au minimum observé non-nul du piège si besoin
-                            min_obs <- min(m[m > 0], na.rm = TRUE)
-                            if (is.finite(min_obs)) pmax(preds, min_obs) else preds
-                        } else {
-                            m # Fallback sur les données brutes si la convergence échoue
-                        }
-                    } else {
-                        m
-                    }
-                }
-            ) %>%
-            ungroup()
+        ## sub_clean <- sub_clean %>%
+        ##     group_by(trap) ## %>%
+            ## mutate(
+            ##     m_smooth = {
+            ##         ## Sécurité : on vérifie qu'il y a assez de points
+            ##         ## non-NA pour ajuster la spline
+            ##         valid <- !is.na(m)
+            ##         if (sum(valid) >= 6 && length(unique(m_annee[valid])) >= 6) {
+            ##             ## Ajustement GAM cyclique
+            ##             mod <- tryCatch(
+            ##                 gam(m ~ s(m_annee,
+            ##                           bs = "cc",
+            ##                           k = min(10, length(unique(m_annee[valid])) - 1)),
+            ##                     data = pick(everything()),
+            ##                     family = poisson,
+            ##                     knots = list(m_annee = c(0, 12))),
+            ##                 error = function(e) NULL
+            ##             )
+            ##             if (!is.null(mod)) {
+            ##                 preds <- as.numeric(
+            ##                     predict(mod, newdata = pick(everything()), type = "response")
+            ##                 )
+            ##                 ## Plancher au minimum observé non-nul du piège si besoin
+            ##                 min_obs <- min(m[m > 0], na.rm = TRUE)
+            ##                 if (is.finite(min_obs)) pmax(preds, min_obs) else preds
+            ##             } else {
+            ##                 m # Fallback sur les données brutes si la convergence échoue
+            ##             }
+            ##         } else {
+            ##             m
+            ##         }
+            ##     }
+            ## ) %>%
+            ## ungroup()
 
         ## Calcul de la matrice sur m_smooth au lieu de m
         myX_full <- tapply(
-            sub_clean$m_smooth,
+            sub_clean$m,
             list(sub_clean$period_f, sub_clean$trap),
             function(x) log(mean(x, na.rm = TRUE))
         ) %>%
@@ -169,11 +170,11 @@ expected <- function(clean, startr, fam = "nb", ...) {
     cors <- sort(abs(cors[!is.na(cors)]), decreasing = TRUE)
     top_preds <- names(cors)[seq_len(min(k, length(cors)))]
 
-    if (length(top_preds) == 0)
+    if (length(top_preds[-1]) == 0)
         stop("Aucun prédicteur valide trouvé.")
 
     form <- as.formula(paste("y ~",
-                             paste(top_preds, collapse = " + "), "+ offset(log(Ntraps))"))
+                             paste(top_preds[-1], collapse = " + "), "+ offset(log(Ntraps))"))
 
     ## 6. Modélisation et dredge
     fm <- switch(
@@ -212,10 +213,10 @@ expected <- function(clean, startr, fam = "nb", ...) {
 
     ## 7. Sélection, averaging sécurisé et prédiction
     selection <- MuMIn::model.sel(mydredge.OK)
-    top_models <- subset(selection, delta < 5)
+    top_models <- subset(selection, delta < 7)
 
     if (nrow(top_models) > 1) {
-        best_mod <- MuMIn::model.avg(selection, subset = delta < 5)
+        best_mod <- MuMIn::model.avg(selection, subset = delta < 7)
         print(MuMIn::sw(best_mod))
     } else {
         best_mod <- MuMIn::get.models(selection, 1)[[1]]
@@ -227,7 +228,8 @@ expected <- function(clean, startr, fam = "nb", ...) {
 
     mydf <- left_join(clean_treated, myd, by = "period") %>%
         mutate(itime = as.numeric(as.Date(period) - as.Date(lev[1])) / stepd) %>%
-        filter(!is.na(E))
+        filter(!is.na(E),
+               E > .1)
 
     class(mydf) <- c("expected", class(mydf))
     return(mydf)

@@ -85,11 +85,9 @@ options(width = 100)
 
 # Chargement des packages requis
 
-library(aods3)
 library(mgcv)
 library(lattice)
 library(latticeExtra)
-library(emmeans)
 library(knitr)
 
 ```
@@ -99,10 +97,7 @@ library(knitr)
 ## densité apparente
 to2 <- lavsd::ovi |>
     lavsd::cleansd(treated = "bsit2")
-
-so2 <- to2 |>
-    lavsm::expected(startr = "2026-03-05", fam = "poisson")
-
+lev <- levels(to2ù$period)
 
 ```
 
@@ -110,12 +105,12 @@ so2 <- to2 |>
 
 ## Dispositif expérimental et données analysées
 
-Le monitoring porte sur **`r length(unique(df$piege_id))`
-pièges ovitraps** (`piege_id`) relevés à un pas de temps hebdomadaire
-durant **`r length(unique(df$itime))` semaines consécutives**, du
-`r format(min(df$date), "%d/%m/%Y")` au 
-`r format(max(df$date), "%d/%m/%Y")`, 
-représentant un total de **`r nrow(df)` observations**.
+Le monitoring porte sur **`r length(unique(so2$piege_id))`
+pièges ovitraps** relevés à un pas de temps hebdomadaire
+durant **`r length(lev)` semaines consécutives**, du
+`r format(as.Date(lev[1]), "%d/%m/%Y")` au 
+`r format(as.Date(rev(lev)[1]), "%d/%m/%Y")`, 
+représentant un total de **`r nrow(to2)` observations**.
 
 A chaque relevé hebdomadaire et pour chaque piège, le nombre *m*
 d'oeufs observés dans la zone traitée est comparé au nombre d'oeufs
@@ -136,14 +131,14 @@ summary(to2)
 ```
 
 
-```{r "visu", fig.cap = cap}
+```{r "visu"}
 lev <- levels(to2$period)
 myk <- list(
     corner = c(0, 1), x = .001, y = .99,
     background = grey(.99),
     divide = 1,
-    text = list(levels(to2$treatment), cex = .8),
-    lines  = list(col = 2:4, size = 2, lwd = 2))
+    text = list(c(levels(to2$treatment), "E"), cex = .8),
+    lines  = list(lty = c(rep(1, 3), 2), col = c(2:4, 1), size = 2, lwd = 2))
 g1 <- xyplot(
     m ~ as.Date(period),
     aspect = 'xy',
@@ -178,13 +173,6 @@ g1 <- xyplot(
                           lty = 3,
                           lwd = 4
                       ))
-plot(g1)
-cap <- paste0(
-    "Dynamique des densités apparentes (*m*) des oeufs d'*Aedes* dans ",
-    "le site traité (`bsit2`) et les deux sites témoins (`control1` et ",
-    "`control2`). Le début des lâchers de mâles stériles est représenté  ",
-    "par le trait pointillé rouge."
-)
 
 ```
 
@@ -206,7 +194,7 @@ septembre-octobre 2026.
 
 Le besoin d'un tel témoin était évident au vu de l'asynchronicité et
 des différences d'amplitudes des trois séries
-(fig. \@ref(fig:visu)). Une approche de moyennage multi-modèles
+(fig. \@ref(fig:mm1)a). Une approche de moyennage multi-modèles
 pondérés par le poids d'Akaike[@Burnham2002] a été adoptée pour
 estimer la densité attendue, notamment en raison de sa facilité de
 mise en oeuvre et de sa valeur prédictive, avec un contrôle du risque
@@ -223,14 +211,11 @@ l'entier immédiatement inférieur au résultat.
 ```{r 'so2'}
 
 so2 <- to2 |>
-    expected(startr = "2026-03-05", fam = 'poisson')
+    expected(startr = "2026-03-05", fam = 'nb')
 cat("\n")
 print(summary(so2))
 
 ```
-
-
-
 
 ```{r "so2", fig.width = 12, fig.height = 7, fig.cap = cap}
 plot(so2, startr = "2026-03-05")
@@ -253,15 +238,25 @@ cap <- paste0(
   avec une distribution binomiale négative de la réponse, et une
   fonction spline du temps écoulé depuis le début du monitoring,
   avec un noeud toutes les quatre semaines.
+  
+  NB le parmètre de surdipersion de la distribution binomiale négative
+  est une "boite noire" rendant compte globalement de la surdispersion
+  des donnnées (par rapport à la loi de Poisson) ainsi que de
+  l'auto-corrélation spatiale et temporelle des résidus[@Lancelot2017].
 
 ```{r "mm1", fig.cap = cap}
+
 library(lavsm)  
 ## un noeud par mois
 mm1 <- mm(so2, startr = "2026-03-05", kn = floor(max(so2$itime) / 4))
+
+g1e <- g1 +
+    xyplot(E ~ as.Date(period), data = so2, lty = "dotted", col = 1)
+ 
 g2 <- update(plot(mm1, log = TRUE),
              ylab = "log(densité relative)")
 cowplot::plot_grid(
-             update(g1,
+             update(g1e,
                     scales = list(
                         x = list(
                             at = seq(as.Date(lev)[1],
@@ -278,11 +273,85 @@ cap <- paste0(
     "Evolution de la densité relative des oeufs d'*Aedes* depuis ",
     "la mise en plce du monitoring."
 )
+
 ```
 
-La fig.~\@ref(fig;mm1) montre (a) l'évolution de la densité apparente dans
-les deux sites témoins et dans le site traité et (b) l'évolution de la
-densité relative (témoin synthétique) dans le site traité.
+La fig.~\@ref(fig;mm1), à l'échelle $log(x+1)$, montre (a) l'évolution
+de la densité apparente dans les deux sites témoins et dans le site
+traité, ainsi que la densité attendue *E* (témoin synthétique) et (b)
+l'évolution de la densité relative dans le site traité.
 
-Avant lz début des lâchers, la densité relative est quasiment
-constante: elle fluctue légèrement autour de 1
+* Avant le début des lâchers, la densité relative fluctue légèrement
+  autour de 1, par construction (fig. \@ref(fig:so2).
+  
+* A pertir du début des lâchers, la densité apparente dans la zone
+  traitée connaît des oscilllations de plus marquées avec des pics
+  inattendus par rapport au profil saaisonnier antérieur aux lâchers,
+  et supérieurs à ceux observés dans les deux zones témoins
+  (octobre-novembre 2026). Ces oscillations se retrovent dans la
+  densité relative, démulipliées par l'effet ratio. Cette augmentation
+  parasoxale de la densité apparente et relative des oeufs d'*Aedes*
+  pourrait être expliqué par un phénomène de
+  surcompensation[@Evans2022; @Bouyer2023]. En effet, en zone traitée
+  `bsit2`, elle correspond à une forte densité d'oeufs (jusqu'à
+  740/piège/semaine), sans suppression des oeufs, ni stérilité induite.
+  
+  
+# Références
+
+<div id="refs"></div>
+
+
+# Contributeurs{-}
+
+Equipe du projet OpTIS, volet entomologie
+
+* Coordinateur du projet OpTIS : Jérémy Bouyer^1^ 
+
+* Responsable Production d'_Aedes albopictus_ mâles stériles: Cécile
+0  Brengues^2^
+
+* Insectarium IRD de Sainte-Clotilde: Waka Mamaï, Anthony Herbin^2^,
+  Lise Monti^2^, Mathieu Whiteside^2^, Agnès Violet^1^
+
+* Développement et estimation des indicateurs: Renaud Lancelot^1^, Mario Lopi^1^
+
+* Développement base de données et gitlab LavEval: Vincent Delbar^3^,
+  Renaud Lancelot^1^, Jérémy Bouyer^1^, Ronan Brouazin^1^, Alexandre
+  L'Hostis^1^
+
+* Echantillonnage et stratégie d'analyse : Renaud Lancelot^1^, Jérémy
+  Bouyer^1^, Mario Lopi^1^, Cyril Voss^1^, Cécile Brengues^2^
+
+* Collecte, saisie et gestion des données: Ronan Brouazin^1^,
+  Alexandre L'Hostis^1^, Ophélia Devane^1^, Emmanuelle Hascoat^3^,
+  Anthony Herbin^3^, Lise Monti^3^, Cyril Voss^1^, Agnès Violet^1^,
+  Mathieu Whiteside^3^
+
+* Pilotage du drone de lâcher automatique de mâles stériles: Stéphane
+  Pic^4^
+
+^1^ UMR Astre, Cirad - Inrae - Université de Montpellier, plateau
+    technique du Cyroi, Sainte-Clotilde, La Réunion
+
+^2^ UMR Mivegec, Ird - Cnrs - Université de Montpellier, plateau
+    technique du Cyroi, Sainte-Clotilde, La Réunion
+
+^3^ La TeleScop, Castelnau-le-Lez, France 
+
+^4^Flying  Babouk https://www.flying-babouk.fr/"
+
+
+
+inancement
+
+Ce travail a bénéficié du soutien des projets OpTIS et InterRiskOI,
+cofinancé par le FEDER via l'Union européenne et la Région
+Réunion. L'Europe s'engage pour La Réunion à travers le FEDER.
+
+```{r, echo = F, fig.width = 9}
+
+knitr::include_graphics("logo_feder.jpg")
+
+```
+
