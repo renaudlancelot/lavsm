@@ -188,55 +188,52 @@ summary(tf2)
 ```
 
 
-```{r "visu"}
-library(lattice)
-lev <- levels(to2$period)
-myk <- list(
-    corner = c(0, 1), x = .001, y = .99,
-    background = grey(.99),
-    divide = 1,
-    text = list(c(levels(to2$treatment), "E"), cex = .8),
-    lines  = list(lty = c(rep(1, 3), 2), col = c(2:4, 1), size = 2, lwd = 2))
-g1 <- xyplot(
-    m ~ as.Date(period),
-    aspect = 'xy',
-    xlab = "",
-    ylab = list(expression(italic(m)),
-                cex = .8),
-    ylim = c(-5, 190),
-    groups = treatment,
-    panel = panel.superpose,
-    col = 2:4,
-    panel.groups = panel.average,
-    horizontal = F,
-    data = to2,
-    scales = list(
-        x = list(
-            at = seq(
-                as.Date(lev)[1],
-                as.Date(rev(lev))[1],
-                by = '8 weeks'
-            ),
-            rot = 30
-        )
-    ),
-    key = myk) +
-    latticeExtra::layer(
-                      panel.grid(),
-                      under = TRUE) + 
-    latticeExtra::layer(
-                      panel.abline(
-                          v = as.Date("2026-03-05"),
-                          col = 2,
-                          lty = 3,
-                          lwd = 4
-                      ))
+<!-- ```{r "visu"} -->
+<!-- library(lattice) -->
+<!-- lev <- levels(to2$period) -->
+<!-- myk <- list( -->
+<!--     corner = c(0, 1), x = .001, y = .99, -->
+<!--     background = grey(.99), -->
+<!--     divide = 1, -->
+<!--     text = list(c(levels(to2$treatment), "E"), cex = .8), -->
+<!--     lines  = list(lty = c(rep(1, 3), 2), col = c(2:4, 1), size = 2, lwd = 2)) -->
+<!-- g1 <- xyplot( -->
+<!--     m ~ as.Date(period), -->
+<!--     aspect = 'xy', -->
+<!--     xlab = "", -->
+<!--     ylab = list(expression(italic(m)), -->
+<!--                 cex = .8), -->
+<!--     ylim = c(-5, 190), -->
+<!--     groups = treatment, -->
+<!--     panel = panel.superpose, -->
+<!--     col = 2:4, -->
+<!--     panel.groups = panel.average, -->
+<!--     horizontal = F, -->
+<!--     data = to2, -->
+<!--     scales = list( -->
+<!--         x = list( -->
+<!--             at = seq( -->
+<!--                 as.Date(lev)[1], -->
+<!--                 as.Date(rev(lev))[1], -->
+<!--                 by = '8 weeks' -->
+<!--             ), -->
+<!--             rot = 30 -->
+<!--         ) -->
+<!--     ), -->
+<!--     key = myk) + -->
+<!--     latticeExtra::layer( -->
+<!--                       panel.grid(), -->
+<!--                       under = TRUE) +  -->
+<!--     latticeExtra::layer( -->
+<!--                       panel.abline( -->
+<!--                           v = as.Date("2026-03-05"), -->
+<!--                           col = 2, -->
+<!--                           lty = 3, -->
+<!--                           lwd = 4 -->
+<!--                       )) -->
 
-g1f <- update(g1,
-              data = tf2,
-              ylim = c(-1, 150)
-              )
-```
+
+<!-- ``` -->
 
 Les trois séries (données brutes) ont des profils similaires: pics
 d'incidence assez réguliers (approximativement mensuels) avec un
@@ -320,7 +317,7 @@ g1e <- g1 +
 g2 <- update(plot(mm1, log = TRUE),
              ylab = "log(densité relative)")
 
-cowplot::plot_grid(
+ cowplot::plot_grid(
              update(g1e,
                     scales = list(
                         x = list(

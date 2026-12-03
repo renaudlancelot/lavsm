@@ -78,8 +78,7 @@ expected <- function(clean, mytraps = traps, startr, fam = "nb", ...) {
         myX_full <- tapply(
             sub_clean$m,
             list(sub_clean$period, sub_clean$trap),
-            function(x) log1p(mean(x, na.rm = TRUE))
-        ) %>%
+            function(x) sqrt(mean(x, na.rm = TRUE))        ) %>%
             as.data.frame() %>%
             mutate(across(everything(), lag, .names = "{.col}_L1")) %>%
             slice(-1)
@@ -160,7 +159,7 @@ expected <- function(clean, mytraps = traps, startr, fam = "nb", ...) {
     mydredge <- MuMIn::dredge(
                            fm,
                            fixed = "offset(log(Ntraps))",
-                           m.lim = c(k-1, k),
+                           m.lim = c(k-3, k),
                            rank = "AICc",
                            evaluate = FALSE)
 

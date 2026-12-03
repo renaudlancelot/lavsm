@@ -113,7 +113,7 @@ summary.fitted_mm <- function(object, ...){
 plot.fitted_mm <- function(x, y = NULL, log = FALSE, pch = 19, col = "darkblue", ...){
     library(lattice)
     clean <- attr(x$fitted.values, 'cleaned')
-    lev <- levels(lean$period)
+    lev <- levels(clean$period)
     myk1 <- list(
         corner = c(0, 1), x = .01, y = .99,
         background = grey(.95),
