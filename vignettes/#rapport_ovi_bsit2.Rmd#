@@ -1,0 +1,419 @@
+---
+title: "Évaluation de l'effet de la TIS renforcée sur la densité relative des oeufs d'*Aedes* - Deuxième phase (mars 2026 - février 2027): `bsit2`"
+subtitle: "Efficacité de la TIS renforcée contre le moustique tigre _Aedes albopictus_"
+date: "`r format(Sys.Date(), '%d %B %Y')`"
+date: 'édité le `r format(Sys.Date(), "%d %B %Y")`'
+author:
+- name: Renaud Lancelot
+  affiliation:
+  - UMR Astre, CIRAD, INRAE, Université de Montpellier
+  email: renaud.lancelot@cirad.fr
+output: 
+  bookdown::html_vignette2:
+    number_sections: false
+    toc: true
+    toc_depth: 4
+    highlight: kate
+    code_folding: hide
+    self_contained: true
+    embed_fonts: true
+package: lavsm
+abstract: >
+  Cette vignette montre comment estimer la densité relative et le taux
+  de suppression des oeufs d'*Aedes* échantillonnés dans les pièges à
+  oviposition du site traité `bsit2` (Langevin Ouest).
+  Les jeux de données proviennent de travaux en cours dans le Projet
+  [OpTIS](https://optis974.re/) à Saint-Joseph, La Réunion.<br><br>
+  **ces données ne sont pas publiques**.
+vignette: >
+  %\VignetteIndexEntry{Densité relative des oeufs d'*Aedes*}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+csl: the-lancet.csl
+bibliography: refs.bib
+---
+`r  options(rmarkdown.html_vignette.check_title = FALSE, width = 100)`
+`r htmltools::img(src = knitr::image_uri("laveval.png"), alt = "Logo", style = "position:absolute;top:10px;right:5px;width:150px;")`   
+<br>
+
+# Préambule
+
+Pour comprendre ce document et savoir le mettre en œuvre en toute
+connaissance de cause, il est souhaitable de:
+
+* Connaître les bases de la biologie et de l'écologie des moustiques
+  du genre _Aedes_.
+  
+* Connaître les principales fonctions et quelques opérateurs du [langage
+  R](https://cran.r-project.org/doc/manuals/R-intro.html) que nous
+  allons utiliser: `c(), list(), matrix(), data.frame(), factor(),
+  rbind(), tapply, lapply(), function(), plot(), summary(), <-, ==,
+  ifelse(), base::subset(), base::by(), do.call(), dplyr::%>%,
+  dplyr:mutate(),...`
+  
+* Avoir des notions sur le [modèle linéaire](https://cran.r-project.org/doc/manuals/R-intro.html), le [modèle linéaire généralisé](https://cran.r-project.org/doc/manuals/R-intro.html) et le
+  [modèle linéaire généralisé à effets mixtes](https://bbolker.github.io/morelia_2018/notes/glmm.html).
+
+# Introduction
+
+## Contexte
+
+La collecte, la gestion et l'analyse des données nécessaires à
+l'estimation de la densité relative des oeufs d'*Aedes* est l'une des
+activités du Projet d'Opérationnalisation de la Technique de l'Insecte
+Stérile renforcée (OpTIS, financé par La Région de La Réunion et par
+la Commission Européenne) comme méthode de suppression des populations
+urbaines du moustique tigre _Aedes albopictus_. Elle s'intègre dans la
+composante du suivi et de l'évaluation de l'efficacité entomologique
+de ce projet.
+
+## Objectifs
+
+Savoir estimer la densité relative des oeufs d'*Aedes* exposés à la
+TIS renforcée.
+
+
+# Définitions
+
+1. La **suppression** d'une population de moustiques désigne les
+   méthodes - notamment génétiques, visant à réduire, voire à éliminer
+   localement ces moustiques[@Wilke2012]. La définition cet indicateur
+   s'appuie sur celles des densités de population:
+  
+  + La **densité apparente** (_m_) est le nombre moyen d'individus
+    capturés par piege - et type de piège, et pendant une période
+    donnée.
+
+  + La **densité attendue** (_E_) est la densité apparente observée dans
+    un site témoin, avec le même type de piège et pendant la même
+    période.
+
+  + La densité relative ($\theta$) est le ratio de la densité
+    apparente et de la densité attendue: $\theta = m / E$.
+ 
+  + Le **taux de suppression** (_D_) est la densité relative, exprimée en
+    proportion de la densité résiduelle par rapport à la densité
+    initiale, dans une population de moustiques exposée à un programme
+    de lutte pendant une période donnée : $D = 1 - \theta$.
+
+
+
+```{r "setup", include = FALSE}
+knitr::opts_chunk$set(
+  echo = FALSE,
+  warning = FALSE,
+  message = FALSE,
+  fig.width = 10,
+  fig.height = 6,
+  dpi = 300
+)
+
+options(width = 100)
+
+# Chargement des packages requis
+
+library(mgcv)
+library(lattice)
+library(latticeExtra)
+library(knitr)
+library(lavsd)
+library(lavsm)
+
+```
+# Définitions
+
+1. La **suppression** d'une population de moustiques désigne les
+   méthodes - notamment génétiques, visant à réduire, voire à éliminer
+   localement ces moustiques[@Wilke2012]. La définition cet indicateur
+   s'appuie sur celles des densités de population:
+  
+  + La **densité apparente** (_m_) est le nombre moyen d'individus
+    capturés par piege - et type de piège, et pendant une période
+    donnée.
+
+  + La **densité attendue** (_E_) est la densité apparente observée dans
+    un site témoin, avec le même type de piège et pendant la même
+    période.
+
+  + La densité relative ($\theta$) est le ratio de la densité
+    apparente et de la densité attendue: $\theta = m / E$.
+ 
+  + Le **taux de suppression** (_D_) est la densité relative, exprimée en
+    proportion de la densité résiduelle par rapport à la densité
+    initiale, dans une population de moustiques exposée à un programme
+    de lutte pendant une période donnée : $D = 1 - \theta$.
+
+
+```{r "compute", include = T}
+## densité apparente
+to2 <- lavsd::ovi |>
+    cleansd(treated = "bsit2")
+lev <- levels(to2$period)
+
+```
+
+# Matériel et Méthodes
+
+## Dispositif de terrain
+
+Le monitoring porte sur 75 pièges ovitraps relevés à un pas de temps hebdomadaire
+durant 80 semaines consécutives, du
+`r format(as.Date(lev[1]), "%d/%m/%Y")` au 
+`r format(as.Date(rev(lev)[1]), "%d/%m/%Y")`, 
+représentant un total de **`r nrow(to2)` observations**.
+
+A chaque relevé hebdomadaire et pour chaque piège, le nombre *m*
+d'oeufs observés dans la zone traitée est comparé au nombre d'oeufs
+attendus issus du témoin synthétique (noté $E$). Le ratlo $m/E$, i.e.,
+la densité relative, est une mesure de la TIS renforcée sur la densité
+apparente des oeufs par rapport à la dynamique du témoin synthétique.
+
+## Les données
+
+### Densités apparentes
+
+```{r 'to2'}
+## densité apparente
+to2 <- lavsd::ovi |>
+    lavsd::cleansd(treated = "bsit2")
+summary(to2)
+
+```
+```{r 'tf2'}
+## densité apparente
+tf2 <- lavsd::bgs |>
+    lavsd::cleansd(treated = "bsit2")
+summary(tf2)
+
+```
+
+
+```{r "visu"}
+library(lattice)
+lev <- levels(to2$period)
+myk <- list(
+    corner = c(0, 1), x = .001, y = .99,
+    background = grey(.99),
+    divide = 1,
+    text = list(c(levels(to2$treatment), "E"), cex = .8),
+    lines  = list(lty = c(rep(1, 3), 2), col = c(2:4, 1), size = 2, lwd = 2))
+g1 <- xyplot(
+    m ~ as.Date(period),
+    aspect = 'xy',
+    xlab = "",
+    ylab = list(expression(italic(m)),
+                cex = .8),
+    ylim = c(-5, 190),
+    groups = treatment,
+    panel = panel.superpose,
+    col = 2:4,
+    panel.groups = panel.average,
+    horizontal = F,
+    data = to2,
+    scales = list(
+        x = list(
+            at = seq(
+                as.Date(lev)[1],
+                as.Date(rev(lev))[1],
+                by = '8 weeks'
+            ),
+            rot = 30
+        )
+    ),
+    key = myk) +
+    latticeExtra::layer(
+                      panel.grid(),
+                      under = TRUE) + 
+    latticeExtra::layer(
+                      panel.abline(
+                          v = as.Date("2026-03-05"),
+                          col = 2,
+                          lty = 3,
+                          lwd = 4
+                      ))
+
+
+```
+
+Les trois séries (données brutes) ont des profils similaires: pics
+d'incidence assez réguliers (approximativement mensuels) avec un
+minimum et un maximum communs aux trois séries: juillet et janvier à
+mars, respectivement. Cependant, elles sont parfois asynchrones d'une
+série à l'autre,
+
+Le début des lâchers de mâles stériles (5 mars 2026) a entraîné de
+profonds changements dans la dynamique des densités apparentes des
+trois sites (fig. \@ref(fig:mm1)a): l'incidence dans le site traité
+est soudainement devenue supérieure à celle observée dans les deux
+sites témoins, pendant environ deux mois (mars-avril 2026). Le
+phénomène s'est ensuite atténué, avec un fort rebond en
+septembre-octobre 2026.
+
+## Témoin synthétique
+
+Le besoin d'un témoin synthétique[@Abadie2010] était évident au vu de
+l'asynchronicité et des différences d'amplitudes des trois séries
+(fig. \@ref(fig:mm1)a). Une approche de moyennage multi-modèles
+pondérés par le poids d'Akaike[@Burnham2002] a été adoptée pour
+estimer la densité attendue, notamment en raison de sa facilité de
+mise en oeuvre et de sa valeur prédictive, avec un contrôle du risque
+de surajustement obtenu en limitant, pour chaque modèle ajusté, le
+nombre de prédicteurs (plèges) à la plus petite des trois valeurs:
+
+* nombre de lignes du fichier analysé,
+* nombre de colonnes de ce même fichier,
+* nombre de périodes avant le début des lachers, 
+
+chacun de ces nombres étant de plus divisé par deux, et en prenant
+l'entier immédiatement inférieur au résultat.
+
+```{r 'so2_E', include = T}
+traps <- lavsd::traps
+so2 <- to2 |>
+    expected(startr = "2026-03-05", fam = 'nb')
+cat("\n")
+print(summary(so2))
+
+```
+
+```{r "so2", include = T, fig.width = 12, fig.height = 7, fig.cap = cap}
+
+plot(so2, startr = "2026-03-05")
+
+cap <- paste0(
+    "Densités apparente (m) et attendue des oeufs d'*Aedes* ",
+    "avant le début des lâchers de mâles stériles dans le site ",
+    "traité `bsit2`"
+)
+```
+
+# Modèle exploratoire sans *a priori*
+
+* Objectif: identifier des phases de densité relative en relation avec
+  la mise en place de la TIS renforcée, et donner des indications sur
+  le modèle paramétrique à developper pour tester l'efficacité de la
+  TIS renforcée.
+
+* A cette fin nous acons utilisé un modéle additif généralisé (GAM),
+  avec une distribution binomiale négative de la réponse, et une
+  fonction spline du temps écoulé depuis le début du monitoring,
+  avec un noeud toutes les quatre semaines.
+  
+  NB le parmètre de surdipersion $(\phi)$ de la distribution binomiale
+  négative est une "boite noire" rendant compte globalement des
+  différentes composantes de la variance "extra-poissonienne": (i)
+  surdispersion des donnnées (par rapport à la loi de Poisson), et
+  auto-corrélation spatiale (ii) et temporelle (iii) des
+  résidus[@Lancelot2017].
+
+```{r "mm1", include = T, fig.cap = cap}
+  
+## un noeud par mois
+mm1 <- mm(so2, startr = "2026-03-05", kn = floor(max(so2$itime) / 4))
+
+g1e <- g1 +
+    xyplot(E ~ as.Date(period), data = so2, lty = "dotted", col = 1)
+ 
+g2 <- update(plot(mm1, log = TRUE),
+             ylab = "log(densité relative)")
+
+ cowplot::plot_grid(
+             update(g1e,
+                    scales = list(
+                        x = list(
+                            at = seq(as.Date(lev)[1],
+                                     as.Date(rev(lev))[1],
+                                     by = '8 weeks'),
+                            labels = rep("", 10)))) ,
+             g2,
+             ncol = 1, rel_heights = c(1, 1.5),
+             labels = c("(a) Densités apparentes", "(b) Densité relative"),
+             label_size = 12)
+
+
+cap <- paste0(
+    "Evolution de la densité relative des oeufs d'*Aedes* depuis ",
+    "la mise en place du monitoring."
+)
+
+```
+
+La fig.~\@ref(fig:mm1), à l'échelle $log(x+1)$, montre (a) l'évolution
+de la densité apparente dans les deux sites témoins et dans le site
+traité, ainsi que la densité attendue *E* (témoin synthétique) et (b)
+l'évolution de la densité relative dans le site traité.
+
+* Avant le début des lâchers, la densité relative fluctue légèrement
+  autour de 1, par construction (fig. \@ref(fig:so2).
+  
+* A pertir du début des lâchers, la densité apparente dans la zone
+  traitée connaît des oscilllations de plus marquées avec des pics
+  inattendus par rapport au profil saaisonnier antérieur aux lâchers,
+  et supérieurs à ceux observés dans les deux zones témoins
+  (octobre-novembre 2026). Ces oscillations se retrovent dans la
+  densité relative, démulipliées par l'effet ratio. Cette augmentation
+  parasoxale de la densité apparente et relative des oeufs d'*Aedes*
+  pourrait être expliqué par un phénomène de
+  surcompensation[@Evans2022; @Bouyer2023]. En effet, en zone traitée
+  `bsit2`, elle correspond à une forte densité d'oeufs (jusqu'à
+  740/piège/semaine), sans suppression des oeufs, ni stérilité induite.
+  
+  
+# Références
+
+<div id="refs"></div>
+
+
+# Contributeurs{-}
+
+Equipe du projet OpTIS, volet entomologie
+
+* Coordinateur du projet OpTIS : Jérémy Bouyer^1^ 
+
+* Responsable Production d'_Aedes albopictus_ mâles stériles: Cécile
+0  Brengues^2^
+
+* Insectarium IRD de Sainte-Clotilde: Waka Mamaï, Anthony Herbin^2^,
+  Lise Monti^2^, Mathieu Whiteside^2^, Agnès Violet^1^
+
+* Développement et estimation des indicateurs: Renaud Lancelot^1^, Mario Lopi^1^
+
+* Développement base de données et gitlab LavEval: Vincent Delbar^3^,
+  Renaud Lancelot^1^, Jérémy Bouyer^1^, Ronan Brouazin^1^, Alexandre
+  L'Hostis^1^
+
+* Echantillonnage et stratégie d'analyse : Renaud Lancelot^1^, Jérémy
+  Bouyer^1^, Mario Lopi^1^, Cyril Voss^1^, Cécile Brengues^2^
+
+* Collecte, saisie et gestion des données: Ronan Brouazin^1^,
+  Alexandre L'Hostis^1^, Ophélia Devane^1^, Emmanuelle Hascoat^3^,
+  Anthony Herbin^3^, Lise Monti^3^, Cyril Voss^1^, Agnès Violet^1^,
+  Mathieu Whiteside^3^
+
+* Pilotage du drone de lâcher automatique de mâles stériles: Stéphane
+  Pic^4^
+
+^1^ UMR Astre, Cirad - Inrae - Université de Montpellier, plateau
+    technique du Cyroi, Sainte-Clotilde, La Réunion
+
+^2^ UMR Mivegec, Ird - Cnrs - Université de Montpellier, plateau
+    technique du Cyroi, Sainte-Clotilde, La Réunion
+
+^3^ La TeleScop, Castelnau-le-Lez, France 
+
+^4^Flying  Babouk https://www.flying-babouk.fr/"
+
+
+
+inancement
+
+Ce travail a bénéficié du soutien des projets OpTIS et InterRiskOI,
+cofinancé par le FEDER via l'Union européenne et la Région
+Réunion. L'Europe s'engage pour La Réunion à travers le FEDER.
+
+```{r, echo = F, fig.width = 9}
+
+knitr::include_graphics("logo_feder.jpg")
+
+```
+

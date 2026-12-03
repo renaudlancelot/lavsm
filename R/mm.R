@@ -63,7 +63,7 @@ mm.expected <- function(object, startr, kn = 6, ...){
                    mu = exp(p$fit),
                    lo = exp(p$fit - 1.96 * p$se.fit),
                    hi = exp(p$fit + 1.96 * p$se.fit))
-
+    attr(myd, "cleaned") <- attr(object, "cleaned")
     L <- list(
         fitted.values = myd,
         model = mrg
@@ -111,15 +111,61 @@ summary.fitted_mm <- function(object, ...){
 ##' @keywords lattice plot
 ##' @export
 plot.fitted_mm <- function(x, y = NULL, log = FALSE, pch = 19, col = "darkblue", ...){
+    library(lattice)
+    clean <- attr(x$fitted.values, 'cleaned')
+    lev <- levels(lean$period)
+    myk1 <- list(
+        corner = c(0, 1), x = .01, y = .99,
+        background = grey(.95),
+        divide = 1,
+        text = list(c(levels(clean$treatment),
+                      expression(E[synth])), cex = .7),
+        lines = list(lty = c(rep(1, 3), 2),
+                     col = c(2:4, 1), size = 2, lwd = 2))
+    g1 <- xyplot(
+        m ~ as.Date(period),
+        aspect = 'xy',
+        xlab = "",
+        ylab = list(expression(italic(m)),
+                cex = .7),
+        ylim = extendrange(tapply(clean$m,
+                                  clean$treatment, mean)),
+    groups = treatment,
+    panel = panel.superpose,
+    col = 2:4,
+    panel.groups = panel.average,
+    horizontal = F,
+    data = clean,
+    scales = list(
+        x = list(
+            at = seq(
+                as.Date(lev)[1],
+                as.Date(rev(lev))[1],
+                by = '8 weeks'
+            ),
+            rot = 30
+        )
+    ),
+    key = myk) +
+    latticeExtra::layer(
+                      panel.grid(),
+                      under = TRUE) +
+    latticeExtra::layer(
+                      panel.abline(
+                          v = as.Date("2026-03-05"),
+                          col = 2,
+                          lty = 3,
+                          lwd = 4
+                      ))
+
     myd <- x$fitted.values
     xstartr <- attr(x, "startr")
-    lev <- levels(x$fitted.values$period)
     myk <- list(
-        corner = c(0, 1), x = .001, y = .999,
+        corner = c(0, 1), x = .01, y = .99,
         background = grey(.95),
         divide = 1,
         title = "Densité relative",
-        cex.title = .8,
+        cex.title = .7,
         text = list(
             c(
                 "observée",
@@ -150,12 +196,12 @@ plot.fitted_mm <- function(x, y = NULL, log = FALSE, pch = 19, col = "darkblue",
                       min(myd$m / myd$E),
                       1.05 * max(myd$m  / myd$E))
 
-    lattice::xyplot(
+    g2 <- lattice::xyplot(
                  formu,
                  data = myd,
                  ylim = extendrange(Ylim),
                  xlab = "",
-                 ylab = if(log)
+                 ylab = if(!log)
                             "Densité relative"
                         else
                             "Densité relative (échelle log(x+1))",
@@ -189,7 +235,13 @@ plot.fitted_mm <- function(x, y = NULL, log = FALSE, pch = 19, col = "darkblue",
                                         else
                                             c(myd$lo/myd$E, rev(myd$hi/myd$E))),
                                   col = col, alpha = .2, border = NA)
-           })
+                 })
+
+    cowplot::plot_grid(
+                 g1, g2, ncol = 1, rel_heights = c(2,3),
+                 labels = c("(a) Densités apparentes", "(b) Densité relative"),
+                 label_size = 12)
+
 }
 
 

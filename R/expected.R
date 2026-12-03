@@ -160,7 +160,7 @@ expected <- function(clean, mytraps = traps, startr, fam = "nb", ...) {
     mydredge <- MuMIn::dredge(
                            fm,
                            fixed = "offset(log(Ntraps))",
-                           m.lim = c(NA, k),
+                           m.lim = c(k-1, k),
                            rank = "AICc",
                            evaluate = FALSE)
 
@@ -204,7 +204,7 @@ expected <- function(clean, mytraps = traps, startr, fam = "nb", ...) {
         mutate(itime = as.numeric(as.Date(period) - as.Date(lev[1])) / stepd) %>%
         filter(!is.na(E),
                E > .1)
-
+    attr(mydf, "cleaned") <- clean
     class(mydf) <- c("expected", class(mydf))
     return(mydf)
 }
