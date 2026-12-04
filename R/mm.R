@@ -46,7 +46,7 @@ mm.expected <- function(object, startr, kn = 6, ...){
             itime = itime - min(itime)
         ) %>%
         stats::aggregate(
-                   cbind(m, E) ~ period + itime,
+                   cbind(m, E, n = 1) ~ period + itime,
                    FUN = sum)
 
 
@@ -60,9 +60,14 @@ mm.expected <- function(object, startr, kn = 6, ...){
 
     myd <- myd |>
         dplyr::mutate(
-                   mu = exp(p$fit),
-                   lo = exp(p$fit - 1.96 * p$se.fit),
-                   hi = exp(p$fit + 1.96 * p$se.fit))
+                   m = m / n,
+                   E = E / n,
+                   mu = exp(p$fit) / n,
+                   lo = exp(p$fit - 1.96 * p$se.fit) / n,
+                   hi = exp(p$fit + 1.96 * p$se.fit)  / n,
+                   n = NULL
+                   )
+
     attr(myd, "cleaned") <- attr(object, "cleaned")
     L <- list(
         fitted.values = myd,
@@ -112,54 +117,30 @@ summary.fitted_mm <- function(object, ...){
 ##' @export
 plot.fitted_mm <- function(x, y = NULL, log = FALSE, pch = 19, col = "darkblue", ...){
     library(lattice)
-    clean <- attr(x$fitted.values, 'cleaned')
+    myd <- x$fitted.values
+
+    assign("X",
+           as.Date(myd$period),
+           envir = .GlobalEnv
+           )
+    assign("Y",
+           myd$E,
+           envir = .GlobalEnv
+           )
+    clean <- attr(myd, 'cleaned')
     lev <- levels(clean$period)
+    xstartr <- attr(x, "startr")
+
     myk1 <- list(
         corner = c(0, 1), x = .01, y = .99,
         background = grey(.95),
         divide = 1,
         text = list(c(levels(clean$treatment),
                       expression(E[synth])), cex = .7),
-        lines = list(lty = c(rep(1, 3), 2),
+        lines = list(lty = c(rep(1, 3), 3),
                      col = c(2:4, 1), size = 2, lwd = 2))
-    g1 <- xyplot(
-        m ~ as.Date(period),
-        aspect = 'xy',
-        xlab = "",
-        ylab = list(expression(italic(m)),
-                cex = .7),
-        ylim = extendrange(tapply(clean$m,
-                                  clean$treatment, mean)),
-    groups = treatment,
-    panel = panel.superpose,
-    col = 2:4,
-    panel.groups = panel.average,
-    horizontal = F,
-    data = clean,
-    scales = list(
-        x = list(
-            at = seq(
-                as.Date(lev)[1],
-                as.Date(rev(lev))[1],
-                by = '8 weeks'
-            ),
-            rot = 30
-        )
-    ),
-    key = myk) +
-    latticeExtra::layer(
-                      panel.grid(),
-                      under = TRUE) +
-    latticeExtra::layer(
-                      panel.abline(
-                          v = as.Date("2026-03-05"),
-                          col = 2,
-                          lty = 3,
-                          lwd = 4
-                      ))
 
-    myd <- x$fitted.values
-    xstartr <- attr(x, "startr")
+
     myk <- list(
         corner = c(0, 1), x = .01, y = .99,
         background = grey(.95),
@@ -237,8 +218,52 @@ plot.fitted_mm <- function(x, y = NULL, log = FALSE, pch = 19, col = "darkblue",
                                   col = col, alpha = .2, border = NA)
                  })
 
+    g1 <- xyplot(
+        m ~ as.Date(period),
+        xlab = "",
+        ylab = list(expression(italic(m)),
+                    cex = .7),
+        ylim = extendrange(c(0, max(tapply(clean$m,
+                                           clean$period, mean)) * 2)),
+        groups = treatment,
+        panel = panel.superpose,
+        col = 2:4,
+        panel.groups = panel.average,
+        horizontal = F,
+        data = clean,
+        scales = list(
+            x = list(
+                at = seq(
+                    as.Date(lev)[1],
+                    as.Date(rev(lev))[1],
+                    by = '8 weeks'),
+                labels = rep(" ",
+                             length(seq(
+                                 as.Date(lev)[1],
+                                 as.Date(rev(lev))[1],
+                                 by = '8 weeks'))
+                             ))),
+        key = myk1) +
+        latticeExtra::layer(
+                          panel.grid(),
+                          under = TRUE) +
+        latticeExtra::layer(
+                          panel.abline(
+                              v = as.Date(xstartr),
+                              col = 2,
+                              lty = 3,
+                              lwd = 2
+                          ),
+                          data = list(xstartr = xstartr)
+                      ) +
+        latticeExtra::layer(
+                          llines(
+                              x = X, y = Y,
+                              col = 1, lty = 3, lwd = 2)
+                      )
+
     cowplot::plot_grid(
-                 g1, g2, ncol = 1, rel_heights = c(2,3),
+                 g1, g2, ncol = 1, rel_heights = c(10, 15),
                  labels = c("(a) Densités apparentes", "(b) Densité relative"),
                  label_size = 12)
 

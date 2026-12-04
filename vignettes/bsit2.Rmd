@@ -1,8 +1,7 @@
 ---
-title: "Évaluation de l'effet de la TIS renforcée sur la densité relative des oeufs d'*Aedes* - Deuxième phase (mars 2026 - février 2027): `bsit2`"
+title: "Densité relative des oeufs et des femelles"
 subtitle: "Efficacité de la TIS renforcée contre le moustique tigre _Aedes albopictus_"
 date: "`r format(Sys.Date(), '%d %B %Y')`"
-date: 'édité le `r format(Sys.Date(), "%d %B %Y")`'
 author:
 - name: Renaud Lancelot
   affiliation:
@@ -20,21 +19,20 @@ output:
 package: lavsm
 abstract: >
   Cette vignette montre comment estimer la densité relative et le taux
-  de suppression des oeufs d'*Aedes* échantillonnés dans les pièges à
-  oviposition du site traité `bsit2` (Langevin Ouest).
+  de suppression des oeufs et des femelles *Aedes albopictusq*
+  échantillonnés dans les pièges à oviposition (oeufs) et BGS
+  (femelles) du site traité `bsit2` (Langevin Ouest).
   Les jeux de données proviennent de travaux en cours dans le Projet
   [OpTIS](https://optis974.re/) à Saint-Joseph, La Réunion.<br><br>
   **ces données ne sont pas publiques**.
 vignette: >
-  %\VignetteIndexEntry{Densité relative des oeufs d'*Aedes*}
+  %\VignetteIndexEntry{Densité relative des oeufs et des femelles}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 csl: the-lancet.csl
 bibliography: refs.bib
 ---
-`r  options(rmarkdown.html_vignette.check_title = FALSE, width = 100)`
-`r htmltools::img(src = knitr::image_uri("laveval.png"), alt = "Logo", style = "position:absolute;top:10px;right:5px;width:150px;")`   
-<br>
+
 
 # Préambule
 
@@ -59,13 +57,13 @@ connaissance de cause, il est souhaitable de:
 ## Contexte
 
 La collecte, la gestion et l'analyse des données nécessaires à
-l'estimation de la densité relative des oeufs d'*Aedes* est l'une des
-activités du Projet d'Opérationnalisation de la Technique de l'Insecte
-Stérile renforcée (OpTIS, financé par La Région de La Réunion et par
-la Commission Européenne) comme méthode de suppression des populations
-urbaines du moustique tigre _Aedes albopictus_. Elle s'intègre dans la
-composante du suivi et de l'évaluation de l'efficacité entomologique
-de ce projet.
+l'estimation de la densité relative des populations d'oeufs et de
+femelles du moustique *Aedes albopictus* est l'une des activités du
+Projet d'Opérationnalisation de la Technique de l'Insecte Stérile
+renforcée (OpTIS, financé par La Région de La Réunion et par la
+Commission Européenne) comme méthode de suppression. Elle s'intègre
+dans la composante du suivi et de l'évaluation de l'efficacité
+entomologique de ce projet.
 
 ## Objectifs
 
@@ -103,14 +101,13 @@ knitr::opts_chunk$set(
   echo = FALSE,
   warning = FALSE,
   message = FALSE,
-  fig.width = 10,
-  fig.height = 6,
-  dpi = 300
+  fig.width = 12,
+  fig.height = 7,
+  out.width = "100%", 
+  dpi = 600
 )
 
 options(width = 100)
-
-# Chargement des packages requis
 
 library(mgcv)
 library(lattice)
@@ -144,7 +141,7 @@ library(lavsm)
     de lutte pendant une période donnée : $D = 1 - \theta$.
 
 
-```{r "compute", include = T}
+```{r include = T}
 ## densité apparente
 to2 <- lavsd::ovi |>
     cleansd(treated = "bsit2")
@@ -166,11 +163,13 @@ A chaque relevé hebdomadaire et pour chaque piège, le nombre *m*
 d'oeufs observés dans la zone traitée est comparé au nombre d'oeufs
 attendus issus du témoin synthétique (noté $E$). Le ratlo $m/E$, i.e.,
 la densité relative, est une mesure de la TIS renforcée sur la densité
-apparente des oeufs par rapport à la dynamique du témoin synthétique.
+apparente par rapport à la dynamique du témoin synthétique.
 
-## Les données
 
-### Densités apparentes
+### Oeufs
+
+
+#### Densités apparentes
 
 ```{r 'to2'}
 ## densité apparente
@@ -179,61 +178,8 @@ to2 <- lavsd::ovi |>
 summary(to2)
 
 ```
-```{r 'tf2'}
-## densité apparente
-tf2 <- lavsd::bgs |>
-    lavsd::cleansd(treated = "bsit2")
-summary(tf2)
 
-```
-
-
-<!-- ```{r "visu"} -->
-<!-- library(lattice) -->
-<!-- lev <- levels(to2$period) -->
-<!-- myk <- list( -->
-<!--     corner = c(0, 1), x = .001, y = .99, -->
-<!--     background = grey(.99), -->
-<!--     divide = 1, -->
-<!--     text = list(c(levels(to2$treatment), "E"), cex = .8), -->
-<!--     lines  = list(lty = c(rep(1, 3), 2), col = c(2:4, 1), size = 2, lwd = 2)) -->
-<!-- g1 <- xyplot( -->
-<!--     m ~ as.Date(period), -->
-<!--     aspect = 'xy', -->
-<!--     xlab = "", -->
-<!--     ylab = list(expression(italic(m)), -->
-<!--                 cex = .8), -->
-<!--     ylim = c(-5, 190), -->
-<!--     groups = treatment, -->
-<!--     panel = panel.superpose, -->
-<!--     col = 2:4, -->
-<!--     panel.groups = panel.average, -->
-<!--     horizontal = F, -->
-<!--     data = to2, -->
-<!--     scales = list( -->
-<!--         x = list( -->
-<!--             at = seq( -->
-<!--                 as.Date(lev)[1], -->
-<!--                 as.Date(rev(lev))[1], -->
-<!--                 by = '8 weeks' -->
-<!--             ), -->
-<!--             rot = 30 -->
-<!--         ) -->
-<!--     ), -->
-<!--     key = myk) + -->
-<!--     latticeExtra::layer( -->
-<!--                       panel.grid(), -->
-<!--                       under = TRUE) +  -->
-<!--     latticeExtra::layer( -->
-<!--                       panel.abline( -->
-<!--                           v = as.Date("2026-03-05"), -->
-<!--                           col = 2, -->
-<!--                           lty = 3, -->
-<!--                           lwd = 4 -->
-<!--                       )) -->
-
-
-<!-- ``` -->
+#### Densitè relative
 
 Les trois séries (données brutes) ont des profils similaires: pics
 d'incidence assez réguliers (approximativement mensuels) avec un
@@ -249,7 +195,6 @@ sites témoins, pendant environ deux mois (mars-avril 2026). Le
 phénomène s'est ensuite atténué, avec un fort rebond en
 septembre-octobre 2026.
 
-## Témoin synthétique
 
 Le besoin d'un témoin synthétique[@Abadie2010] était évident au vu de
 l'asynchronicité et des différences d'amplitudes des trois séries
@@ -285,6 +230,7 @@ cap <- paste0(
     "avant le début des lâchers de mâles stériles dans le site ",
     "traité `bsit2`"
 )
+
 ```
 
 # Modèle exploratoire sans *a priori*
@@ -306,30 +252,12 @@ cap <- paste0(
   auto-corrélation spatiale (ii) et temporelle (iii) des
   résidus[@Lancelot2017].
 
+
 ```{r "mm1", include = T, fig.cap = cap}
   
 ## un noeud par mois
 mm1 <- mm(so2, startr = "2026-03-05", kn = floor(max(so2$itime) / 4))
-
-g1e <- g1 +
-    xyplot(E ~ as.Date(period), data = so2, lty = "dotted", col = 1)
- 
-g2 <- update(plot(mm1, log = TRUE),
-             ylab = "log(densité relative)")
-
- cowplot::plot_grid(
-             update(g1e,
-                    scales = list(
-                        x = list(
-                            at = seq(as.Date(lev)[1],
-                                     as.Date(rev(lev))[1],
-                                     by = '8 weeks'),
-                            labels = rep("", 10)))) ,
-             g2,
-             ncol = 1, rel_heights = c(1, 1.5),
-             labels = c("(a) Densités apparentes", "(b) Densité relative"),
-             label_size = 12)
-
+plot(mm1, startr = "2026-03-05")
 
 cap <- paste0(
     "Evolution de la densité relative des oeufs d'*Aedes* depuis ",
@@ -358,8 +286,67 @@ l'évolution de la densité relative dans le site traité.
   `bsit2`, elle correspond à une forte densité d'oeufs (jusqu'à
   740/piège/semaine), sans suppression des oeufs, ni stérilité induite.
   
-  
-# Références
+
+### Femelles
+
+
+#### Densités apparentes
+
+```{r 'tf2'}
+## densité apparente
+tf2 <- lavsd::bgs |>
+    lavsd::cleansd(treated = "bsit2")
+summary(tf2)
+
+```
+
+#### Densitè relative
+
+```{r}
+
+ts2 <- tf2 |>
+    expected(startr = "2026-03-05",
+             fam = "poisson")
+
+summary(ts2)
+```
+
+```{r 'ts2', include = T, fig.cap = cap}
+
+plot(ts2, startr = "2026-03-05")
+cap <- paste0(
+    "Densités apparente (m) et attendue femelles *Aedes albopictusXS* ",
+    "avant le début des lâchers de mâles stériles dans le site ",
+    "traité `bsit2`"
+)
+```
+
+```{r, "sf2"}
+## un noeud par mois
+mm2 <- mm(sf2, startr = "2026-03-05", kn = floor(max(sf2$itime) / 2))
+plot(mm2, startr = "2026-03-05")
+
+cap <- paste0(
+    "Evolution de la densité relative des femelles d'*Aedes albopictus* depuis ",
+    "la mise en place du monitoring entomologique."
+)
+
+```
+
+#### Taux de suppression
+
+```{r, include = T, tab.cap = cap}
+cap <- paste0(
+    "Taux de suppression des femelles d'*Aedes albopictus* depuis ",
+    "le sébut des lâchers de mâles stériles."
+    )
+
+tabul(mm2, startr = '2026-03-05') |>
+    print()
+
+```
+
+# Références{-}
 
 <div id="refs"></div>
 
@@ -405,15 +392,10 @@ Equipe du projet OpTIS, volet entomologie
 
 
 
-inancement
+# Financement{-}
 
 Ce travail a bénéficié du soutien des projets OpTIS et InterRiskOI,
 cofinancé par le FEDER via l'Union européenne et la Région
 Réunion. L'Europe s'engage pour La Réunion à travers le FEDER.
 
-```{r, echo = F, fig.width = 9}
-
-knitr::include_graphics("logo_feder.jpg")
-
-```
 
