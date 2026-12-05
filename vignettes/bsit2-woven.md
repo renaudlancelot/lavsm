@@ -207,25 +207,25 @@ mise en œuvre et de sa valeur prédictive.
 De plus, on a com
 
 ```
-##                      SJ00600 offset(log(Ntraps)) SJ00700_L1 SJ00300 VC27000_L1 SJ00600_L1 VC27000
-## Sum of weights:      1.00    1.00                0.98       0.97    0.93       0.88       0.88   
-## N containing models:  742     742                 654        646     617        625        627   
-##                      VC26400 VC25500 VC26100 SJ00500 VC25700 SJ00401 VC25600 SJ00200 VC26900
-## Sum of weights:      0.87    0.87    0.85    0.84    0.81    0.81    0.77    0.77    0.76   
-## N containing models:  624     616     610     616     610     611     613     610     612   
-##                      SJ00101 VC26900_L1 VC26000 VC27400
-## Sum of weights:      0.76    0.76       0.75    0.75   
-## N containing models:  609     609        612     609
+##                      SJ00600 SJ01302 offset(log(Ntraps)) VC27000 SJ00300 VC27000_L1 SJ00500
+## Sum of weights:      1.00    1.00    1.00                0.99    0.99    0.98       0.92   
+## N containing models:  421     421     421                 404     400     388        346   
+##                      SJ00700_L1 VC26100 VC25700 SJ00200 VC26400 VC26000 SJ00101 SJ00401 SJ00600_L1
+## Sum of weights:      0.92       0.90    0.88    0.85    0.81    0.80    0.75    0.73    0.72      
+## N containing models:  353        335     345     338     348     330     341     328     327      
+##                      VC27400 VC26900 VC26900_L1 VC25600
+## Sum of weights:      0.70    0.69    0.68       0.68   
+## N containing models:  324     333     324        330
 ```
 
 ```
-##     treatment           period           m               trap            E              itime   
-##  bsit2   :1580   2025-06-02:  20   Min.   :  0.00   LG11700:  79   Min.   : 13.24   Min.   : 1  
-##  control1:   0   2025-06-09:  20   1st Qu.: 13.00   LG11800:  79   1st Qu.: 33.12   1st Qu.:20  
-##  control2:   0   2025-06-16:  20   Median : 37.50   LG12600:  79   Median : 48.01   Median :40  
-##                  2025-06-23:  20   Mean   : 60.86   LG12700:  79   Mean   : 54.21   Mean   :40  
-##                  2025-06-30:  20   3rd Qu.: 79.00   LG12800:  79   3rd Qu.: 68.66   3rd Qu.:60  
-##                  2025-07-07:  20   Max.   :740.00   LG12901:  79   Max.   :148.10   Max.   :79  
+##     treatment           period           m               trap            E               itime   
+##  bsit2   :1580   2025-06-02:  20   Min.   :  0.00   LG11700:  79   Min.   :  9.861   Min.   : 1  
+##  control1:   0   2025-06-09:  20   1st Qu.: 13.00   LG11800:  79   1st Qu.: 27.280   1st Qu.:20  
+##  control2:   0   2025-06-16:  20   Median : 37.50   LG12600:  79   Median : 51.010   Median :40  
+##                  2025-06-23:  20   Mean   : 60.88   LG12700:  79   Mean   : 52.288   Mean   :40  
+##                  2025-06-30:  20   3rd Qu.: 79.00   LG12800:  79   3rd Qu.: 66.335   3rd Qu.:60  
+##                  2025-07-07:  20   Max.   :740.00   LG12901:  79   Max.   :125.548   Max.   :79  
 ##                  (Other)   :1460                    (Other):1106
 ```
 
@@ -291,29 +291,29 @@ l'évolution de la densité relative dans le site traité.
 ##  bsit2   :420   LG11700:  21   2025-05-20: 58   Min.   : 0.000  
 ##  control1:504   LG11800:  21   2025-06-17: 58   1st Qu.: 0.000  
 ##  control2:294   LG12600:  21   2025-07-15: 58   Median : 1.000  
-##                 LG12700:  21   2025-08-12: 58   Mean   : 1.841  
+##                 LG12700:  21   2025-08-12: 58   Mean   : 1.838  
 ##                 LG12800:  21   2025-09-09: 58   3rd Qu.: 2.000  
 ##                 LG12901:  21   2025-10-07: 58   Max.   :42.000  
 ##                 (Other):1092   (Other)   :870
 ```
 
 ```
-##                      offset(log(Ntraps)) SJ00600 VC26000 SJ01100 VC25200 SJ00800_L1 SJ01401_L1
-## Sum of weights:      1.00                0.97    0.68    0.66    0.54    0.45       0.44      
-## N containing models:   81                  68      44      42      43      41         45      
-##                      SJ00101 VC26300 VC27400
-## Sum of weights:      0.43    0.42    0.41   
-## N containing models:   39      46      37
+##                      offset(log(Ntraps)) SJ00600 VC26000 SJ01100 VC25200 SJ00200 SJ00800_L1 VC27400
+## Sum of weights:      1.00                1.00    0.72    0.65    0.52    0.48    0.44       0.41   
+## N containing models:   69                  68      36      35      36      33      35         34   
+##                      SJ00101 VC26300
+## Sum of weights:      0.40    0.39   
+## N containing models:   34      34
 ```
 
 ```
-##     treatment          period          m               trap           E             itime      
-##  bsit2   :400   2025-06-17: 20   Min.   : 0.000   LG11700: 20   Min.   :0.718   Min.   : 1.00  
-##  control1:  0   2025-07-15: 20   1st Qu.: 0.000   LG11800: 20   1st Qu.:1.230   1st Qu.: 5.75  
-##  control2:  0   2025-08-12: 20   Median : 1.000   LG12600: 20   Median :1.799   Median :10.50  
-##                 2025-09-09: 20   Mean   : 1.788   LG12700: 20   Mean   :1.880   Mean   :10.50  
-##                 2025-10-07: 20   3rd Qu.: 2.000   LG12800: 20   3rd Qu.:2.111   3rd Qu.:15.25  
-##                 2025-11-04: 20   Max.   :22.000   LG12901: 20   Max.   :5.084   Max.   :20.00  
+##     treatment          period          m               trap           E              itime      
+##  bsit2   :400   2025-06-17: 20   Min.   : 0.000   LG11700: 20   Min.   :0.7432   Min.   : 1.00  
+##  control1:  0   2025-07-15: 20   1st Qu.: 0.000   LG11800: 20   1st Qu.:1.1659   1st Qu.: 5.75  
+##  control2:  0   2025-08-12: 20   Median : 1.000   LG12600: 20   Median :1.8103   Median :10.50  
+##                 2025-09-09: 20   Mean   : 1.788   LG12700: 20   Mean   :1.8681   Mean   :10.50  
+##                 2025-10-07: 20   3rd Qu.: 2.000   LG12800: 20   3rd Qu.:2.1535   3rd Qu.:15.25  
+##                 2025-11-04: 20   Max.   :22.000   LG12901: 20   Max.   :4.9263   Max.   :20.00  
 ##                 (Other)   :280                    (Other):280
 ```
 

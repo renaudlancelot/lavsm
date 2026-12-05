@@ -33,7 +33,7 @@ csl: the-lancet.csl
 bibliography: refs.bib
 ---
 
-
+ 
 # Préambule
 
 Pour comprendre ce document et savoir le mettre en œuvre en toute
@@ -344,15 +344,15 @@ cap <- paste0(
 
 #### Taux de suppression
 
-```{r, include = T, results = "asis", tab.cap = cap}
+```{r, "tab1", include = T, results = "asis", tab.cap = cap}
 cap <- paste0(
     "Taux de suppression des femelles d'*Aedes albopictus* depuis ",
     "le début des lâchers de mâles stériles."
     )
 
-tabul(mm2, startr = '2026-03-05') |>
-    print()
-
+tabul(mm2, startr = '2026-03-05',
+      tab.cap = cap)
+ 
 ```
 
 Le taux de suppression des femelles adultes a rapidement augmenté

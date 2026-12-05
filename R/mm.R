@@ -293,6 +293,8 @@ tabul <- function(object, ...){
 ##' @param ... arguments supplémentaires passés aux fonctions en aval.
 ##' @param startr date de début des lâchers de mâles stériles, sous la
 ##'     forme d'une chaîne de caractères au format "yyyy-mm-dd".
+##' @param tab.cap une chaîne de caractères qui constituera le titre
+##'     du tableau. Valeur par défaut: NULL (pas de titre).
 ##' @return Un objet graphique (grOb).
 ##' @details La densité relative doit être **standardisée** pour être
 ##'     interprêtable comme un taux de suppression. Cette
@@ -309,7 +311,7 @@ tabul <- function(object, ...){
 ##' @importFrom kableExtra kable_classic
 ##' @keywords tabulate
 ##' @export
-tabul.fitted_mm <- function(object, ..., startr){
+tabul.fitted_mm <- function(object, ..., startr, tab.cap = NULL){
     lev <- levels(object$fitted.values$period)
     stepd <- as.numeric(as.Date(lev)[2] - as.Date(lev)[1])
     myd <- object$fitted.values |>
@@ -324,7 +326,6 @@ tabul.fitted_mm <- function(object, ..., startr){
                    bs = ifelse(lo/E <= 1, round(1 - lo/E, 2), NA)) |>
         dplyr::select(period, itime, theta, Tobs, Ts, bi, bs) |>
         kableExtra::kable(
-                        format = "html",
                         digits = 2,
                         align = 'c',
                         row.names = F,
@@ -335,12 +336,12 @@ tabul.fitted_mm <- function(object, ..., startr){
                             "observé",
                             "estimé",
                             "Borne inf.",
-                            "Borne sup.")) |>
+                            "Borne sup."),
+                        caption = cap) |>
      add_header_above(header = c(
                           " " = 3,
                           "Taux de suppression" = 2,
                           "IC 95%" = 2)) |>
      kableExtra::kable_classic(full_width = T,
-                               html_font = "Cambria") |>
-     print()
+                               html_font = "Cambria")
  }
