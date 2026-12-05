@@ -1,7 +1,7 @@
 ---
 title: "Densité relative des oeufs et des femelles"
 subtitle: "Efficacité de la TIS renforcée contre le moustique tigre _Aedes albopictus_"
-date: "04 décembre 2026"
+date: "05 décembre 2026"
 author:
 - name: Renaud Lancelot
   affiliation:
@@ -19,7 +19,7 @@ output:
 package: lavsm
 abstract: >
   Cette vignette montre comment estimer la densité relative et le taux
-  de suppression des oeufs et des femelles *Aedes albopictusq*
+  de suppression des oeufs et des femelles *Aedes albopictus*
   échantillonnés dans les pièges à oviposition (oeufs) et BGS
   (femelles) du site traité `bsit2` (Langevin Ouest).
   Les jeux de données proviennent de travaux en cours dans le Projet
@@ -135,7 +135,7 @@ représentant un total de **4640 observations**.
 
 A chaque relevé hebdomadaire et pour chaque piège, le nombre *m*
 d'oeufs observés dans la zone traitée est comparé au nombre d'oeufs
-attendus issus du témoin synthétique (noté $E$). Le ratlo $m/E$, i.e.,
+attendus issus du témoin synthétique (noté $E$). Le ratio $m/E$, i.e.,
 la densité relative, est une mesure de la TIS renforcée sur la densité
 apparente par rapport à la dynamique du témoin synthétique.
 
@@ -151,13 +151,13 @@ apparente par rapport à la dynamique du témoin synthétique.
 ##  bsit2   :1600   LG11700:  80   2025-05-26:  58   Min.   :   0.00  
 ##  control1:1920   LG11800:  80   2025-06-02:  58   1st Qu.:  13.00  
 ##  control2:1120   LG12600:  80   2025-06-09:  58   Median :  39.00  
-##                  LG12700:  80   2025-06-16:  58   Mean   :  59.39  
+##                  LG12700:  80   2025-06-16:  58   Mean   :  59.36  
 ##                  LG12800:  80   2025-06-23:  58   3rd Qu.:  80.00  
 ##                  LG12901:  80   2025-06-30:  58   Max.   :1269.00  
 ##                  (Other):4160   (Other)   :4292
 ```
 
-#### Densitè relative
+#### Densité relative
 
 Les trois séries (données brutes) ont des profils similaires: pics
 d'incidence assez réguliers (approximativement mensuels) avec un
@@ -179,7 +179,7 @@ l'asynchronicité et des différences d'amplitudes des trois séries
 (fig. \@ref(fig:mm1)a). Une approche de moyennage multi-modèles
 pondérés par le poids d'Akaike[@Burnham2002] a été adoptée pour
 estimer la densité attendue, notamment en raison de sa facilité de
-mise en oeuvre et de sa valeur prédictive.
+mise en œuvre et de sa valeur prédictive.
 
 1. On a tout d'abord constitué un pool de pièges, combinant les pièges
    des deux sites témoins.
@@ -192,40 +192,40 @@ mise en oeuvre et de sa valeur prédictive.
    
 3. On a éliminé de cet ensemble de prédicteurs: 
    * les pièges déplacés,
-   * les pièges sans variabilté avant le début des lâchers,
-   * les pièges avex plus de la moitié de valeurs nulles
+   * les pièges sans variabilité avant le début des lâchers,
+   * les pièges avec plus de la moitié de valeurs nulles
 
-4. Les pièges restant ont été triés par corr&lation décroissante
-   (corrélation de Spaerman), et les *k* premiers ont constitué la
-   liste des prédcteurs retenus pour le processeus de multi-model
+4. Les pièges restant ont été triés par corrélation décroissante
+   (corrélation de Spearman), et les *k* premiers ont constitué la
+   liste des prédicteurs retenus pour le processus de multi-model
    averaging[@Burnham2002]. avec *k* la plus petite de ces trois
    valeurs:
    * taille du pool de prédicteurs (pieges) / 2,
-   * nombre de périodes avant le début des lachers * 2
+   * nombre de périodes avant le début des lâchers * 2
    * nombre de pièges dans le site traité
 
 De plus, on a com
 
 ```
 ##                      SJ00600 offset(log(Ntraps)) SJ00700_L1 SJ00300 VC27000_L1 SJ00600_L1 VC27000
-## Sum of weights:      1.00    1.00                0.98       0.97    0.93       0.88       0.87   
-## N containing models:  740     740                 654        644     615        623        625   
-##                      VC26400 VC25500 SJ00500 VC26100 VC25700 SJ00401 SJ00200 VC25600 SJ00101
-## Sum of weights:      0.87    0.87    0.85    0.85    0.81    0.80    0.78    0.77    0.76   
-## N containing models:  621     614     617     608     608     608     608     611     608   
-##                      VC26900 VC26900_L1 VC26000 VC27400
-## Sum of weights:      0.76    0.75       0.75    0.75   
-## N containing models:  611     608        610     607
+## Sum of weights:      1.00    1.00                0.98       0.97    0.93       0.88       0.88   
+## N containing models:  742     742                 654        646     617        625        627   
+##                      VC26400 VC25500 VC26100 SJ00500 VC25700 SJ00401 VC25600 SJ00200 VC26900
+## Sum of weights:      0.87    0.87    0.85    0.84    0.81    0.81    0.77    0.77    0.76   
+## N containing models:  624     616     610     616     610     611     613     610     612   
+##                      SJ00101 VC26900_L1 VC26000 VC27400
+## Sum of weights:      0.76    0.76       0.75    0.75   
+## N containing models:  609     609        612     609
 ```
 
 ```
 ##     treatment           period           m               trap            E              itime   
-##  bsit2   :1580   2025-06-02:  20   Min.   :  0.00   LG11700:  79   Min.   : 13.21   Min.   : 1  
-##  control1:   0   2025-06-09:  20   1st Qu.: 13.00   LG11800:  79   1st Qu.: 32.95   1st Qu.:20  
-##  control2:   0   2025-06-16:  20   Median : 38.00   LG12600:  79   Median : 47.82   Median :40  
-##                  2025-06-23:  20   Mean   : 60.96   LG12700:  79   Mean   : 54.33   Mean   :40  
-##                  2025-06-30:  20   3rd Qu.: 79.00   LG12800:  79   3rd Qu.: 68.22   3rd Qu.:60  
-##                  2025-07-07:  20   Max.   :740.00   LG12901:  79   Max.   :147.62   Max.   :79  
+##  bsit2   :1580   2025-06-02:  20   Min.   :  0.00   LG11700:  79   Min.   : 13.24   Min.   : 1  
+##  control1:   0   2025-06-09:  20   1st Qu.: 13.00   LG11800:  79   1st Qu.: 33.12   1st Qu.:20  
+##  control2:   0   2025-06-16:  20   Median : 37.50   LG12600:  79   Median : 48.01   Median :40  
+##                  2025-06-23:  20   Mean   : 60.86   LG12700:  79   Mean   : 54.21   Mean   :40  
+##                  2025-06-30:  20   3rd Qu.: 79.00   LG12800:  79   3rd Qu.: 68.66   3rd Qu.:60  
+##                  2025-07-07:  20   Max.   :740.00   LG12901:  79   Max.   :148.10   Max.   :79  
 ##                  (Other)   :1460                    (Other):1106
 ```
 
@@ -238,25 +238,25 @@ De plus, on a com
 
 * Objectif: identifier des phases de densité relative en relation avec
   la mise en place de la TIS renforcée, et donner des indications sur
-  le modèle paramétrique à developper pour tester l'efficacité de la
+  le modèle paramétrique à développer pour tester l'efficacité de la
   TIS renforcée.
 
-* A cette fin nous acons utilisé un modéle additif généralisé (GAM),
+* A cette fin nous acons utilisé un modèle additif généralisé (GAM),
   avec une distribution binomiale négative de la réponse, et une
   fonction spline du temps écoulé depuis le début du monitoring,
-  avec un noeud toutes les quatre semaines.
+  avec un nœud toutes les quatre semaines.
   
-  NB le parmètre de surdipersion $(\phi)$ de la distribution binomiale
+  NB le paramètre de surdispersion $(\phi)$ de la distribution binomiale
   négative est une "boite noire" rendant compte globalement des
   différentes composantes de la variance "extra-poissonienne": (i)
-  surdispersion des donnnées (par rapport à la loi de Poisson), et
+  surdispersion des données (par rapport à la loi de Poisson), et
   auto-corrélation spatiale (ii) et temporelle (iii) des
   résidus[@Lancelot2017].
 
 
 <div class="figure">
-<img src="figure/mm1-1.png" alt="Evolution de la densité relative des oeufs d'*Aedes* depuis la mise en place du monitoring." width="100%" />
-<p class="caption">Evolution de la densité relative des oeufs d'*Aedes* depuis la mise en place du monitoring.</p>
+<img src="figure/mm1-1.png" alt="Évolution de la densité relative des oeufs d'*Aedes* depuis la mise en place du monitoring." width="100%" />
+<p class="caption">Évolution de la densité relative des oeufs d'*Aedes* depuis la mise en place du monitoring.</p>
 </div>
 
 La fig.~\@ref(fig:mm1), à l'échelle $log(x+1)$, montre (a) l'évolution
@@ -267,13 +267,13 @@ l'évolution de la densité relative dans le site traité.
 * Avant le début des lâchers, la densité relative fluctue légèrement
   autour de 1, par construction (fig. \@ref(fig:so2).
   
-* A pertir du début des lâchers, la densité apparente dans la zone
-  traitée connaît des oscilllations de plus marquées avec des pics
-  inattendus par rapport au profil saaisonnier antérieur aux lâchers,
+* A partir du début des lâchers, la densité apparente dans la zone
+  traitée connaît des oscillations de plus marquées avec des pics
+  inattendus par rapport au profil saisonnier antérieur aux lâchers,
   et supérieurs à ceux observés dans les deux zones témoins
-  (octobre-novembre 2026). Ces oscillations se retrovent dans la
-  densité relative, démulipliées par l'effet ratio. Cette augmentation
-  parasoxale de la densité apparente et relative des oeufs d'*Aedes*
+  (octobre-novembre 2026). Ces oscillations se retrouvent dans la
+  densité relative, démultipliées par l'effet ratio. Cette augmentation
+  paradoxale de la densité apparente et relative des oeufs d'*Aedes*
   pourrait être expliqué par un phénomène de
   surcompensation[@Evans2022; @Bouyer2023]. En effet, en zone traitée
   `bsit2`, elle correspond à une forte densité d'oeufs (jusqu'à
@@ -283,7 +283,7 @@ l'évolution de la densité relative dans le site traité.
 ### Femelles
 
 
-#### Densités apparentes
+#### Densités apparentes et relative
 
 
 ```
@@ -291,32 +291,29 @@ l'évolution de la densité relative dans le site traité.
 ##  bsit2   :420   LG11700:  21   2025-05-20: 58   Min.   : 0.000  
 ##  control1:504   LG11800:  21   2025-06-17: 58   1st Qu.: 0.000  
 ##  control2:294   LG12600:  21   2025-07-15: 58   Median : 1.000  
-##                 LG12700:  21   2025-08-12: 58   Mean   : 1.837  
+##                 LG12700:  21   2025-08-12: 58   Mean   : 1.841  
 ##                 LG12800:  21   2025-09-09: 58   3rd Qu.: 2.000  
 ##                 LG12901:  21   2025-10-07: 58   Max.   :42.000  
 ##                 (Other):1092   (Other)   :870
 ```
 
-#### Densitè relative
-
-
 ```
-##                      offset(log(Ntraps)) SJ00600 VC26000 SJ01100 VC25200 SJ00800_L1 SJ00101 VC27400
-## Sum of weights:      1.00                0.98    0.68    0.66    0.52    0.46       0.45    0.42   
-## N containing models:   78                  69      42      43      41      37         39      36   
-##                      VC26300 SJ01401_L1
-## Sum of weights:      0.42    0.41      
-## N containing models:   43      40
+##                      offset(log(Ntraps)) SJ00600 VC26000 SJ01100 VC25200 SJ00800_L1 SJ01401_L1
+## Sum of weights:      1.00                0.97    0.68    0.66    0.54    0.45       0.44      
+## N containing models:   81                  68      44      42      43      41         45      
+##                      SJ00101 VC26300 VC27400
+## Sum of weights:      0.43    0.42    0.41   
+## N containing models:   39      46      37
 ```
 
 ```
-##     treatment          period          m               trap           E              itime      
-##  bsit2   :400   2025-06-17: 20   Min.   : 0.000   LG11700: 20   Min.   :0.7232   Min.   : 1.00  
-##  control1:  0   2025-07-15: 20   1st Qu.: 0.000   LG11800: 20   1st Qu.:1.2773   1st Qu.: 5.75  
-##  control2:  0   2025-08-12: 20   Median : 1.000   LG12600: 20   Median :1.7582   Median :10.50  
-##                 2025-09-09: 20   Mean   : 1.782   LG12700: 20   Mean   :1.8779   Mean   :10.50  
-##                 2025-10-07: 20   3rd Qu.: 2.000   LG12800: 20   3rd Qu.:2.1445   3rd Qu.:15.25  
-##                 2025-11-04: 20   Max.   :22.000   LG12901: 20   Max.   :5.2619   Max.   :20.00  
+##     treatment          period          m               trap           E             itime      
+##  bsit2   :400   2025-06-17: 20   Min.   : 0.000   LG11700: 20   Min.   :0.718   Min.   : 1.00  
+##  control1:  0   2025-07-15: 20   1st Qu.: 0.000   LG11800: 20   1st Qu.:1.230   1st Qu.: 5.75  
+##  control2:  0   2025-08-12: 20   Median : 1.000   LG12600: 20   Median :1.799   Median :10.50  
+##                 2025-09-09: 20   Mean   : 1.788   LG12700: 20   Mean   :1.880   Mean   :10.50  
+##                 2025-10-07: 20   3rd Qu.: 2.000   LG12800: 20   3rd Qu.:2.111   3rd Qu.:15.25  
+##                 2025-11-04: 20   Max.   :22.000   LG12901: 20   Max.   :5.084   Max.   :20.00  
 ##                 (Other)   :280                    (Other):280
 ```
 
@@ -343,6 +340,27 @@ l'évolution de la densité relative dans le site traité.
 ## Error:
 ## ! objet 'mm2' introuvable
 ```
+
+Le taux de suppression des femelles adultes a rapidement augmenté
+après le début des lâchers de mâles stériles, atteignant une valeur
+maximale estimée à 64% (IC 95%: [0.42; 0.85]), en mai 2026 au bout de
+11 semaines de lâchers. Cet effet a été éphémère. En effet, le taux de
+suppression est revenu à 0 en juillet 2026. Depuis cette date et
+jusqu'en décembre 2026, la densité relative n'est jamais redescendue
+sous le seuil de 1. Cette observation est cohérente avec la situation
+rapportée dans ce document pour les oeufs.
+
+Elle pose la question de l'opportunité de la poursuite de l'essai de
+TIS renforcée à Saint-Joseph, puisque dans les conditions actuelles
+(décembre 2026), les lâchers de mâles stériles sont associés à une 
+augmentation des densités apparentes et relatives des oeufs et des
+femelles adultes, ce qui ne contribue pas à diminuer le risque de
+transmission des virus de la dengue ou de chikungunya.
+
+D'autre part, cet essai confirme que la TIS renforcée n'est efficace
+que quand les densités de l'espèce cible sont faibles, comme cela a
+été rapporté lors d'essais similaires menés en Espagne et en
+Grèce[@Bouyer2025; @Giatropoulos2025].
 
 # Références{-}
 
