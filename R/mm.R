@@ -55,22 +55,23 @@ mm.expected <- function(object, startr, kn = 6, ...){
         family = nb(),
         data = myd
     )
-
-    p <- predict(mrg, newdata = myd, type = "link", se.fit = TRUE)
-
-    myd <- myd |>
+    myd1 <- myd |>
         dplyr::mutate(
-                   m = m / n,
-                   E = E / n,
-                   mu = exp(p$fit) / n,
-                   lo = exp(p$fit - 1.96 * p$se.fit) / n,
-                   hi = exp(p$fit + 1.96 * p$se.fit)  / n,
-                   n = NULL
+                   E = E/n,
+                   m = m/n,
+                   n = NULL)
+     p <- predict(mrg, newdata = myd1, type = "response", se.fit = TRUE)
+
+    myd1 <- myd1 |>
+        dplyr::mutate(
+                   mu = p$fit,
+                   lo = p$fit - 1.96 * p$se.fit,
+                   hi = p$fit + 1.96 * p$se.fit
                    )
 
-    attr(myd, "cleaned") <- attr(object, "cleaned")
+    attr(myd1, "cleaned") <- attr(object, "cleaned")
     L <- list(
-        fitted.values = myd,
+        fitted.values = myd1,
         model = mrg
     )
     attr(L, which = "startr") <- startr
@@ -309,42 +310,37 @@ tabul <- function(object, ...){
 ##' @keywords tabulate
 ##' @export
 tabul.fitted_mm <- function(object, ..., startr){
+    lev <- levels(object$fitted.values$period)
+    stepd <- as.numeric(as.Date(lev)[2] - as.Date(lev)[1])
     myd <- object$fitted.values |>
         base::subset(
-                   as.Date(period) >= as.Date(startr)
-               ) |>
+                   as.Date(period) >= as.Date(startr)) |>
         dplyr::mutate(
-                   itime = itime - min(itime),
-                   mu = mu / mu[1],
-                   lo = lo / mu[1],
-                   hi = hi / mu[1],
-                   Ts = 1 - mu,
-                   bi = 1 - hi,
-                   bs = 1 - lo) |>
-        dplyr::select(itime, Ts, bi, bs) |>
+                   itime = -1 + (itime - min(itime) + 1) * if(stepd == 7) 1 else 4,
+                   theta = m / E,
+                   Tobs = ifelse(theta <= 1, 1 - theta, NA),
+                   Ts = ifelse(mu/E <= 1, round(1 - mu/E, 2), NA),
+                   bi = ifelse(hi/E <= 1, round(1 - hi/E, 2), NA),
+                   bs = ifelse(lo/E <= 1, round(1 - lo/E, 2), NA)) |>
+        dplyr::select(period, itime, theta, Tobs, Ts, bi, bs) |>
         kableExtra::kable(
                         format = "html",
                         digits = 2,
                         align = 'c',
                         row.names = F,
                         col.names = c(
-                            "Temps écoulé depuis le début des lâchers",
-                            "Taux de suppression estimé",
-                            "Borne inférieure",
-                            "Borne supérieure"),
-                    caption = paste0(
-                        "Taux de suppression estimé par le ",
-                        "modèle marginal bayésien de densité relative ",
-                        "des populations de moustiques (_Aedes albopictus_) exposées ",
-                        "à un programme de TIS renforcée par l'utiliation d'un ",
-                        "inhibiteur de la croissance larvaire : le pyriproxyfène.")) %>%
-                        add_header_above(.,
-                                         header = c(
-                                             " " = 2,
-                                             "Crédibilité bayésienne (95%)" = 2
-                                         )) %>%
-                        kableExtra::kable_classic(.,
-                                        full_width = T,
-                                        html_font = "Cambria") |>
-        print()
+                            "Début de période",
+                            "Nb de lâchers",
+                            "Densité relative",
+                            "observé",
+                            "estimé",
+                            "Borne inf.",
+                            "Borne sup.")) |>
+     add_header_above(header = c(
+                          " " = 3,
+                          "Taux de suppression" = 2,
+                          "IC 95%" = 2)) |>
+     kableExtra::kable_classic(full_width = T,
+                               html_font = "Cambria") |>
+     print()
  }

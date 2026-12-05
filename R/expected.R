@@ -122,10 +122,8 @@ expected <- function(clean, mytraps = traps, startr, fam = "nb", ...) {
     myX1 <- subset(myX, as.Date(period) <= as.Date(startr))
 
     pred_cols <- setdiff(colnames(myX1), c("period", "y", "Ntraps"))
-    k <- if(stepd == 7)
-             min(w - 3, max(1, floor(length(pred_cols)/2)), Ntraps)
-         else
-           min(floor(w/2), max(1, length(pred_cols)), Ntraps)
+    k <- min(w-2, max(1, floor(length(pred_cols)/2)), Ntraps)
+
 
     y_transformed <- log(myX1$y / myX1$Ntraps)
 

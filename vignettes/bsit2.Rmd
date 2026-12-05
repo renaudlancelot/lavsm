@@ -19,7 +19,7 @@ output:
 package: lavsm
 abstract: >
   Cette vignette montre comment estimer la densité relative et le taux
-  de suppression des oeufs et des femelles *Aedes albopictusq*
+  de suppression des oeufs et des femelles *Aedes albopictus*
   échantillonnés dans les pièges à oviposition (oeufs) et BGS
   (femelles) du site traité `bsit2` (Langevin Ouest).
   Les jeux de données proviennent de travaux en cours dans le Projet
@@ -161,7 +161,7 @@ représentant un total de **`r nrow(to2)` observations**.
 
 A chaque relevé hebdomadaire et pour chaque piège, le nombre *m*
 d'oeufs observés dans la zone traitée est comparé au nombre d'oeufs
-attendus issus du témoin synthétique (noté $E$). Le ratlo $m/E$, i.e.,
+attendus issus du témoin synthétique (noté $E$). Le ratio $m/E$, i.e.,
 la densité relative, est une mesure de la TIS renforcée sur la densité
 apparente par rapport à la dynamique du témoin synthétique.
 
@@ -179,7 +179,7 @@ summary(to2)
 
 ```
 
-#### Densitè relative
+#### Densité relative
 
 Les trois séries (données brutes) ont des profils similaires: pics
 d'incidence assez réguliers (approximativement mensuels) avec un
@@ -201,17 +201,32 @@ l'asynchronicité et des différences d'amplitudes des trois séries
 (fig. \@ref(fig:mm1)a). Une approche de moyennage multi-modèles
 pondérés par le poids d'Akaike[@Burnham2002] a été adoptée pour
 estimer la densité attendue, notamment en raison de sa facilité de
-mise en oeuvre et de sa valeur prédictive, avec un contrôle du risque
-de surajustement obtenu en limitant, pour chaque modèle ajusté, le
-nombre de prédicteurs (plèges) à la plus petite des trois valeurs:
+mise en œuvre et de sa valeur prédictive.
 
-* nombre de lignes du fichier analysé,
-* nombre de colonnes de ce même fichier,
-* nombre de périodes avant le début des lachers, 
+1. On a tout d'abord constitué un pool de pièges, combinant les pièges
+   des deux sites témoins.
+   
+2. Afin de tenir compte de l'asynchronicité des pics de densité
+   apparente d'un site à l'autre, on a défini pour chaque piège un
+   piège décalé, c'est-à-dire avec la même série de valeurs décalée de
+   la première période (7 jours pour les oeufs, 28 jours pour les
+   femelles). 
+   
+3. On a éliminé de cet ensemble de prédicteurs: 
+   * les pièges déplacés,
+   * les pièges sans variabilité avant le début des lâchers,
+   * les pièges avec plus de la moitié de valeurs nulles
 
-chacun de ces nombres étant de plus divisé par deux, et en prenant
-l'entier immédiatement inférieur au résultat.
+4. Les pièges restant ont été triés par corrélation décroissante
+   (corrélation de Spearman), et les *k* premiers ont constitué la
+   liste des prédicteurs retenus pour le processus de multi-model
+   averaging[@Burnham2002]. avec *k* la plus petite de ces trois
+   valeurs:
+   * taille du pool de prédicteurs (pieges) / 2,
+   * nombre de périodes avant le début des lâchers * 2
+   * nombre de pièges dans le site traité
 
+De plus, on a com
 ```{r 'so2_E', include = T}
 traps <- lavsd::traps
 so2 <- to2 |>
@@ -237,18 +252,18 @@ cap <- paste0(
 
 * Objectif: identifier des phases de densité relative en relation avec
   la mise en place de la TIS renforcée, et donner des indications sur
-  le modèle paramétrique à developper pour tester l'efficacité de la
+  le modèle paramétrique à développer pour tester l'efficacité de la
   TIS renforcée.
 
-* A cette fin nous acons utilisé un modéle additif généralisé (GAM),
+* A cette fin nous acons utilisé un modèle additif généralisé (GAM),
   avec une distribution binomiale négative de la réponse, et une
   fonction spline du temps écoulé depuis le début du monitoring,
-  avec un noeud toutes les quatre semaines.
+  avec un nœud toutes les quatre semaines.
   
-  NB le parmètre de surdipersion $(\phi)$ de la distribution binomiale
+  NB le paramètre de surdispersion $(\phi)$ de la distribution binomiale
   négative est une "boite noire" rendant compte globalement des
   différentes composantes de la variance "extra-poissonienne": (i)
-  surdispersion des donnnées (par rapport à la loi de Poisson), et
+  surdispersion des données (par rapport à la loi de Poisson), et
   auto-corrélation spatiale (ii) et temporelle (iii) des
   résidus[@Lancelot2017].
 
@@ -260,7 +275,7 @@ mm1 <- mm(so2, startr = "2026-03-05", kn = floor(max(so2$itime) / 4))
 plot(mm1, startr = "2026-03-05")
 
 cap <- paste0(
-    "Evolution de la densité relative des oeufs d'*Aedes* depuis ",
+    "Évolution de la densité relative des oeufs d'*Aedes* depuis ",
     "la mise en place du monitoring."
 )
 
@@ -274,13 +289,13 @@ l'évolution de la densité relative dans le site traité.
 * Avant le début des lâchers, la densité relative fluctue légèrement
   autour de 1, par construction (fig. \@ref(fig:so2).
   
-* A pertir du début des lâchers, la densité apparente dans la zone
-  traitée connaît des oscilllations de plus marquées avec des pics
-  inattendus par rapport au profil saaisonnier antérieur aux lâchers,
+* A partir du début des lâchers, la densité apparente dans la zone
+  traitée connaît des oscillations de plus marquées avec des pics
+  inattendus par rapport au profil saisonnier antérieur aux lâchers,
   et supérieurs à ceux observés dans les deux zones témoins
-  (octobre-novembre 2026). Ces oscillations se retrovent dans la
-  densité relative, démulipliées par l'effet ratio. Cette augmentation
-  parasoxale de la densité apparente et relative des oeufs d'*Aedes*
+  (octobre-novembre 2026). Ces oscillations se retrouvent dans la
+  densité relative, démultipliées par l'effet ratio. Cette augmentation
+  paradoxale de la densité apparente et relative des oeufs d'*Aedes*
   pourrait être expliqué par un phénomène de
   surcompensation[@Evans2022; @Bouyer2023]. En effet, en zone traitée
   `bsit2`, elle correspond à une forte densité d'oeufs (jusqu'à
@@ -290,19 +305,13 @@ l'évolution de la densité relative dans le site traité.
 ### Femelles
 
 
-#### Densités apparentes
+#### Densités apparentes et relative
 
 ```{r 'tf2'}
 ## densité apparente
 tf2 <- lavsd::bgs |>
     lavsd::cleansd(treated = "bsit2")
 summary(tf2)
-
-```
-
-#### Densitè relative
-
-```{r}
 
 ts2 <- tf2 |>
     expected(startr = "2026-03-05",
@@ -315,19 +324,19 @@ summary(ts2)
 
 plot(ts2, startr = "2026-03-05")
 cap <- paste0(
-    "Densités apparente (m) et attendue femelles *Aedes albopictusXS* ",
+    "Densités apparente (m) et attendue femelles *Aedes albopictus* ",
     "avant le début des lâchers de mâles stériles dans le site ",
     "traité `bsit2`"
 )
 ```
 
-```{r, "sf2"}
-## un noeud par mois
+```{r, "sf2", include = T}
+## un noeud par moi
 mm2 <- mm(sf2, startr = "2026-03-05", kn = floor(max(sf2$itime) / 2))
 plot(mm2, startr = "2026-03-05")
 
 cap <- paste0(
-    "Evolution de la densité relative des femelles d'*Aedes albopictus* depuis ",
+    "Évolution de la densité relative des femelles d'*Aedes albopictus* depuis ",
     "la mise en place du monitoring entomologique."
 )
 
@@ -335,16 +344,37 @@ cap <- paste0(
 
 #### Taux de suppression
 
-```{r, include = T, tab.cap = cap}
+```{r, include = T, results = "asis", tab.cap = cap}
 cap <- paste0(
     "Taux de suppression des femelles d'*Aedes albopictus* depuis ",
-    "le sébut des lâchers de mâles stériles."
+    "le début des lâchers de mâles stériles."
     )
 
 tabul(mm2, startr = '2026-03-05') |>
     print()
 
 ```
+
+Le taux de suppression des femelles adultes a rapidement augmenté
+après le début des lâchers de mâles stériles, atteignant une valeur
+maximale estimée à 64% (IC 95%: [0.42; 0.85]), en mai 2026 au bout de
+11 semaines de lâchers. Cet effet a été éphémère. En effet, le taux de
+suppression est revenu à 0 en juillet 2026. Depuis cette date et
+jusqu'en décembre 2026, la densité relative n'est jamais redescendue
+sous le seuil de 1. Cette observation est cohérente avec la situation
+rapportée dans ce document pour les oeufs.
+
+Elle pose la question de l'opportunité de la poursuite de l'essai de
+TIS renforcée à Saint-Joseph, puisque dans les conditions actuelles
+(décembre 2026), les lâchers de mâles stériles sont associés à une 
+augmentation des densités apparentes et relatives des oeufs et des
+femelles adultes, ce qui ne contribue pas à diminuer le risque de
+transmission des virus de la dengue ou de chikungunya.
+
+D'autre part, cet essai confirme que la TIS renforcée n'est efficace
+que quand les densités de l'espèce cible sont faibles, comme cela a
+été rapporté lors d'essais similaires menés en Espagne et en
+Grèce[@Bouyer2025; @Giatropoulos2025].
 
 # Références{-}
 
