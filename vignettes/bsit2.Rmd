@@ -332,7 +332,7 @@ cap <- paste0(
 
 ```{r, "sf2", include = T}
 ## un noeud par moi
-mm2 <- mm(sf2, startr = "2026-03-05", kn = floor(max(sf2$itime) / 2))
+mm2 <- mm(ts2, startr = "2026-03-05", kn = floor(max(ts2$itime) / 2))
 plot(mm2, startr = "2026-03-05")
 
 cap <- paste0(
@@ -344,15 +344,15 @@ cap <- paste0(
 
 #### Taux de suppression
 
-```{r, "tab1", include = T, results = "asis", tab.cap = cap}
+```{r, "tab1", results = "asis", include = T}
 cap <- paste0(
     "Taux de suppression des femelles d'*Aedes albopictus* depuis ",
-    "le début des lâchers de mâles stériles."
+    "le début des lâchers de mâles stériles dans le site traité `bsit2`."
     )
 
-tabul(mm2, startr = '2026-03-05',
+tabul(mm2,
+      startr = '2026-03-05',
       tab.cap = cap)
- 
 ```
 
 Le taux de suppression des femelles adultes a rapidement augmenté
@@ -429,3 +429,8 @@ cofinancé par le FEDER via l'Union européenne et la Région
 Réunion. L'Europe s'engage pour La Réunion à travers le FEDER.
 
 
+<!-- ```{r include = TRUE, fig.width = 9, echo = FALSE} -->
+
+<!-- knitr::include_graphics('logo_feder.jpg') -->
+
+<!-- ```  -->

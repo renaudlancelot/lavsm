@@ -4,7 +4,7 @@
 \alias{tabul.fitted_mm}
 \title{Tableau du taux de suppression}
 \usage{
-\method{tabul}{fitted_mm}(object, ..., startr)
+\method{tabul}{fitted_mm}(object, ..., startr, tab.cap = NULL)
 }
 \arguments{
 \item{object}{de classe \code{mm}, output de la fonction éponyme.}
@@ -13,6 +13,9 @@
 
 \item{startr}{date de début des lâchers de mâles stériles, sous la
 forme d'une chaîne de caractères au format "yyyy-mm-dd".}
+
+\item{tab.cap}{une chaîne de caractères qui constituera le titre
+du tableau. Valeur par défaut: NULL (pas de titre).}
 }
 \value{
 Un objet graphique (grOb).

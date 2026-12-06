@@ -306,42 +306,43 @@ tabul <- function(object, ...){
 ##'     plutôt que les variations saisonnières, considérables avec les
 ##'     moustiques _Aedes_, on ramène la densité prédite à 1 à $t_0$
 ##'     (début des lâchers).
-##' @importFrom kableExtra kable
-##' @importFrom kableExtra add_header_above
-##' @importFrom kableExtra kable_classic
+##' @importFrom kableExtra kable add_header_above kable_classic
 ##' @keywords tabulate
 ##' @export
 tabul.fitted_mm <- function(object, ..., startr, tab.cap = NULL){
+    library(kableExtra)
     lev <- levels(object$fitted.values$period)
     stepd <- as.numeric(as.Date(lev)[2] - as.Date(lev)[1])
-    myd <- object$fitted.values |>
+    myd <- object$fitted.values %>%
         base::subset(
-                   as.Date(period) >= as.Date(startr)) |>
+                   as.Date(period) >= as.Date(startr)) %>%
         dplyr::mutate(
                    itime = -1 + (itime - min(itime) + 1) * if(stepd == 7) 1 else 4,
                    theta = m / E,
                    Tobs = ifelse(theta <= 1, 1 - theta, NA),
                    Ts = ifelse(mu/E <= 1, round(1 - mu/E, 2), NA),
                    bi = ifelse(hi/E <= 1, round(1 - hi/E, 2), NA),
-                   bs = ifelse(lo/E <= 1, round(1 - lo/E, 2), NA)) |>
-        dplyr::select(period, itime, theta, Tobs, Ts, bi, bs) |>
-        kableExtra::kable(
-                        digits = 2,
-                        align = 'c',
-                        row.names = F,
-                        col.names = c(
-                            "Début de période",
-                            "Nb de lâchers",
-                            "Densité relative",
-                            "observé",
-                            "estimé",
-                            "Borne inf.",
-                            "Borne sup."),
-                        caption = cap) |>
-     add_header_above(header = c(
-                          " " = 3,
-                          "Taux de suppression" = 2,
-                          "IC 95%" = 2)) |>
-     kableExtra::kable_classic(full_width = T,
-                               html_font = "Cambria")
+                   bs = ifelse(lo/E <= 1, round(1 - lo/E, 2), NA)) %>%
+        dplyr::select(period, itime, theta, Tobs, Ts, bi, bs) %>%
+        kable(
+            format = 'html',
+            digits = 2,
+            align = 'c',
+            row.names = F,
+            col.names = c(
+                "Début de période",
+                "Nb de lâchers",
+                "Densité relative",
+                "observé",
+                "estimé",
+                "Borne inf.",
+                "Borne sup."),
+            booktab = TRUE,
+            caption = cap) %>%
+        add_header_above(header = c(
+                             " " = 3,
+                             "Taux de suppression" = 2,
+                             "IC 95%" = 2)) %>%
+        kable_styling(bootstrap_options = c("striped", "hover")) %>%
+        cat()
  }

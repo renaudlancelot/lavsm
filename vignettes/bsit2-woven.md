@@ -33,7 +33,7 @@ csl: the-lancet.csl
 bibliography: refs.bib
 ---
 
-
+ 
 # Préambule
 
 Pour comprendre ce document et savoir le mettre en œuvre en toute
@@ -151,7 +151,7 @@ apparente par rapport à la dynamique du témoin synthétique.
 ##  bsit2   :1600   LG11700:  80   2025-05-26:  58   Min.   :   0.00  
 ##  control1:1920   LG11800:  80   2025-06-02:  58   1st Qu.:  13.00  
 ##  control2:1120   LG12600:  80   2025-06-09:  58   Median :  39.00  
-##                  LG12700:  80   2025-06-16:  58   Mean   :  59.36  
+##                  LG12700:  80   2025-06-16:  58   Mean   :  59.35  
 ##                  LG12800:  80   2025-06-23:  58   3rd Qu.:  80.00  
 ##                  LG12901:  80   2025-06-30:  58   Max.   :1269.00  
 ##                  (Other):4160   (Other)   :4292
@@ -207,25 +207,25 @@ mise en œuvre et de sa valeur prédictive.
 De plus, on a com
 
 ```
-##                      SJ00600 SJ01302 offset(log(Ntraps)) VC27000 SJ00300 VC27000_L1 SJ00500
-## Sum of weights:      1.00    1.00    1.00                0.99    0.99    0.98       0.92   
-## N containing models:  421     421     421                 404     400     388        346   
-##                      SJ00700_L1 VC26100 VC25700 SJ00200 VC26400 VC26000 SJ00101 SJ00401 SJ00600_L1
-## Sum of weights:      0.92       0.90    0.88    0.85    0.81    0.80    0.75    0.73    0.72      
-## N containing models:  353        335     345     338     348     330     341     328     327      
-##                      VC27400 VC26900 VC26900_L1 VC25600
-## Sum of weights:      0.70    0.69    0.68       0.68   
-## N containing models:  324     333     324        330
+##                      SJ00600 offset(log(Ntraps)) SJ00700_L1 SJ00300 VC27000_L1 SJ00600_L1 VC26400
+## Sum of weights:      1.00    1.00                0.98       0.97    0.92       0.88       0.87   
+## N containing models:  745     745                 653        650     619        628        627   
+##                      VC25500 VC27000 VC26100 SJ00500 VC25700 SJ00401 VC25600 SJ00200 SJ00101
+## Sum of weights:      0.87    0.87    0.85    0.84    0.82    0.80    0.78    0.77    0.77   
+## N containing models:  619     627     613     618     613     613     615     613     614   
+##                      VC26900 VC26900_L1 VC26000 VC27400
+## Sum of weights:      0.77    0.76       0.75    0.75   
+## N containing models:  614     612        615     612
 ```
 
 ```
-##     treatment           period           m               trap            E               itime   
-##  bsit2   :1580   2025-06-02:  20   Min.   :  0.00   LG11700:  79   Min.   :  9.861   Min.   : 1  
-##  control1:   0   2025-06-09:  20   1st Qu.: 13.00   LG11800:  79   1st Qu.: 27.280   1st Qu.:20  
-##  control2:   0   2025-06-16:  20   Median : 37.50   LG12600:  79   Median : 51.010   Median :40  
-##                  2025-06-23:  20   Mean   : 60.88   LG12700:  79   Mean   : 52.288   Mean   :40  
-##                  2025-06-30:  20   3rd Qu.: 79.00   LG12800:  79   3rd Qu.: 66.335   3rd Qu.:60  
-##                  2025-07-07:  20   Max.   :740.00   LG12901:  79   Max.   :125.548   Max.   :79  
+##     treatment           period           m               trap            E              itime   
+##  bsit2   :1580   2025-06-02:  20   Min.   :  0.00   LG11700:  79   Min.   : 13.44   Min.   : 1  
+##  control1:   0   2025-06-09:  20   1st Qu.: 13.00   LG11800:  79   1st Qu.: 32.86   1st Qu.:20  
+##  control2:   0   2025-06-16:  20   Median : 38.00   LG12600:  79   Median : 47.69   Median :40  
+##                  2025-06-23:  20   Mean   : 60.95   LG12700:  79   Mean   : 54.32   Mean   :40  
+##                  2025-06-30:  20   3rd Qu.: 79.00   LG12800:  79   3rd Qu.: 67.68   3rd Qu.:60  
+##                  2025-07-07:  20   Max.   :740.00   LG12901:  79   Max.   :143.94   Max.   :79  
 ##                  (Other)   :1460                    (Other):1106
 ```
 
@@ -291,29 +291,29 @@ l'évolution de la densité relative dans le site traité.
 ##  bsit2   :420   LG11700:  21   2025-05-20: 58   Min.   : 0.000  
 ##  control1:504   LG11800:  21   2025-06-17: 58   1st Qu.: 0.000  
 ##  control2:294   LG12600:  21   2025-07-15: 58   Median : 1.000  
-##                 LG12700:  21   2025-08-12: 58   Mean   : 1.838  
+##                 LG12700:  21   2025-08-12: 58   Mean   : 1.832  
 ##                 LG12800:  21   2025-09-09: 58   3rd Qu.: 2.000  
 ##                 LG12901:  21   2025-10-07: 58   Max.   :42.000  
 ##                 (Other):1092   (Other)   :870
 ```
 
 ```
-##                      offset(log(Ntraps)) SJ00600 VC26000 SJ01100 VC25200 SJ00200 SJ00800_L1 VC27400
-## Sum of weights:      1.00                1.00    0.72    0.65    0.52    0.48    0.44       0.41   
-## N containing models:   69                  68      36      35      36      33      35         34   
-##                      SJ00101 VC26300
-## Sum of weights:      0.40    0.39   
-## N containing models:   34      34
+##                      offset(log(Ntraps)) SJ00600 VC26000 SJ01100 VC25200 SJ00800_L1 SJ01401_L1
+## Sum of weights:      1.00                0.96    0.67    0.65    0.54    0.45       0.44      
+## N containing models:   85                  69      46      45      46      42         47      
+##                      SJ00101 VC26300 VC27400
+## Sum of weights:      0.44    0.42    0.42   
+## N containing models:   41      50      39
 ```
 
 ```
 ##     treatment          period          m               trap           E              itime      
-##  bsit2   :400   2025-06-17: 20   Min.   : 0.000   LG11700: 20   Min.   :0.7432   Min.   : 1.00  
-##  control1:  0   2025-07-15: 20   1st Qu.: 0.000   LG11800: 20   1st Qu.:1.1659   1st Qu.: 5.75  
-##  control2:  0   2025-08-12: 20   Median : 1.000   LG12600: 20   Median :1.8103   Median :10.50  
-##                 2025-09-09: 20   Mean   : 1.788   LG12700: 20   Mean   :1.8681   Mean   :10.50  
-##                 2025-10-07: 20   3rd Qu.: 2.000   LG12800: 20   3rd Qu.:2.1535   3rd Qu.:15.25  
-##                 2025-11-04: 20   Max.   :22.000   LG12901: 20   Max.   :4.9263   Max.   :20.00  
+##  bsit2   :400   2025-06-17: 20   Min.   : 0.000   LG11700: 20   Min.   :0.7139   Min.   : 1.00  
+##  control1:  0   2025-07-15: 20   1st Qu.: 0.000   LG11800: 20   1st Qu.:1.2461   1st Qu.: 5.75  
+##  control2:  0   2025-08-12: 20   Median : 1.000   LG12600: 20   Median :1.7610   Median :10.50  
+##                 2025-09-09: 20   Mean   : 1.785   LG12700: 20   Mean   :1.8618   Mean   :10.50  
+##                 2025-10-07: 20   3rd Qu.: 2.000   LG12800: 20   3rd Qu.:2.0724   3rd Qu.:15.25  
+##                 2025-11-04: 20   Max.   :22.000   LG12901: 20   Max.   :5.0575   Max.   :20.00  
 ##                 (Other)   :280                    (Other):280
 ```
 
@@ -341,7 +341,7 @@ l'évolution de la densité relative dans le site traité.
 ## ! objet 'mm2' introuvable
 ```
 
-Le taux de suppression des femelles adultes a rapidement augmenté
+L*e taux de suppression des femelles adultes a rapidement augmenté
 après le début des lâchers de mâles stériles, atteignant une valeur
 maximale estimée à 64% (IC 95%: [0.42; 0.85]), en mai 2026 au bout de
 11 semaines de lâchers. Cet effet a été éphémère. En effet, le taux de

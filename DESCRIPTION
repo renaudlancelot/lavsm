@@ -14,3 +14,22 @@ Language: fr
 Suggests: 
     testthat (>= 3.0.0)
 Config/testthat/edition: 3
+Depends:
+    INLAspacetime,
+    MuMIn,
+    RColorBrewer,
+    cowplot,
+    dplyr,
+    fields,
+    fmesher,
+    inlabru,
+    kableExtra,
+    lattice,
+    latticeExtra,
+    lubridate,
+    methods,
+    mgcv,
+    rasterVis,
+    reshape2,
+    sf,
+    terra
