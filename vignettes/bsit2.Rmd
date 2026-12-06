@@ -149,9 +149,7 @@ lev <- levels(to2$period)
 
 ```
 
-# Matériel et Méthodes
-
-## Dispositif de terrain
+# Dispositif de terrain
 
 Le monitoring porte sur 75 pièges ovitraps relevés à un pas de temps hebdomadaire
 durant 80 semaines consécutives, du
@@ -195,7 +193,6 @@ sites témoins, pendant environ deux mois (mars-avril 2026). Le
 phénomène s'est ensuite atténué, avec un fort rebond en
 septembre-octobre 2026.
 
-
 Le besoin d'un témoin synthétique[@Abadie2010] était évident au vu de
 l'asynchronicité et des différences d'amplitudes des trois séries
 (fig. \@ref(fig:mm1)a). Une approche de moyennage multi-modèles
@@ -222,11 +219,22 @@ mise en œuvre et de sa valeur prédictive.
    liste des prédicteurs retenus pour le processus de multi-model
    averaging[@Burnham2002]. avec *k* la plus petite de ces trois
    valeurs:
-   * taille du pool de prédicteurs (pieges) / 2,
-   * nombre de périodes avant le début des lâchers * 2
+   * taille du pool de prédicteurs (pieges) - 2,
+   * nombre de périodes avant le début des lâchers / 2
    * nombre de pièges dans le site traité
 
-De plus, on a com
+5. Tous les modèles possibles avec *k*, *k-1*, *k-2* et *k-3*
+   prédicteurs ont été ajustés. Nous avons imposéé des séries longues
+   de prédicteurs pour maintenir l'auto-corrélation spatiale. En
+   corollaire, nous avons classé ces modèles selon le critère
+   d'information d'Akaike corrigé pour les échantillons de petites
+   taille par rapport au nombre de prédicteurs (AICc): les modàles
+   ayant un nombre élevé de prédicteurs sont pénalisés. Nous avons
+   considéré comme plausibles les modéles ayant un $\Delta_{AICc} < 7$
+   par rapport au meilleur modèle. La densité attendue a été estimée
+   par la moyenne des valeurs prédites par ces modèles plausibles,
+   pondérés par $\Delta_{AICc}$.
+   
 ```{r 'so2_E', include = T}
 traps <- lavsd::traps
 so2 <- to2 |>
@@ -248,24 +256,23 @@ cap <- paste0(
 
 ```
 
-# Modèle exploratoire sans *a priori*
+# Modèle sans *a priori*
 
-* Objectif: identifier des phases de densité relative en relation avec
-  la mise en place de la TIS renforcée, et donner des indications sur
-  le modèle paramétrique à développer pour tester l'efficacité de la
-  TIS renforcée.
-
-* A cette fin nous acons utilisé un modèle additif généralisé (GAM),
+* Objectif: identifier des profils de densité relative en relation
+  avec la mise en place de la TIS renforcée
+  
+* A cette fin nous avons utilisé un modèle additif généralisé (GAM),
   avec une distribution binomiale négative de la réponse, et une
   fonction spline du temps écoulé depuis le début du monitoring,
-  avec un nœud toutes les quatre semaines.
+  avec un nœud toutes les deux pérides (deux semaines pour les oeufsn 8
+  semaines pour les femelles).
   
-  NB le paramètre de surdispersion $(\phi)$ de la distribution binomiale
-  négative est une "boite noire" rendant compte globalement des
-  différentes composantes de la variance "extra-poissonienne": (i)
-  surdispersion des données (par rapport à la loi de Poisson), et
-  auto-corrélation spatiale (ii) et temporelle (iii) des
-  résidus[@Lancelot2017].
+  NB le paramètre de surdispersion $(\phi)$ de la distribution
+  binomiale négative est une "boite noire" rendant compte globalement
+  des différentes composantes de la variance
+  "extra-poissonienne"[@Golstein2011]: (i) surdispersion des
+  données (par rapport à la loi de Poisson), et auto-corrélation
+  spatiale (ii) et temporelle (iii) des résidus[@Lancelot2017].
 
 
 ```{r "mm1", include = T, fig.cap = cap}

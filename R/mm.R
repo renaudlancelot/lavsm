@@ -343,6 +343,6 @@ tabul.fitted_mm <- function(object, ..., startr, tab.cap = NULL){
                              " " = 3,
                              "Taux de suppression" = 2,
                              "IC 95%" = 2)) %>%
-        kable_styling(bootstrap_options = c("striped", "hover")) %>%
+        kable_classic(full_width = TRUE, html_font = "sans-serif") %>%
         cat()
  }
