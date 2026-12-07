@@ -132,20 +132,20 @@ expected <- function(clean, mytraps = traps, startr, fam = "nb", ...) {
     })
     cors <- sort(abs(cors[!is.na(cors)]), decreasing = TRUE)
     top_preds <- names(cors)[seq_len(min(k, length(cors)))]
+    top_predsm2 <- top_preds[-(1:2)]
 
 
-    if (stepd == 7 & length(top_preds[-1]) == 0)
-        stop("Aucun prédicteur valide trouvé.")
-
-    if (stepd != 7 & length(top_preds) == 0)
+    if (length(top_predsm2) == 0)
         stop("Aucun prédicteur valide trouvé.")
 
     form <- if(stepd == 7)
-                as.formula(paste("y ~",
-                                 paste(top_preds[-1], collapse = " + "), "+ offset(log(Ntraps))"))
+                as.formula(
+                    paste("y ~",
+                          paste(top_predsm2, collapse = " + "), "+ offset(log(Ntraps))"))
             else
-                as.formula(paste("y ~",
-                                 paste(top_preds, collapse = " + "), "+ offset(log(Ntraps))"))
+                as.formula(
+                    paste("y ~",
+                          paste(top_preds, collapse = " + "), "+ offset(log(Ntraps))"))
 
     ## 6. Modélisation et dredge
     fm <- switch(
@@ -157,7 +157,7 @@ expected <- function(clean, mytraps = traps, startr, fam = "nb", ...) {
     mydredge <- MuMIn::dredge(
                            fm,
                            fixed = "offset(log(Ntraps))",
-                           m.lim = c(k-3, k),
+                           m.lim = c(max(2, k-3), k),
                            rank = "AICc",
                            evaluate = FALSE)
 

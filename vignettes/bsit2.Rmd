@@ -261,18 +261,18 @@ cap <- paste0(
 * Objectif: identifier des profils de densité relative en relation
   avec la mise en place de la TIS renforcée
   
-* A cette fin nous avons utilisé un modèle additif généralisé (GAM),
-  avec une distribution binomiale négative de la réponse, et une
-  fonction spline du temps écoulé depuis le début du monitoring,
-  avec un nœud toutes les deux pérides (deux semaines pour les oeufsn 8
+* Nous avons utilisé un modèle additif généralisé (GAM), avec une
+  distribution binomiale négative de la réponse, et une fonction
+  spline du nombre de périodes depuis le début du monitoring, avec un
+  nœud toutes les deux périodes (deux semaines pour les oeufs, 8
   semaines pour les femelles).
   
-  NB le paramètre de surdispersion $(\phi)$ de la distribution
+  NB: le paramètre de surdispersion $(\phi)$ de la distribution
   binomiale négative est une "boite noire" rendant compte globalement
   des différentes composantes de la variance
-  "extra-poissonienne"[@Golstein2011]: (i) surdispersion des
-  données (par rapport à la loi de Poisson), et auto-corrélation
-  spatiale (ii) et temporelle (iii) des résidus[@Lancelot2017].
+  "extra-poissonienne"[@Goldstein2018]: (i) surdispersion des données
+  (par rapport à la loi de Poisson), et auto-corrélation spatiale (ii)
+  et temporelle (iii) des résidus[@Lancelot2017].
 
 
 ```{r "mm1", include = T, fig.cap = cap}
@@ -362,14 +362,14 @@ tabul(mm2,
       tab.cap = cap)
 ```
 
-Le taux de suppression des femelles adultes a rapidement augmenté
-après le début des lâchers de mâles stériles, atteignant une valeur
-maximale estimée à 64% (IC 95%: [0.42; 0.85]), en mai 2026 au bout de
-11 semaines de lâchers. Cet effet a été éphémère. En effet, le taux de
-suppression est revenu à 0 en juillet 2026. Depuis cette date et
-jusqu'en décembre 2026, la densité relative n'est jamais redescendue
-sous le seuil de 1. Cette observation est cohérente avec la situation
-rapportée dans ce document pour les oeufs.
+Le taux de suppression des femelles a rapidement augmenté après le
+début des lâchers de mâles stériles, atteignant une valeur maximale
+estimée à 72% (IC 95%: [53; 91]), en mai 2026 au bout de 11 semaines
+de lâchers. Cet effet a été éphémère. En effet, le taux de suppression
+est revenu à 0 en juillet 2026. Depuis cette date et jusqu'en décembre
+2026, la densité relative n'est jamais redescendue sous le seuil
+de 1. Cette observation est cohérente avec la situation rapportée dans
+ce document pour les oeufs.
 
 Elle pose la question de l'opportunité de la poursuite de l'essai de
 TIS renforcée à Saint-Joseph, puisque dans les conditions actuelles
@@ -395,7 +395,7 @@ Equipe du projet OpTIS, volet entomologie
 * Coordinateur du projet OpTIS : Jérémy Bouyer^1^ 
 
 * Responsable Production d'_Aedes albopictus_ mâles stériles: Cécile
-0  Brengues^2^
+  Brengues^2^
 
 * Insectarium IRD de Sainte-Clotilde: Waka Mamaï, Anthony Herbin^2^,
   Lise Monti^2^, Mathieu Whiteside^2^, Agnès Violet^1^
@@ -431,9 +431,9 @@ Equipe du projet OpTIS, volet entomologie
 
 # Financement{-}
 
-Ce travail a bénéficié du soutien des projets OpTIS et InterRiskOI,
-cofinancé par le FEDER via l'Union européenne et la Région
-Réunion. L'Europe s'engage pour La Réunion à travers le FEDER.
+> Ce travail a bénéficié du soutien des projets OpTIS et InterRiskOI,
+> cofinancé par le FEDER via l'Union européenne et la Région
+> Réunion. L'Europe s'engage pour La Réunion à travers le FEDER.
 
 
 <!-- ```{r include = TRUE, fig.width = 9, echo = FALSE} -->

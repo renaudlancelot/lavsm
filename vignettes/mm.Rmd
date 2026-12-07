@@ -88,6 +88,7 @@ knitr::opts_chunk$set(include = T,
                       out.width = "100%")
  
 library(dplyr)
+library(lavsd)
 library(lavsm)
  
 ```
@@ -97,23 +98,12 @@ library(lavsm)
 ## Données BGS
 
 ```{r}
-## pièges
-data("traps", 
-     package = "lavsd",
-     envir = environment()
-     )
+## pièges                  
+traps <- lavsd:: traps
 
-data("bgs",
-     package = "lavsd",
-     envir = environment()
-     )
-
-## `bsit1`
-tf1 <- lavsd::cleansd(bgs,  treated = 'bsit1')
-summary(tf1)
-
-## `bsit2`
-tf2 <- lavsd::cleansd(bgs, treated = 'bsit2')
+## données BGS
+bgs <- lavsd::bgs
+tf2 <- cleansd(bgs, treated = 'bsi t2')
 summary(tf2)
 
 ```
@@ -122,31 +112,40 @@ summary(tf2)
 ### Données ovitraps
 
 ```{r}
-## Toutes les xonnées
-data("ovi", package = "lavsd", envir = environment())
+## Toutes les données
+ovi <- lavsd::ovi
 
 ## `bsit1`
-to1 <- lavsd::cleansd(ovi, treated = 'bsit1')
+to1 <- cleansd(ovi, treated = 'bsit1')
 summary(to1)
 
-## `bsit2`
-to2 <- lavsd::cleansd(ovi, treated = 'bsit2')
+##  `bsit2`
+to2 <- cleansd(ovi, treated = 'bsit2')
 summary(to2)
 
 ```
 
 ```{r}
-library(lavsm)
-egg1 <- expected(to1, startr = "2025-08-26") 
-summary(egg1)
+egg1 <- expected(to1, startr = "2025-08-26", fam = "nb") 
 
+summary(egg1)
+```
+
+```{r fig.width = 12, fig.height = 6}
+plot(egg1, startr = '2025-08-26')
+```
+
+```{r}
 egg2 <- expected(to2, startr = "2026-03-05")
 summary(egg2)
+```
 
-falb1 <- expected(tf1, startr = "2025-08-26")
-summary(falb1)
+```{r fig.width = 12, fig.height = 6}
+plot(egg2, startr = '2026-03-05')
+```
 
-falb2 <- expected(tf2, start = "2026-03-05")
+```{r}
+falb2 <- expected(tf2, start = "2026-03-05", fam = 'poisson')
 summary(falb2)
 
 ```  
@@ -162,7 +161,7 @@ summary(falb2)
 
 ```{r}
 
-mm1 <- mm(egg1)
+mm1 <- mm(egg1, startr = "2025-08-26", kn = 18)
 summary(mm1)
 ```
 
@@ -176,7 +175,7 @@ cap <- paste0(
     "dans le site `bsit1` depuis le début des lâchers de mâles stériles. "
 )
 
-plot(mm1, startr = "2025-08-26")
+plot(mm1, startr = "2025-08-26", log = TRUE)
 
 ```
 
@@ -189,7 +188,7 @@ plot(mm1, startr = "2025-08-26")
 
 ```{r}
 
-mm2 <- mm(egg2)
+mm2 <- mm(egg2, startr = "2026-03-05", kn = 18)
 summary(mm2)
 
 ```
@@ -203,45 +202,11 @@ cap <- paste0(
     "dans le site `bsit2` depuis le début des lâchers de mâles stériles (phase 2)."
 )
 
-plot(mm2, startr = "2026-03-05") 
+plot(mm2, startr = "2026-03-05", log = T) 
 
 ```
 
 ### Femelles
-
-#### Site traité `bsit1`
-
-* Résumé numérique du modèle marginal
-
-
-```{r}
-
-mm3 <- mm(falb1)
-summary(mm3)
-
-```
-
-* Densité relative
-
-```{r, fig.width=9, fig.height=6, res=300, fig.cap=cap}
-
-cap <- paste0(
-    "Évolution de la densité relative des femelles adultes _Aedes albopictus_ ",
-    "dans le site `bsit1` depuis le début des lâchers de mâles stériles (phase)."
-    )
-
-plot(mm3, startr = "2025-08-26")
-```
-
-
-* Taux de suppression
-
-```{r, include = T,  results = "asis"}
-
-tabul(mm3, startr = "2025-08-26")
-
-
-```
 
 
 #### Site traité `bsit2`
@@ -251,7 +216,7 @@ tabul(mm3, startr = "2025-08-26")
 
 ```{r}
 
-mm4 <- mm(falb2)
+mm3 <- mm(falb2, startr = "2026-03-05", kn = 10)
 
 
 ```
@@ -267,7 +232,7 @@ cap <- paste0(
     "Le début des lâchers de mâles stériles est marqué par la ligne verticale rouge  ",
     "(phase 2)."
 )
-plot(mm4, startr = "2026-03-05")
+plot(mm3, startr = "2026-03-05", log = T)
 
 ```
 
@@ -276,7 +241,7 @@ plot(mm4, startr = "2026-03-05")
 
 ```{r, include = T, results = "asis"}
 
-tabul(mm4, startr = "2026-03-05")
+tabul(mm3, startr = "2026-03-05")
 
 ```
   
