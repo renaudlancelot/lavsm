@@ -13,7 +13,7 @@ output:
     toc: true
     toc_depth: 4
     highlight: kate
-    code_folding: hide
+    code_folding: show
     self_contained: true
     embed_fonts: true
 package: lavsm
@@ -98,14 +98,13 @@ TIS renforcée.
 
 ```{r "setup", include = FALSE}
 knitr::opts_chunk$set(
-  echo = FALSE,
-  warning = FALSE,
-  message = FALSE,
-  fig.width = 12,
-  fig.height = 7,
-  out.width = "100%", 
-  dpi = 600
-)
+                      echo = TRUE,
+                      include = TRUE, 
+                      fig.width = 12,
+                      fig.height = 7,
+                      out.width = "100%", 
+                      dpi = 300
+                  )
 
 options(width = 100)
 
@@ -224,13 +223,13 @@ mise en œuvre et de sa valeur prédictive.
    * nombre de pièges dans le site traité
 
 5. Tous les modèles possibles avec *k*, *k-1*, *k-2* et *k-3*
-   prédicteurs ont été ajustés. Nous avons imposéé des séries longues
+   prédicteurs ont été ajustés. Nous avons imposé des séries longues
    de prédicteurs pour maintenir l'auto-corrélation spatiale. En
    corollaire, nous avons classé ces modèles selon le critère
    d'information d'Akaike corrigé pour les échantillons de petites
-   taille par rapport au nombre de prédicteurs (AICc): les modàles
+   taille par rapport au nombre de prédicteurs (AICc): les modales
    ayant un nombre élevé de prédicteurs sont pénalisés. Nous avons
-   considéré comme plausibles les modéles ayant un $\Delta_{AICc} < 7$
+   considéré comme plausibles les modèles ayant un $\Delta_{AICc} < 7$
    par rapport au meilleur modèle. La densité attendue a été estimée
    par la moyenne des valeurs prédites par ces modèles plausibles,
    pondérés par $\Delta_{AICc}$.
@@ -277,7 +276,7 @@ cap <- paste0(
 
 ```{r "mm1", include = T, fig.cap = cap}
   
-## un noeud par mois
+## un nœud par mois
 mm1 <- mm(so2, startr = "2026-03-05", kn = floor(max(so2$itime) / 4))
 plot(mm1, startr = "2026-03-05")
 
@@ -338,7 +337,7 @@ cap <- paste0(
 ```
 
 ```{r, "sf2", include = T}
-## un noeud par moi
+## un nœud par moi
 mm2 <- mm(ts2, startr = "2026-03-05", kn = floor(max(ts2$itime) / 2))
 plot(mm2, startr = "2026-03-05")
 
@@ -371,17 +370,17 @@ est revenu à 0 en juillet 2026. Depuis cette date et jusqu'en décembre
 de 1. Cette observation est cohérente avec la situation rapportée dans
 ce document pour les oeufs.
 
-Elle pose la question de l'opportunité de la poursuite de l'essai de
-TIS renforcée à Saint-Joseph, puisque dans les conditions actuelles
-(décembre 2026), les lâchers de mâles stériles sont associés à une 
-augmentation des densités apparentes et relatives des oeufs et des
-femelles adultes, ce qui ne contribue pas à diminuer le risque de
-transmission des virus de la dengue ou de chikungunya.
+<!-- Elle pose la question de l'opportunité de la poursuite de l'essai de -->
+<!-- TIS renforcée à Saint-Joseph, puisque dans les conditions actuelles -->
+<!-- (décembre 2026), les lâchers de mâles stériles sont associés à une  -->
+<!-- augmentation des densités apparentes et relatives des oeufs et des -->
+<!-- femelles adultes, ce qui ne contribue pas à diminuer le risque de -->
+<!-- transmission des virus de la dengue ou de chikungunya. -->
 
-D'autre part, cet essai confirme que la TIS renforcée n'est efficace
-que quand les densités de l'espèce cible sont faibles, comme cela a
-été rapporté lors d'essais similaires menés en Espagne et en
-Grèce[@Bouyer2025; @Giatropoulos2025].
+Cet essai confirme que la TIS renforcée n'est efficace que quand les
+densités de l'espèce cible sont faibles, comme cela a été rapporté
+lors d'essais similaires menés en Espagne et en Grèce[@Bouyer2025;
+@Giatropoulos2025].
 
 # Références{-}
 
