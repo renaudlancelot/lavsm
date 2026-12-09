@@ -16,7 +16,13 @@ export(rdmap)
 export(stm)
 export(tabul)
 importFrom(INLAspacetime,stModel.define)
-importFrom(MuMIn,dredge)
+importFrom(MuMIn,
+  dredge,
+  get.models,
+  model.avg,
+  model.sel,
+  sw
+)
 importFrom(RColorBrewer,brewer.pal)
 importFrom(cowplot,plot_grid)
 importFrom(dplyr,
@@ -39,9 +45,11 @@ importFrom(fmesher,
 importFrom(grDevices,
   colorRampPalette,
   extendrange,
+  gray,
   grey
 )
 importFrom(graphics,
+  box,
   legend,
   par
 )
@@ -90,9 +98,17 @@ importFrom(sf,
 )
 importFrom(stats,
   aggregate,
+  as.formula,
+  cor,
   fitted,
+  glm,
+  lag,
+  na.fail,
+  poisson,
   predict,
-  quantile
+  quantile,
+  sd,
+  update
 )
 importFrom(terra,
   crds,
@@ -103,3 +119,4 @@ importFrom(terra,
   values,
   vect
 )
+importFrom(utils,data)
