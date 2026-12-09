@@ -25,12 +25,9 @@
 ##' @keywords exposition
 ##' @importFrom dplyr filter select mutate left_join join_by
 ##' @importFrom stats aggregate predict fitted
-##' @importFrom MuMIn dredge
+##' @importFrom MuMIn dredge model.sel model.avg sw get.models
 ##' @export
 expected <- function(clean, mytraps = traps, startr, fam = "nb", ...) {
-    library(MuMIn)
-    library(dplyr)
-    library(mgcv) # Ajout pour les B-splines cycliques
     clean <- clean |>
         dplyr::mutate(
                    trap = piege_id,
@@ -154,12 +151,12 @@ expected <- function(clean, mytraps = traps, startr, fam = "nb", ...) {
         "poisson" = glm(form, family = poisson, na.action = na.fail, data = myX1)
     )
 
-    mydredge <- MuMIn::dredge(
-                           fm,
-                           fixed = "offset(log(Ntraps))",
-                           m.lim = c(max(2, k-3), k),
-                           rank = "AICc",
-                           evaluate = FALSE)
+    mydredge <- dredge(
+        fm,
+        fixed = "offset(log(Ntraps))",
+        m.lim = c(max(2, k-3), k),
+        rank = "AICc",
+        evaluate = FALSE)
 
     mydredge.OK <- lapply(mydredge, function(x) {
         avertissements <- NULL
@@ -183,14 +180,14 @@ expected <- function(clean, mytraps = traps, startr, fam = "nb", ...) {
         stop("Aucun modèle n'a convergé sans avertissement critique.")
 
     ## 7. Sélection, averaging sécurisé et prédiction
-    selection <- MuMIn::model.sel(mydredge.OK)
+    selection <- model.sel(mydredge.OK)
     top_models <- subset(selection, delta < 7)
 
     if (nrow(top_models) > 1) {
-        best_mod <- MuMIn::model.avg(selection, subset = delta < 7)
-        print(MuMIn::sw(best_mod))
+        best_mod <- model.avg(selection, subset = delta < 7)
+        print(sw(best_mod))
     } else {
-        best_mod <- MuMIn::get.models(selection, 1)[[1]]
+        best_mod <- get.models(selection, 1)[[1]]
         message("Un seul modèle retenu (delta < 7) : model averaging non appliqué.")
     }
 
@@ -273,7 +270,6 @@ autocontrol <- function(clean, focus, ...){
 ##' @importFrom cowplot plot_grid
 ##' @export
 plot.expected <- function(x, startr, ...){
-    library(lattice)
     myx <- base::subset(x,
                         as.Date(period) <= as.Date(startr)) %>%
         stats::aggregate(

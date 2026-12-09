@@ -31,10 +31,13 @@ mm <- function(object, ...){
 ##' @importFrom dplyr filter select mutate
 ##' @importFrom mgcv gam s nb
 ##' @importFrom stats aggregate quantile
+##' @importFrom grDevices gray
+##' @importFrom graphics box
+##' @importFrom stats as.formula cor glm lag na.fail poisson sd update
+##' @importFrom utils data
 ##' @keywords GAM
 ##' @export
 mm.expected <- function(object, startr, kn = 6, ...){
-    library(mgcv)
     lev <- levels(object$period)
     myd <- object %>%
         base::subset(!is.na(E) &
@@ -117,7 +120,6 @@ summary.fitted_mm <- function(object, ...){
 ##' @keywords lattice plot
 ##' @export
 plot.fitted_mm <- function(x, y = NULL, log = FALSE, pch = 19, col = "darkblue", ...){
-    library(lattice)
     myd <- x$fitted.values
 
     assign("X",
@@ -310,7 +312,6 @@ tabul <- function(object, ...){
 ##' @keywords tabulate
 ##' @export
 tabul.fitted_mm <- function(object, ..., startr, tab.cap = NULL){
-    library(kableExtra)
     lev <- levels(object$fitted.values$period)
     stepd <- as.numeric(as.Date(lev)[2] - as.Date(lev)[1])
     myd <- object$fitted.values %>%

@@ -306,7 +306,6 @@ rdmap.stm <- function(L,
                       scalem = 1000,
                       pos = c(.6, .03),
                       ...){
-    library(sf)
     m <- exp(L$m)
     lev <- levels(L$mydata$period)
 
@@ -317,9 +316,9 @@ rdmap.stm <- function(L,
 
     names(m) <- paste0("lyr.", 1:terra::nlyr(m))
 
-    data("za", package = "lavsd")
-    data("emprise", package = "lavsd")
-    data("traps", package = "lavsd")
+    za <- lavsd::za
+    emprise <- lavsd::emprise
+    traps <- lavdsd::traps
     treated <- L$treated
     myza <- dplyr::left_join(L$mydata |>
                              dplyr::distinct(piege_id),
