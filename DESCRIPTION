@@ -12,8 +12,10 @@ Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
 Language: fr
 Suggests: 
+    bookdown,
     knitr,
     rmarkdown,
+    sp,
     testthat (>= 3.0.0)
 Config/testthat/edition: 3
 Depends:
@@ -34,12 +36,20 @@ Depends:
     rasterVis,
     reshape2,
     sf,
-    terra
+    terra,
+    R (>= 3.5)
 Imports: 
+    DBI,
     grDevices,
     grid,
     INLA,
+    magrittr,
     MASS,
+    missForest,
+    raster,
+    RPostgres,
     splines,
-    stats
+    stats,
+    utils
 VignetteBuilder: knitr
+LazyData: true
