@@ -28,7 +28,7 @@
 ##' @importFrom MuMIn dredge model.sel model.avg sw get.models
 ##' @export
 expected <- function(clean, mytraps = traps, startr, fam = c('poisson', 'nb'), ..) {
-    match.args(fam)
+    match.arg(fam)
     clean <- clean |>
         dplyr::mutate(
                    trap = piege_id,
