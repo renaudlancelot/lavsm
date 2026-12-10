@@ -112,7 +112,6 @@ library(mgcv)
 library(lattice)
 library(latticeExtra)
 library(knitr)
-library(lavsd)
 library(lavsm)
 
 ```
@@ -141,7 +140,7 @@ library(lavsm)
 
 
 ```{r include = T}
-## densité apparente
+library(lavsd)
 to2 <- lavsd::ovi |>
     cleansd(treated = "bsit2")
 lev <- levels(to2$period)
@@ -169,37 +168,32 @@ apparente par rapport à la dynamique du témoin synthétique.
 #### Densités apparentes
 
 ```{r 'to2'}
-## densité apparente
+## densité apparente 
 to2 <- lavsd::ovi |>
-    lavsd::cleansd(treated = "bsit2")
+    cleansd(treated = "bsit2")
 summary(to2)
 
 ```
 
-#### Densité relative
+#### Densité attendue
+
+Le besoin d'un témoin synthétique[@Abadie2010] s'est imposé au bout de
+qelques mois de suivi entomologique, quand nous nous sommes rendus
+compte de leurs différences de dynamique (fig. \@ref(fig:mm1)a).
 
 Les trois séries (données brutes) ont des profils similaires: pics
 d'incidence assez réguliers (approximativement mensuels) avec un
 minimum et un maximum communs aux trois séries: juillet et janvier à
 mars, respectivement. Cependant, elles sont parfois asynchrones d'une
-série à l'autre,
+série à l'autre.
 
-Le début des lâchers de mâles stériles (5 mars 2026) a entraîné de
-profonds changements dans la dynamique des densités apparentes des
-trois sites (fig. \@ref(fig:mm1)a): l'incidence dans le site traité
-est soudainement devenue supérieure à celle observée dans les deux
-sites témoins, pendant environ deux mois (mars-avril 2026). Le
-phénomène s'est ensuite atténué, avec un fort rebond en
-septembre-octobre 2026.
+Une approche de moyennage multi-modèles, pondérés par le poids
+d'Akaike[@Burnham2002] a été adoptée pour estimer la densité attendue,
+en raison de sa facilité de mise en œuvre et de sa conception centrée
+sur l'opimisation de la valeur prédictive, permettant d'éviter
+l'écueil du sur-ajustement
 
-Le besoin d'un témoin synthétique[@Abadie2010] était évident au vu de
-l'asynchronicité et des différences d'amplitudes des trois séries
-(fig. \@ref(fig:mm1)a). Une approche de moyennage multi-modèles
-pondérés par le poids d'Akaike[@Burnham2002] a été adoptée pour
-estimer la densité attendue, notamment en raison de sa facilité de
-mise en œuvre et de sa valeur prédictive.
-
-1. On a tout d'abord constitué un pool de pièges, combinant les pièges
+1. On a tout d'abord constitué un pool de pièges, cumulant les pièges
    des deux sites témoins.
    
 2. Afin de tenir compte de l'asynchronicité des pics de densité
@@ -227,12 +221,36 @@ mise en œuvre et de sa valeur prédictive.
    de prédicteurs pour maintenir l'auto-corrélation spatiale. En
    corollaire, nous avons classé ces modèles selon le critère
    d'information d'Akaike corrigé pour les échantillons de petites
-   taille par rapport au nombre de prédicteurs (AICc): les modales
-   ayant un nombre élevé de prédicteurs sont pénalisés. Nous avons
-   considéré comme plausibles les modèles ayant un $\Delta_{AICc} < 7$
-   par rapport au meilleur modèle. La densité attendue a été estimée
-   par la moyenne des valeurs prédites par ces modèles plausibles,
-   pondérés par $\Delta_{AICc}$.
+   taille par rapport au nombre de prédicteurs (AICc): 
+   
+$$\text{AICc} = \text{AIC} + \frac{2k(k + 1)}{n - k - 1}$$
+
+où :
+
+* $\text{AIC} = 2k - 2\ln(\hat{L})$ est le critère d'information d'Akaike classique.
+* $\hat{L}$ est la vraisemblance maximisée du modèle,
+* $n$ est la taille de l'échantillon (nombre d'observations).
+* $k$ est le nombre de paramètres estimés dans le modèle.= nombre de piègzs
+   
+   les modèles ayant un nombre élevé de prédicteurs sont
+   pénalisés. Nous avons considéré comme plausibles les modèles ayant
+   un $\Delta_{AICc} < 7$ par rapport au meilleur modèle. La densité
+   attendue a été estimée par la moyenne des valeurs prédites par ces
+   modèles plausibles, pondérés par le poids d'Akaike $$w_i$. Pour un
+   modèle $i$ parmi $R$ modèles candidats est calculé selon :
+
+$$w_i = \frac{\exp\left(-\frac{1}{2} \Delta_i\right)}{\sum_{r=1}^{R} \exp\left(-\frac{1}{2} \Delta_r\right)}$$
+
+#### Densité relative
+
+* Le début des lâchers de mâles stériles (5 mars 2026) a entraîné des
+  profonds changements dans la dynamique de la densité apparente des
+  oeufs d'*Aedes* dans le site traité (fig. \@ref(fig:mm1)a): leur
+  incidence est soudainement devenue supérieure à celle des deux sites
+  témoins. Une série de rebonds atténués a esuite été observée avant
+  la survenue d'un pic de densité relative culminant à 
+  `r round(exp(3))` fois la vaLeur du début des lâchers.
+
    
 ```{r 'so2_E', include = T}
 traps <- lavsd::traps
@@ -243,14 +261,14 @@ print(summary(so2))
 
 ```
 
-```{r "so2", include = T, fig.width = 12, fig.height = 7, fig.cap = cap}
+```{r "so2"n fif0th = 12, fig.height = 7, fig.cap = cap}
 
 plot(so2, startr = "2026-03-05")
 
-cap <- paste0(
+cap <- paste0(0
     "Densités apparente (m) et attendue des oeufs d'*Aedes* ",
     "avant le début des lâchers de mâles stériles dans le site ",
-    "traité `bsit2`"
+    "Traité `bsit2`"
 )
 
 ```
@@ -274,9 +292,10 @@ cap <- paste0(
   et temporelle (iii) des résidus[@Lancelot2017].
 
 
-```{r "mm1", include = T, fig.cap = cap}
+```{r "mm1", include = T, fig.width = 7, fig.height = 7, fig.cap = cap}
   
-## un nœud par mois
+## un nœud par moid
+!
 mm1 <- mm(so2, startr = "2026-03-05", kn = floor(max(so2$itime) / 4))
 plot(mm1, startr = "2026-03-05")
 
@@ -300,12 +319,13 @@ l'évolution de la densité relative dans le site traité.
   inattendus par rapport au profil saisonnier antérieur aux lâchers,
   et supérieurs à ceux observés dans les deux zones témoins
   (octobre-novembre 2026). Ces oscillations se retrouvent dans la
-  densité relative, démultipliées par l'effet ratio. Cette augmentation
-  paradoxale de la densité apparente et relative des oeufs d'*Aedes*
-  pourrait être expliqué par un phénomène de
+  densité relative, démultipliées par l'effet ratio. Cette
+  augmentation paradoxale de la densité apparente et relative des
+  oeufs d'*Aedes* pourrait être expliqué par un phénomène de
   surcompensation[@Evans2022; @Bouyer2023]. En effet, en zone traitée
   `bsit2`, elle correspond à une forte densité d'oeufs (jusqu'à
-  740/piège/semaine), sans suppression des oeufs, ni stérilité induite.
+  740/piège/semaine), sans suppression des oeufs, ni stérilité
+  induite.
   
 
 ### Femelles
@@ -321,7 +341,7 @@ summary(tf2)
 
 ts2 <- tf2 |>
     expected(startr = "2026-03-05",
-             fam = "poisson")
+             fam²²² = "poisson")
 
 summary(ts2)
 ```
