@@ -1,13 +1,13 @@
 
 ##' @title {Densité attendue}
-##' @description Estime la densité attendue et son intervalle de
-##'     confiance à l'aide d'un modèle auto-régressif à retards
-##'     échelonnés.
+##' @description Estime la densité attendue par moyennage multi-modèles
 ##' @param clean de classe `cleaned` héritant de la classe
 ##'     `data.frame`, output de la fonction `lavsd::cleansd`-
-##' @param mytraps tableau des pieges, exporté du package `lavsd`.
+##' @param mytraps tableau des pièges, exporté du package `lavsd`.
 ##' @param startr date de début des lâchers de mâles stériles, sous la
 ##'     forme d'une chaîne de caractères au format "yyyy-mm-dd".
+##' @param fam chaÏne de caractères: famille des GLM utilisés pour le
+##'     moyennage multi-modèles
 ##' @param ... Arguments supplémentaires passés aux fonctions en aval.
 ##' @return Un objet de classe `expected`, héritant de la classe
 ##'     `data.frame`, avec 5 colonnes
@@ -27,7 +27,8 @@
 ##' @importFrom stats aggregate predict fitted
 ##' @importFrom MuMIn dredge model.sel model.avg sw get.models
 ##' @export
-expected <- function(clean, mytraps = traps, startr, fam = "nb", ...) {
+expected <- function(clean, mytraps = traps, startr, fam = c('poisson', 'nb'), ..) {
+    match.args(fam)
     clean <- clean |>
         dplyr::mutate(
                    trap = piege_id,

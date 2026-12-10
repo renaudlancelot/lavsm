@@ -71,30 +71,6 @@ Savoir estimer la densité relative des oeufs d'*Aedes* exposés à la
 TIS renforcée.
 
 
-# Définitions
-
-1. La **suppression** d'une population de moustiques désigne les
-   méthodes - notamment génétiques, visant à réduire, voire à éliminer
-   localement ces moustiques[@Wilke2012]. La définition cet indicateur
-   s'appuie sur celles des densités de population:
-  
-  + La **densité apparente** (_m_) est le nombre moyen d'individus
-    capturés par piege - et type de piège, et pendant une période
-    donnée.
-
-  + La **densité attendue** (_E_) est la densité apparente observée dans
-    un site témoin, avec le même type de piège et pendant la même
-    période.
-
-  + La densité relative ($\theta$) est le ratio de la densité
-    apparente et de la densité attendue: $\theta = m / E$.
- 
-  + Le **taux de suppression** (_D_) est la densité relative, exprimée en
-    proportion de la densité résiduelle par rapport à la densité
-    initiale, dans une population de moustiques exposée à un programme
-    de lutte pendant une période donnée : $D = 1 - \theta$.
-
-
 
 ```{r "setup", include = FALSE}
 knitr::opts_chunk$set(
@@ -105,9 +81,7 @@ knitr::opts_chunk$set(
                       out.width = "100%", 
                       dpi = 300
                   )
-
 options(width = 100)
-
 library(mgcv)
 library(lattice)
 library(latticeExtra)
@@ -139,7 +113,7 @@ library(lavsm)
     de lutte pendant une période donnée : $D = 1 - \theta$.
 
 
-```{r include = T}
+```{r}
 library(lavsd)
 to2 <- lavsd::ovi |>
     cleansd(treated = "bsit2")
@@ -261,11 +235,11 @@ print(summary(so2))
 
 ```
 
-```{r "so2"n fif0th = 12, fig.height = 7, fig.cap = cap}
+```{r "so2", fig.width = 12, fig.height = 7, fig.cap = cap}
 
 plot(so2, startr = "2026-03-05")
 
-cap <- paste0(0
+cap <- paste0(
     "Densités apparente (m) et attendue des oeufs d'*Aedes* ",
     "avant le début des lâchers de mâles stériles dans le site ",
     "Traité `bsit2`"
@@ -292,10 +266,9 @@ cap <- paste0(0
   et temporelle (iii) des résidus[@Lancelot2017].
 
 
-```{r "mm1", include = T, fig.width = 7, fig.height = 7, fig.cap = cap}
+```{r "mm1", fig.width = 7, fig.height = 7, fig.cap = cap}
   
 ## un nœud par moid
-!
 mm1 <- mm(so2, startr = "2026-03-05", kn = floor(max(so2$itime) / 4))
 plot(mm1, startr = "2026-03-05")
 
@@ -341,12 +314,12 @@ summary(tf2)
 
 ts2 <- tf2 |>
     expected(startr = "2026-03-05",
-             fam²²² = "poisson")
+             fam = "poisson")
 
 summary(ts2)
 ```
 
-```{r 'ts2', include = T, fig.cap = cap}
+```{r 'ts2', fig.width = 12, fig.height = 7, fig.cap = cap}
 
 plot(ts2, startr = "2026-03-05")
 cap <- paste0(
@@ -356,7 +329,7 @@ cap <- paste0(
 )
 ```
 
-```{r, "sf2", include = T}
+```{r, "sf2", fig.width = 7, fig.height = 74, fig.cap = cap}
 ## un nœud par moi
 mm2 <- mm(ts2, startr = "2026-03-05", kn = floor(max(ts2$itime) / 2))
 plot(mm2, startr = "2026-03-05")
@@ -370,7 +343,7 @@ cap <- paste0(
 
 #### Taux de suppression
 
-```{r, "tab1", results = "asis", include = T}
+```{r, "tab1", results = 'asis'}
 cap <- paste0(
     "Taux de suppression des femelles d'*Aedes albopictus* depuis ",
     "le début des lâchers de mâles stériles dans le site traité `bsit2`."
@@ -446,8 +419,6 @@ Equipe du projet OpTIS, volet entomologie
 
 ^4^Flying  Babouk https://www.flying-babouk.fr/"
 
-
-
 # Financement{-}
 
 > Ce travail a bénéficié du soutien des projets OpTIS et InterRiskOI,
@@ -455,8 +426,8 @@ Equipe du projet OpTIS, volet entomologie
 > Réunion. L'Europe s'engage pour La Réunion à travers le FEDER.
 
 
-<!-- ```{r include = TRUE, fig.width = 9, echo = FALSE} -->
+```{r include = TRUE, fig.width = 9, echo = FALSE}
 
-<!-- knitr::include_graphics('logo_feder.jpg') -->
+knitr::include_graphics('logo_feder.jpg')
 
-<!-- ```  -->
+```
