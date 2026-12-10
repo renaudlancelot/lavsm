@@ -6,7 +6,7 @@
 ##' @param mytraps tableau des pièges, exporté du package `lavsd`.
 ##' @param startr date de début des lâchers de mâles stériles, sous la
 ##'     forme d'une chaîne de caractères au format "yyyy-mm-dd".
-##' @param fam chaÏne de caractères: famille des GLM utilisés pour le
+##' @param fam = c("poisson", "nb") famille des GLM utilisés pour le
 ##'     moyennage multi-modèles
 ##' @param ... Arguments supplémentaires passés aux fonctions en aval.
 ##' @return Un objet de classe `expected`, héritant de la classe
@@ -18,16 +18,13 @@
 ##'     * `n` vecteur numérique du nombre de sessions de capture.
 ##'     * `itime` vecteur numérique d'indicateurs temporels.
 ##' @details La densité attendue est estimée par la fonction
-##'     `ARDL::ardl'. Un décalage d'ordre 1 est estimé pour la variable
-##'     dépendante et pour les deux densités apparentes de `control1` et
-##'     `control2`. Un test aux bornes est effectué pour évaluer
-##'     l'existence de processus auto-régressifs à court et moyen termes.
+##'     `piedict` appliquée au résultat de `MuMIn::mod.avg`.
 ##' @keywords exposition
 ##' @importFrom dplyr filter select mutate left_join join_by
 ##' @importFrom stats aggregate predict fitted
 ##' @importFrom MuMIn dredge model.sel model.avg sw get.models
 ##' @export
-expected <- function(clean, mytraps = traps, startr, fam = c('poisson', 'nb'), ..) {
+expected <- function(clean, mytraps = traps, startr, fam = c('poisson', 'nb'), ...){
     match.arg(fam)
     clean <- clean |>
         dplyr::mutate(
