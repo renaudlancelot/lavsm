@@ -266,7 +266,7 @@ cap <- paste0(
   et temporelle (iii) des résidus[@Lancelot2017].
 
 
-```{r "mm1", fig.width = 7, fig.height = 7, fig.cap = cap}
+```{r "mm1", fig.width = 9, fig.height = 6, fig.cap = cap}
   
 ## un nœud par moid
 mm1 <- mm(so2, startr = "2026-03-05", kn = floor(max(so2$itime) / 4))
@@ -329,7 +329,7 @@ cap <- paste0(
 )
 ```
 
-```{r, "sf2", fig.width = 7, fig.height = 74, fig.cap = cap}
+```{r, "sf2", fig.width = 9, fig.height = 6, fig.cap = cap}
 ## un nœud par moi
 mm2 <- mm(ts2, startr = "2026-03-05", kn = floor(max(ts2$itime) / 2))
 plot(mm2, startr = "2026-03-05")
