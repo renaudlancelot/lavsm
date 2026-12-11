@@ -4,16 +4,19 @@
 \alias{expected}
 \title{{Densité attendue}}
 \usage{
-expected(clean, mytraps = traps, startr, fam = "nb", ...)
+expected(clean, mytraps = traps, startr, fam = c("poisson", "nb"), ...)
 }
 \arguments{
 \item{clean}{de classe \code{cleaned} héritant de la classe
 \code{data.frame}, output de la fonction \code{lavsd::cleansd}-}
 
-\item{mytraps}{tableau des pieges, exporté du package \code{lavsd}.}
+\item{mytraps}{tableau des pièges, exporté du package \code{lavsd}.}
 
 \item{startr}{date de début des lâchers de mâles stériles, sous la
 forme d'une chaîne de caractères au format "yyyy-mm-dd".}
+
+\item{fam}{= c("poisson", "nb") famille des GLM utilisés pour le
+moyennage multi-modèles}
 
 \item{...}{Arguments supplémentaires passés aux fonctions en aval.}
 }
@@ -28,13 +31,10 @@ forme d'un facteur au format "yyyy-mm-dd".
 * \code{itime} vecteur numérique d'indicateurs temporels.
 }
 \description{
-Estime la densité attendue et son intervalle de
-confiance à l'aide d'un modèle auto-régressif à retards
-échelonnés.
+Estime la densité attendue par moyennage multi-modèles
 }
 \details{
 La densité attendue est estimée par la fonction
-\verb{ARDL::ardl'. Un décalage d'ordre 1 est estimé pour la variable dépendante et pour les deux densités apparentes de }control1\code{et}control2`. Un test aux bornes est effectué pour évaluer
-l'existence de processus auto-régressifs à court et moyen termes.
+\code{piedict} appliquée au résultat de \code{MuMIn::mod.avg}.
 }
 \keyword{exposition}
