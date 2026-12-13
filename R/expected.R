@@ -6,8 +6,10 @@
 ##' @param mytraps tableau des pièges, exporté du package `lavsd`.
 ##' @param startr date de début des lâchers de mâles stériles, sous la
 ##'     forme d'une chaîne de caractères au format "yyyy-mm-dd".
+##' @param method = c("dredge", "glmnet"). See vignette("bsit2", "lavsm").
 ##' @param fam = c("poisson", "nb") famille des GLM utilisés pour le
 ##'     moyennage multi-modèles
+##' @param alpha parameter for the method glmnet. Default set to 0.5.
 ##' @param ... Arguments supplémentaires passés aux fonctions en aval.
 ##' @return Un objet de classe `expected`, héritant de la classe
 ##'     `data.frame`, avec 5 colonnes
@@ -20,34 +22,25 @@
 ##' @details La densité attendue est estimée par la fonction
 ##'     `piedict` appliquée au résultat de `MuMIn::mod.avg`.
 ##' @keywords exposition
-##' @importFrom dplyr filter select mutate left_join join_by
-##' @importFrom stats aggregate predict fitted
+##' @importFrom dplyr slice lag filter select mutate left_join join_by
+##' @importFrom tibble rownames_to_column
+##' @importFrom sf st_drop_geometry
+##' @importFrom stats aggregate predict fitted glm
 ##' @importFrom MuMIn dredge model.sel model.avg sw get.models
+##' @importFrom glmnet cv.glmnet
+##' @importFrom MASS glm.nb
 ##' @export
 expected <- function(
     clean,
     mytraps = traps,
     startr,
-    method = c("glmnet", "dredge"),
+    method = c("dredge", "glmnet"),
     fam = c("poisson", "nb"),
-    treated_label = NULL,
-    ctrls = c("control1", "control2"),
     alpha = 0.5,
-    drop_top2_weekly = TRUE,
     ...
 ) {
   method <- match.arg(method)
   fam <- match.arg(fam)
-
-  ## Vérification des packages requis
-  req_pkgs <- c("dplyr", "tibble", "sf")
-  if (method == "dredge") req_pkgs <- c(req_pkgs, "MASS", "MuMIn")
-  if (method == "glmnet") req_pkgs <- c(req_pkgs, "glmnet")
-
-  missing_pkgs <- req_pkgs[!vapply(req_pkgs, requireNamespace, logical(1), quietly = TRUE)]
-  if (length(missing_pkgs) > 0) {
-    stop("Packages manquants : ", paste(missing_pkgs, collapse = ", "))
-  }
 
   ## Nettoyage initial des colonnes
   clean <- clean |>
@@ -60,13 +53,7 @@ expected <- function(
 
   ## 1. Gestion des niveaux de traitement et des dates
   ttt <- sort(unique(clean$treatment))
-  treated <- if (!is.null(treated_label)) {
-                 if (!(treated_label %in% ttt))
-                     stop("Le label 'treated_label' est introuvable dans clean$treatment.")
-    treated_label
-  } else {
-    ttt[1]
-  }
+  treated <- ttt[1]
 
   lev <- as.character(sort(unique(as.Date(clean$period))))
   if (length(lev) < 2)
@@ -75,7 +62,8 @@ expected <- function(
   stepd <- as.numeric(as.Date(lev[2]) - as.Date(lev[1]))
 
   after_start <- which(as.Date(lev) > as.Date(startr))
-  if (length(after_start) == 0) stop("Aucune période trouvée après 'startr'.")
+  if (length(after_start) == 0)
+      stop("Aucune période trouvée après 'startr'.")
   w <- min(after_start) - 1
 
   if (w < 3) {
@@ -98,7 +86,7 @@ expected <- function(
   Ntraps <- max(Ntraps_period)
 
   ## 3. Extraction sécurisée des pièges déplacés
-  deplaces <- if (stepd == 7 && !is.null(mytraps)) {
+  deplaces <- if (!is.null(mytraps)) {
     sf::st_drop_geometry(mytraps) |>
       dplyr::filter(as.Date(debut) > as.Date(lev)[1]) |>
       dplyr::pull(piege_id) |>
