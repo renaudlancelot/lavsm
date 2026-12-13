@@ -8,12 +8,9 @@ expected(
   clean,
   mytraps = traps,
   startr,
-  method = c("glmnet", "dredge"),
+  method = c("dredge", "glmnet"),
   fam = c("poisson", "nb"),
-  treated_label = NULL,
-  ctrls = c("control1", "control2"),
   alpha = 0.5,
-  drop_top2_weekly = TRUE,
   ...
 )
 }
@@ -26,8 +23,12 @@ expected(
 \item{startr}{date de début des lâchers de mâles stériles, sous la
 forme d'une chaîne de caractères au format "yyyy-mm-dd".}
 
+\item{method}{= c("dredge", "glmnet"). See vignette("bsit2", "lavsm").}
+
 \item{fam}{= c("poisson", "nb") famille des GLM utilisés pour le
 moyennage multi-modèles}
+
+\item{alpha}{parameter for the method glmnet. Default set to 0.5.}
 
 \item{...}{Arguments supplémentaires passés aux fonctions en aval.}
 }

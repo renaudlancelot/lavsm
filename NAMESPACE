@@ -16,6 +16,7 @@ export(rdmap)
 export(stm)
 export(tabul)
 importFrom(INLAspacetime,stModel.define)
+importFrom(MASS,glm.nb)
 importFrom(MuMIn,
   dredge,
   get.models,
@@ -31,9 +32,11 @@ importFrom(dplyr,
   distinct,
   filter,
   join_by,
+  lag,
   left_join,
   mutate,
-  select
+  select,
+  slice
 )
 importFrom(fields,Tps)
 importFrom(fmesher,
@@ -42,6 +45,7 @@ importFrom(fmesher,
   fm_nonconvex_hull,
   fm_vertices
 )
+importFrom(glmnet,cv.glmnet)
 importFrom(grDevices,
   colorRampPalette,
   extendrange,
@@ -92,6 +96,7 @@ importFrom(sf,
   st_as_sf,
   st_coordinates,
   st_crs,
+  st_drop_geometry,
   st_geometry,
   st_transform,
   st_union
@@ -119,4 +124,5 @@ importFrom(terra,
   values,
   vect
 )
+importFrom(tibble,rownames_to_column)
 importFrom(utils,data)
