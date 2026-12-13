@@ -22,10 +22,10 @@
 ##' @details La densité attendue est estimée par la fonction
 ##'     `piedict` appliquée au résultat de `MuMIn::mod.avg`.
 ##' @keywords exposition
-##' @importFrom dplyr slice lag filter select mutate left_join join_by
+##' @importFrom dplyr across pull slice filter select mutate left_join join_by
 ##' @importFrom tibble rownames_to_column
 ##' @importFrom sf st_drop_geometry
-##' @importFrom stats aggregate predict fitted glm
+##' @importFrom stats lag aggregate predict fitted glm
 ##' @importFrom MuMIn dredge model.sel model.avg sw get.models
 ##' @importFrom glmnet cv.glmnet
 ##' @importFrom MASS glm.nb
@@ -54,6 +54,7 @@ expected <- function(
   ## 1. Gestion des niveaux de traitement et des dates
   ttt <- sort(unique(clean$treatment))
   treated <- ttt[1]
+  ctrls <- ttt[-1]
 
   lev <- as.character(sort(unique(as.Date(clean$period))))
   if (length(lev) < 2)
@@ -74,7 +75,9 @@ expected <- function(
   clean_treated <- subset(clean, treatment == treated)
   if (nrow(clean_treated) == 0) stop("Aucune observation trouvée pour le groupe traité : ", treated)
 
-  myY <- tapply(clean_treated$m, factor(clean_treated$period, levels = lev), sum, na.rm = TRUE)
+  myY <- tapply(clean_treated$m,
+                factor(clean_treated$period, levels = lev),
+                sum, na.rm = TRUE)
   myY[is.na(myY)] <- 0
 
   Ntraps_period <- tapply(
@@ -109,7 +112,7 @@ expected <- function(
 
     myX_full <- as.data.frame(mat) |>
       tibble::rownames_to_column("period") |>
-      dplyr::mutate(dplyr::across(-period, dplyr::lag, .names = "{.col}_L1")) |>
+      dplyr::mutate(dplyr::across(-period, stats::lag, .names = "{.col}_L1")) |>
       dplyr::slice(-1)
 
     ## Noms de colonnes R syntaxiquement valides

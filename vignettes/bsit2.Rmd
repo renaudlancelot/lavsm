@@ -231,7 +231,7 @@ prédiction est ensuite appliquée pour estimer la densité attendue
 
 ## Oeufs
 
-```{r}
+```{r} 
 library(lavsd)
 to2 <- lavsd::ovi |>
     cleansd(treated = "bsit2")
@@ -240,8 +240,8 @@ lev <- levels(to2$period)
 ```
 
 Le monitoring a porté sur `r length(unique(to2$piege_id))` pièges
-ovitraps relevés chaque semaine ^pendant
-`r length(levels(so2$period))` semaines consécutives, du
+ovitraps relevés chaque semaine pendant
+`r length(lev)` semaines consécutives, du
 `r format(as.Date(lev[1]), "%d/%m/%Y")` au 
 `r format(as.Date(rev(lev)[1]), "%d/%m/%Y")`, 
 représentant un total de **`r nrow(to2)` sessions d'une semaine. Pour
@@ -270,7 +270,7 @@ summary(to2)
 traps <- lavsd::traps
 
 so21 <- to2 |>
-    expected(startr = "2026-03-05",
+     expected(startr = "2026-03-05",
              method = 'dredge',
              fam = 'nb')
 
@@ -291,11 +291,10 @@ cap <- paste0(
 ```
 
 ```{r "mm11", fig.width = 9, fig.height = 6, fig.cap = cap}
-  
 ## un nœud par mois
 mm11 <- mm(so21,
           startr = "2026-03-05",
-          kn = floor(max(so2$itime) / 4))
+          kn = floor(max(so21$itime) / 4))
 
 plot(mm11, log = FALSE)
 
@@ -336,7 +335,7 @@ cap <- paste0(
 
 mm12 <- mm(so22,
           startr = "2026-03-05",
-          kn = floor(max(so2$itime) / 4))
+          kn = floor(max(so22$itime) / 4))
 
 plot(mm12, log = FALSE)
 
