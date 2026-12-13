@@ -4,7 +4,18 @@
 \alias{expected}
 \title{{Densité attendue}}
 \usage{
-expected(clean, mytraps = traps, startr, fam = c("poisson", "nb"), ...)
+expected(
+  clean,
+  mytraps = traps,
+  startr,
+  method = c("glmnet", "dredge"),
+  fam = c("poisson", "nb"),
+  treated_label = NULL,
+  ctrls = c("control1", "control2"),
+  alpha = 0.5,
+  drop_top2_weekly = TRUE,
+  ...
+)
 }
 \arguments{
 \item{clean}{de classe \code{cleaned} héritant de la classe

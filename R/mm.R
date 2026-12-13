@@ -49,8 +49,8 @@ mm.expected <- function(object, startr, kn = 6, ...){
             itime = itime - min(itime)
         ) %>%
         stats::aggregate(
-                   cbind(m, E, n = 1) ~ period + itime,
-                   FUN = sum)
+                   cbind(m, E) ~ period + itime,
+                   FUN = function(x) round(mean(x, na.rm = T)))
 
 
     mrg <- gam(
@@ -58,23 +58,19 @@ mm.expected <- function(object, startr, kn = 6, ...){
         family = nb(),
         data = myd
     )
-    myd1 <- myd |>
-        dplyr::mutate(
-                   E = E/n,
-                   m = m/n,
-                   n = NULL)
-     p <- predict(mrg, newdata = myd1, type = "response", se.fit = TRUE)
 
-    myd1 <- myd1 |>
+     p <- predict(mrg, type = "link", se.fit = TRUE)
+
+    myd <- myd |>
         dplyr::mutate(
-                   mu = p$fit,
-                   lo = p$fit - 1.96 * p$se.fit,
-                   hi = p$fit + 1.96 * p$se.fit
+                   mu = exp(p$fit),
+                   lo = exp(p$fit - 1.96 * p$se.fit),
+                   hi = exp(p$fit + 1.96 * p$se.fit)
                    )
 
-    attr(myd1, "cleaned") <- attr(object, "cleaned")
+    attr(myd, "cleaned") <- attr(object, "cleaned")
     L <- list(
-        fitted.values = myd1,
+        fitted.values = myd,
         model = mrg
     )
     attr(L, which = "startr") <- startr
@@ -131,7 +127,7 @@ plot.fitted_mm <- function(x, y = NULL, log = FALSE, pch = 19, col = "darkblue",
            envir = .GlobalEnv
            )
     clean <- attr(myd, 'cleaned')
-    lev <- levels(clean$period)
+    lev <- levels(factor(clean$period))
     xstartr <- attr(x, "startr")
 
     myk1 <- list(

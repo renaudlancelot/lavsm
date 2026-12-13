@@ -81,7 +81,7 @@ knitr::opts_chunk$set(
                       out.width = "100%", 
                       dpi = 300
                   )
-options(width = 100)
+options(width = 100) 
 library(mgcv)
 library(lattice)
 library(latticeExtra)
@@ -89,94 +89,51 @@ library(knitr)
 library(lavsm)
 
 ```
-# Définitions
+# Densités et suppression
 
-1. La **suppression** d'une population de moustiques désigne les
-   méthodes - notamment génétiques, visant à réduire, voire à éliminer
-   localement ces moustiques[@Wilke2012]. La définition cet indicateur
-   s'appuie sur celles des densités de population:
-  
-  + La **densité apparente** (_m_) est le nombre moyen d'individus
-    capturés par piege - et type de piège, et pendant une période
-    donnée.
+## Définitions
 
-  + La **densité attendue** (_E_) est la densité apparente observée dans
-    un site témoin, avec le même type de piège et pendant la même
-    période.
++ La **densité apparente** (_m_) est le nombre moyen d'individus
+  capturés par piege et pendant une période donnée.
 
-  + La densité relative ($\theta$) est le ratio de la densité
-    apparente et de la densité attendue: $\theta = m / E$.
++ La **densité attendue** (_E_) est la densité apparente observée dans
+  un site témoin, avec le même type de piège et pendant la même
+  période.
+
++ La densité relative ($\theta$) est le ratio de la densité apparente
+  et de la densité attendue: $\theta = m / E$.
  
-  + Le **taux de suppression** (_D_) est la densité relative, exprimée en
-    proportion de la densité résiduelle par rapport à la densité
-    initiale, dans une population de moustiques exposée à un programme
-    de lutte pendant une période donnée : $D = 1 - \theta$.
-
-
-```{r}
-library(lavsd)
-to2 <- lavsd::ovi |>
-    cleansd(treated = "bsit2")
-lev <- levels(to2$period)
-
-```
-
-# Dispositif de terrain
-
-Le monitoring porte sur 75 pièges ovitraps relevés à un pas de temps hebdomadaire
-durant 80 semaines consécutives, du
-`r format(as.Date(lev[1]), "%d/%m/%Y")` au 
-`r format(as.Date(rev(lev)[1]), "%d/%m/%Y")`, 
-représentant un total de **`r nrow(to2)` observations**.
-
-A chaque relevé hebdomadaire et pour chaque piège, le nombre *m*
-d'oeufs observés dans la zone traitée est comparé au nombre d'oeufs
-attendus issus du témoin synthétique (noté $E$). Le ratio $m/E$, i.e.,
-la densité relative, est une mesure de la TIS renforcée sur la densité
-apparente par rapport à la dynamique du témoin synthétique.
-
-
-### Oeufs
-
-
-#### Densités apparentes
-
-```{r 'to2'}
-## densité apparente 
-to2 <- lavsd::ovi |>
-    cleansd(treated = "bsit2")
-summary(to2)
-
-```
-
-#### Densité attendue
+    > + Le **taux de suppression** (_D_) est la densité relative, exprimée
+    >   en proportion de la densité résiduelle par rapport à la densité
+    >   initiale, dans une population de moustiques exposée à un programme
+    >   de lutte pendant une période donnée : $D = 1 - \theta$.
+	
+## Méthodes d'estimation de la densité attendue
 
 Le besoin d'un témoin synthétique[@Abadie2010] s'est imposé au bout de
-qelques mois de suivi entomologique, quand nous nous sommes rendus
-compte de leurs différences de dynamique (fig. \@ref(fig:mm1)a).
+quelques mois de suivi entomologique, quand nous nous sommes rendus
+compte des différences de dynamique entre sites
+(fig. \@ref(fig:mm11)a). Les trois séries (données brutes) ont des
+profils similaires: pics d'incidence assez réguliers
+(approximativement mensuels) avec un minimum et un maximum communs aux
+trois séries: juillet et janvier à mars, respectivement. Cependant,
+les pics sont parfois asynchrones.
 
-Les trois séries (données brutes) ont des profils similaires: pics
-d'incidence assez réguliers (approximativement mensuels) avec un
-minimum et un maximum communs aux trois séries: juillet et janvier à
-mars, respectivement. Cependant, elles sont parfois asynchrones d'une
-série à l'autre.
+Deux méthodes d'estimation sont disponibles dans la fonction
+`expected`.
 
-Une approche de moyennage multi-modèles, pondérés par le poids
-d'Akaike[@Burnham2002] a été adoptée pour estimer la densité attendue,
-en raison de sa facilité de mise en œuvre et de sa conception centrée
-sur l'opimisation de la valeur prédictive, permettant d'éviter
-l'écueil du sur-ajustement
+### Multi-model averaging (method = "dredge")
+
 
 1. On a tout d'abord constitué un pool de pièges, cumulant les pièges
    des deux sites témoins.
    
-2. Afin de tenir compte de l'asynchronicité des pics de densité
-   apparente d'un site à l'autre, on a défini pour chaque piège un
-   piège décalé, c'est-à-dire avec la même série de valeurs décalée de
-   la première période (7 jours pour les oeufs, 28 jours pour les
-   femelles). 
+2. Pour tenir compte de l’asynchronicité des pics de densité
+   apparente, on a défini pour chaque piège un piège décalé,
+   c'est-à-dire avec la même série de valeurs décalée de la première
+   période (7 jours pour les oeufs, 28 jours pour les femelles).
    
-3. On a éliminé de cet ensemble de prédicteurs: 
+3. On a éliminé : 
    * les pièges déplacés,
    * les pièges sans variabilité avant le début des lâchers,
    * les pièges avec plus de la moitié de valeurs nulles
@@ -188,7 +145,7 @@ l'écueil du sur-ajustement
    valeurs:
    * taille du pool de prédicteurs (pieges) - 2,
    * nombre de périodes avant le début des lâchers / 2
-   * nombre de pièges dans le site traité
+   * nombre de pièges dans le site traité.
 
 5. Tous les modèles possibles avec *k*, *k-1*, *k-2* et *k-3*
    prédicteurs ont été ajustés. Nous avons imposé des séries longues
@@ -204,7 +161,8 @@ où :
 * $\text{AIC} = 2k - 2\ln(\hat{L})$ est le critère d'information d'Akaike classique.
 * $\hat{L}$ est la vraisemblance maximisée du modèle,
 * $n$ est la taille de l'échantillon (nombre d'observations).
-* $k$ est le nombre de paramètres estimés dans le modèle.= nombre de piègzs
+* $k$ est le nombre de paramètres estimés dans le modèle = nombre de
+  pièges
    
    les modèles ayant un nombre élevé de prédicteurs sont
    pénalisés. Nous avons considéré comme plausibles les modèles ayant
@@ -215,42 +173,45 @@ où :
 
 $$w_i = \frac{\exp\left(-\frac{1}{2} \Delta_i\right)}{\sum_{r=1}^{R} \exp\left(-\frac{1}{2} \Delta_r\right)}$$
 
-#### Densité relative
 
-* Le début des lâchers de mâles stériles (5 mars 2026) a entraîné des
-  profonds changements dans la dynamique de la densité apparente des
-  oeufs d'*Aedes* dans le site traité (fig. \@ref(fig:mm1)a): leur
-  incidence est soudainement devenue supérieure à celle des deux sites
-  témoins. Une série de rebonds atténués a esuite été observée avant
-  la survenue d'un pic de densité relative culminant à 
-  `r round(exp(3))` fois la vaLeur du début des lâchers.
+### Régularisation Elastic Net (method = 'glmnet')
 
-   
-```{r 'so2_E', include = T}
-traps <- lavsd::traps
-so2 <- to2 |>
-    expected(startr = "2026-03-05", fam = 'nb')
-cat("\n")
-print(summary(so2))
+La méthode régularisée (Elastic Net)[@Venables2002] permet d'utiliser
+l'ensemble des pièges témoins simultanément, tout en contrôlant leur
+poids respectif afin d'éviter le sur-ajustement. Elle repose sur trois
+mécanismes:
 
-```
+1. La pénalisation des coefficients
 
-```{r "so2", fig.width = 12, fig.height = 7, fig.cap = cap}
+Lorsque le nombre de périodes pré-traitement ($w$) est faible par
+rapport au nombre de pièges témoins et de leurs décalages temporels
+($p$), un modèle linéaire généralisé (GLM) classique tend à su-rajuster
+le bruit passé. La régularisation ajoute une contrainte mathématique
+qui réduit vers zéro les coefficients des pièges peu informatifs.
 
-plot(so2, startr = "2026-03-05")
+2. Le compromis Elastic Net ($\alpha = 0.5$)
 
-cap <- paste0(
-    "Densités apparente (m) et attendue des oeufs d'*Aedes* ",
-    "avant le début des lâchers de mâles stériles dans le site ",
-    "Traité `bsit2`"
-)
+Cette approche combine deux pénalités complémentaires :
 
-```
+* La pénalité lasso ($\alpha = 1$) sélectionne automatiquement les
+  pièges les plus prédictifs et annule strictement les autres
+  ($\beta_j = 0$).
 
-# Modèle sans *a priori*
+* La pénalité ridge ($\alpha = 0$) répartit équitablement les poids
+  entre les pièges témoins fortement corrélés entre eux (colinéarité
+  spatiale ou temporelle), ce qui stabilise les prédictions.
 
-* Objectif: identifier des profils de densité relative en relation
-  avec la mise en place de la TIS renforcée
+3. Le calibrage par validation croisée (`cv.glmnet`)
+
+Sur la période pré-traitement, l'algorithme teste plusieurs intensités
+de pénalisation ($\lambda$) via une validation croisée *Leave-One-Out*
+(chaque période est retirée tour à tour puis prédite à partir des
+autres). La valeur optimale `lambda.min` minimisant l'erreur de
+prédiction est ensuite appliquée pour estimer la densité attendue
+($E$) après le début du lâcher des mâles stériles. 
+
+
+## Estimation de la densité relative
   
 * Nous avons utilisé un modèle additif généralisé (GAM), avec une
   distribution binomiale négative de la réponse, et une fonction
@@ -266,76 +227,185 @@ cap <- paste0(
   et temporelle (iii) des résidus[@Lancelot2017].
 
 
-```{r "mm1", fig.width = 9, fig.height = 6, fig.cap = cap}
-  
-## un nœud par moid
-mm1 <- mm(so2, startr = "2026-03-05", kn = floor(max(so2$itime) / 4))
-plot(mm1, startr = "2026-03-05")
+# Résultats
+
+## Oeufs
+
+```{r}
+library(lavsd)
+to2 <- lavsd::ovi |>
+    cleansd(treated = "bsit2")
+lev <- levels(to2$period)
+
+```
+
+Le monitoring a porté sur `r length(unique(to2$piege_id))` pièges
+ovitraps relevés chaque semaine ^pendant
+`r length(levels(so2$period))` semaines consécutives, du
+`r format(as.Date(lev[1]), "%d/%m/%Y")` au 
+`r format(as.Date(rev(lev)[1]), "%d/%m/%Y")`, 
+représentant un total de **`r nrow(to2)` sessions d'une semaine. Pour
+chaque session, le nombre *m* d'oeufs observés dans la zone traitée
+a été comparé au nombre d'oeufs attendus issus du témoin synthétique
+(noté $E$). Le ratio $m/E$, i.e., la densité relative, est une mesure
+de la TIS renforcée sur la densité apparente par rapport à la
+dynamique du témoin synthétique.
+
+### Densités apparentes
+
+```{r 'to2'}
+## densité apparente 
+to2 <- lavsd::ovi |>
+    cleansd(treated = "bsit2")
+
+summary(to2)
+
+```
+
+### Densité relative
+
+#### Méthode `dredge`
+   
+```{r}
+traps <- lavsd::traps
+
+so21 <- to2 |>
+    expected(startr = "2026-03-05",
+             method = 'dredge',
+             fam = 'nb')
+
+summary(so21)
+
+```
+
+```{r "so21", fig.width = 12, fig.height = 7, fig.cap = cap}
+
+plot(so21, startr = "2026-03-05")
 
 cap <- paste0(
-    "Évolution de la densité relative des oeufs d'*Aedes* depuis ",
+    "Densités apparente (m) et attendue (méthode dredge) des oeufs d'*Aedes* ",
+    "avant le début des lâchers de mâles stériles dans le site ",
+    "Traité `bsit2`"
+)
+
+```
+
+```{r "mm11", fig.width = 9, fig.height = 6, fig.cap = cap}
+  
+## un nœud par mois
+mm11 <- mm(so21,
+          startr = "2026-03-05",
+          kn = floor(max(so2$itime) / 4))
+
+plot(mm11, log = FALSE)
+
+cap <- paste0(
+    "Évolution de la densité relative (méthode dredge) des oeufs d'*Aedes* depuis ",
     "la mise en place du monitoring."
 )
 
 ```
 
-La fig.~\@ref(fig:mm1), à l'échelle $log(x+1)$, montre (a) l'évolution
-de la densité apparente dans les deux sites témoins et dans le site
-traité, ainsi que la densité attendue *E* (témoin synthétique) et (b)
-l'évolution de la densité relative dans le site traité.
 
-* Avant le début des lâchers, la densité relative fluctue légèrement
-  autour de 1, par construction (fig. \@ref(fig:so2).
-  
-* A partir du début des lâchers, la densité apparente dans la zone
-  traitée connaît des oscillations de plus marquées avec des pics
-  inattendus par rapport au profil saisonnier antérieur aux lâchers,
-  et supérieurs à ceux observés dans les deux zones témoins
-  (octobre-novembre 2026). Ces oscillations se retrouvent dans la
-  densité relative, démultipliées par l'effet ratio. Cette
-  augmentation paradoxale de la densité apparente et relative des
-  oeufs d'*Aedes* pourrait être expliqué par un phénomène de
-  surcompensation[@Evans2022; @Bouyer2023]. En effet, en zone traitée
+#### Méthode `glmnet`
+
+   
+```{r}
+so22 <- to2 |>
+    expected(startr = "2026-03-05",
+             method = 'glmnet',
+             fam = 'nb')
+
+summary(so22)
+
+```
+
+```{r "so22", fig.width = 12, fig.height = 7, fig.cap = cap}
+
+plot(so22, startr = "2026-03-05")
+ 
+cap <- paste0(
+    "Densités apparente (m) et attendue (méthode glmnet) des oeufs d'*Aedes* ",
+    "avant le début des lâchers de mâles stériles dans le site ",
+    "Traité `bsit2`"
+)
+
+```
+
+```{r "mm12", fig.width = 9, fig.height = 6, fig.cap = cap} 
+
+mm12 <- mm(so22,
+          startr = "2026-03-05",
+          kn = floor(max(so2$itime) / 4))
+
+plot(mm12, log = FALSE)
+
+cap <- paste0(
+    "Évolution de la densité relative (méthode glmnet) des oeufs d'*Aedes* depuis ",
+    "la mise en place du monitoring."
+)
+
+```
+* Les résultats fournis par les deux méthodes sont très proches.
+
+* Le début des lâchers de mâles stériles (5 mars 2026) a entraîné des
+  profonds changements dans la dynamique de la densité apparente des
+  oeufs d'*Aedes* dans le site traité (fig. \@ref(fig:mm11)a et
+  \@ref(fig:mm12)a): leur densité apparente est devenue supérieure à
+  celle des deux sites témoins. Une série de pics a été observée, le
+  dernier en date (octobre 2026) étant le plus élevé.
+
+* Cette augmentation de la densité apparente et relative des oeufs
+  d'*Aedes* pourrait être expliquée par un phénomène de
+  sur-compensation[@Evans2022; @Bouyer2023]. En effet, en zone traitée
   `bsit2`, elle correspond à une forte densité d'oeufs (jusqu'à
   740/piège/semaine), sans suppression des oeufs, ni stérilité
   induite.
-  
 
-### Femelles
 
+## Femelles
+
+### Méthode `dredge`
 
 #### Densités apparentes et relative
 
-```{r 'tf2'}
-## densité apparente
+```{r} 
 tf2 <- lavsd::bgs |>
     lavsd::cleansd(treated = "bsit2")
+
 summary(tf2)
 
-ts2 <- tf2 |>
+ts21 <- tf2 |>
     expected(startr = "2026-03-05",
-             fam = "poisson")
+             fam = "poisson",
+             method = 'dredge')
 
-summary(ts2)
+summary(ts21)
+
 ```
 
-```{r 'ts2', fig.width = 12, fig.height = 7, fig.cap = cap}
+```{r 'ts21', fig.width = 12, fig.height = 7, fig.cap = cap} 
 
-plot(ts2, startr = "2026-03-05")
+plot(ts21, startr = "2026-03-05")
+
 cap <- paste0(
     "Densités apparente (m) et attendue femelles *Aedes albopictus* ",
     "avant le début des lâchers de mâles stériles dans le site ",
     "traité `bsit2`"
 )
+
 ```
 
-```{r, "sf2", fig.width = 9, fig.height = 6, fig.cap = cap}
-## un nœud par moi
-mm2 <- mm(ts2, startr = "2026-03-05", kn = floor(max(ts2$itime) / 2))
-plot(mm2, startr = "2026-03-05")
+```{r "mm21", fig.width = 9, fig.height = 6, fig.cap = cap}
+mm21 <- mm(ts21,
+           startr = "2026-03-05",
+           kn = floor(max(ts21$itime) / 2))
+
+plot(mm21, startr = "2026-03-05") 
 
 cap <- paste0(
-    "Évolution de la densité relative des femelles d'*Aedes albopictus* depuis ",
+    "Évolution de la densité relative (méthode dredge) ",
+    "des femelles d'*Aedes albopictus* depuis ",
     "la mise en place du monitoring entomologique."
 )
 
@@ -343,38 +413,148 @@ cap <- paste0(
 
 #### Taux de suppression
 
-```{r, "tab1", results = 'asis'}
+```{r "tab11", results = 'asis'} 
+
 cap <- paste0(
-    "Taux de suppression des femelles d'*Aedes albopictus* depuis ",
+    "Taux de suppression (méthode dredge) des femelles d'*Aedes albopictus* depuis ",
     "le début des lâchers de mâles stériles dans le site traité `bsit2`."
     )
 
-tabul(mm2,
+tabul(mm21,
       startr = '2026-03-05',
       tab.cap = cap)
+
+```
+### Méthode `glmnet`
+
+#### Densités apparentes et relative
+
+```{r}
+tf2 <- lavsd::bgs |>
+    lavsd::cleansd(treated = "bsit2")
+
+summary(tf2)
+
+ts22 <- tf2 |>
+    expected(startr = "2026-03-05", 
+             fam = "poisson",
+             method = 'glmnet')
+
+summary(ts22)
+
 ```
 
-Le taux de suppression des femelles a rapidement augmenté après le
-début des lâchers de mâles stériles, atteignant une valeur maximale
-estimée à 72% (IC 95%: [53; 91]), en mai 2026 au bout de 11 semaines
-de lâchers. Cet effet a été éphémère. En effet, le taux de suppression
-est revenu à 0 en juillet 2026. Depuis cette date et jusqu'en décembre
-2026, la densité relative n'est jamais redescendue sous le seuil
-de 1. Cette observation est cohérente avec la situation rapportée dans
-ce document pour les oeufs.
+```{r 'ts22', fig.width = 12, fig.height = 7, fig.cap = cap}
 
-<!-- Elle pose la question de l'opportunité de la poursuite de l'essai de -->
-<!-- TIS renforcée à Saint-Joseph, puisque dans les conditions actuelles -->
-<!-- (décembre 2026), les lâchers de mâles stériles sont associés à une  -->
-<!-- augmentation des densités apparentes et relatives des oeufs et des -->
-<!-- femelles adultes, ce qui ne contribue pas à diminuer le risque de -->
-<!-- transmission des virus de la dengue ou de chikungunya. -->
+plot(ts22, startr = "2026-03-05")
 
-Cet essai confirme que la TIS renforcée n'est efficace que quand les
+cap <- paste0(
+    "Densités apparente (m) et attendue (méthode glmnet) ",
+    "des femelles *Aedes albopictus* ",
+    "avant le début des lâchers de mâles stériles dans le site ",
+    "traité `bsit2`"
+)
+ 
+```
+
+```{r "mm22", fig.width = 9, fig.height = 6, fig.cap = cap}
+ 
+mm22 <- mm(ts22,
+           startr = "2026-03-05",
+           kn = floor(max(ts22$itime) / 2))
+
+plot(mm22, startr = "2026-03-05")
+
+cap <- paste0(
+    "Évolution de la densité relative (méthode glmnet) ",
+    "des femelles d'*Aedes albopictus* depuis ",
+    "la mise en place du monitoring entomologique."
+)
+
+```
+
+#### Taux de suppression
+
+```{r "tab12", results = 'asis'}
+ 
+cap <- paste0(
+    "Taux de suppression (méthode glmnet) des femelles d'*Aedes albopictus* depuis ",
+    "le début des lâchers de mâles stériles dans le site traité `bsit2`."
+    )
+
+tabul(mm22,
+      startr = '2026-03-05',
+      tab.cap = cap)
+
+```
+
+* Les deux méthodes fournissent des résultats très proches, sinon
+  identiques.
+
+* Le taux de suppression des femelles a rapidement augmenté après le
+  début des lâchers de mâles stériles, atteignant une valeur maximale
+  estimée (méthode dredge) à 75% (IC 95%: [3; 94]), en mai 2026 au
+  bout de 11 semaines de lâchers. Cet effet a été éphémère. En effet,
+  le taux de suppression est revenu à 0 en juillet 2026. Par la suite
+  et jusqu'en décembre 2026, la densité relative n'est pas redescendue
+  sous le seuil de 1.
+
+Cet essai confirme que la TIS renforcée peut être efficace quand les
 densités de l'espèce cible sont faibles, comme cela a été rapporté
 lors d'essais similaires menés en Espagne et en Grèce[@Bouyer2025;
 @Giatropoulos2025].
 
+
+# Conclusions
+
+## Retour sur les méthodes d'estimation de la densité attendue
+
+1. Ces deux études de cas ont montré que les deux méthodes fournissent
+   des résultats comparables, malgré des jeux de données très
+   contrastés:
+   
+   * les données d'oviposition, collectées chaque semaine, présentent
+     une moyenne élevée (p. ex.: $\bar{m}_{control1}$ =
+	 `r round(mean(to2$m[to2$treatment == "control1"]))`
+		oeufs/piège/semaine), très variable dans l'espace et dans le
+     temps (p. ex. $\sigma_{control1}$ = 
+	 `r round(sd(to2$m[to2$treatment == "control1"]))`).
+     
+   * Les données BGS, collectées chaque mois pendant deux jours
+     consécutifs sont beaucoup plus 'creuses' (p. ex.  toujours pour
+     le site `contro11`: $P(X=0)$ = 
+	 `r round(mean(tf2$m[tf2$treatment == 'control1'] == 0), 2)`,
+      $\bar{m}_{control1}$ =
+	 `r round(mean(tf2$m[tf2$treatment == "control1"]), 2)`
+     femelles/piège/24h, et $\sigma_{control1}$ = 
+	 `r round(sd(tf2$m[tf2$treatment == "control1"]), 2)`
+     femelles/piege/24h).
+	 
+ 2. On peut cependant remarquer que pour les oeufs, le modèle glmnet
+    sur-estime les valeurs basses et sous-estime les valeurs élevées
+    (fig. \@ref(fig:so22)b). Dans ce cas, il est préférable d'utiliser
+    la méthode dredge.
+	
+ 3. D'autre part, il est plus facile d'"injecter" des connaissances
+    écologiques dans le modèle dredge, en jouant sur la gamme des
+    modèles comparés. Par exemple, dans la fonction `expected`, on a
+    limité les comparaisons aux séries longues de pièges, afin de
+    conserver l'auto-corrélation spatiale, très forte dans ce jeu de
+    données.
+	
+## Retour sur la mise en œuvre de la TIS renforcée
+
+Dans notre papier sur la TIS renforcée à la Réunion et en
+Espagne[@Bouyer2025], nous avons insisté sur le fait que dans un
+programme de lutte anti-vectorielle basé sur cette méthode, la
+condition du succès était son intégration dans un ensemble bien plus
+vaste et coordonné, comportant entre autres l'implication active des
+communautés, des collectivités locales, et des agences de santé
+publique chargées de la lutte anti-vectorielle, dans l'identification
+et la destruction systématique des gîtes larvaires. Ces aspects n'ont
+été abordés que très tardivement dans OpTIS, avec les conséquences que
+nous venons de voir, sur l'efficacité de la TIS renforcée.
+	
 # Références{-}
 
 <div id="refs"></div>
@@ -412,7 +592,7 @@ Equipe du projet OpTIS, volet entomologie
 ^1^ UMR Astre, Cirad - Inrae - Université de Montpellier, plateau
     technique du Cyroi, Sainte-Clotilde, La Réunion
 
-^2^ UMR Mivegec, Ird - Cnrs - Université de Montpellier, plateau
+^2^ UMR Mivegec, IRD - Cnrs - Université de Montpellier, plateau
     technique du Cyroi, Sainte-Clotilde, La Réunion
 
 ^3^ La TeleScop, Castelnau-le-Lez, France 
@@ -426,8 +606,8 @@ Equipe du projet OpTIS, volet entomologie
 > Réunion. L'Europe s'engage pour La Réunion à travers le FEDER.
 
 
-```{r include = TRUE, fig.width = 9, echo = FALSE}
+<!-- ```{r include = TRUE, fig.width = 9, echo = FALSE} -->
 
-knitr::include_graphics('logo_feder.jpg')
+<!-- knitr::include_graphics('logo_feder.jpg') -->
 
-```
+<!-- ``` -->
