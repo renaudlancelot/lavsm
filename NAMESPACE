@@ -28,13 +28,14 @@ importFrom(RColorBrewer,brewer.pal)
 importFrom(cowplot,plot_grid)
 importFrom(dplyr,
   "%>%",
+  across,
   between,
   distinct,
   filter,
   join_by,
-  lag,
   left_join,
   mutate,
+  pull,
   select,
   slice
 )
